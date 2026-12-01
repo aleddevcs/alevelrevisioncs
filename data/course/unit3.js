@@ -108,6 +108,27 @@ RS.course.registerUnit({
       number: 3,
       title: 'Algorithms and programs',
       summary: 'Recursion; validation and verification; sorting including quicksort; Big O notation; shortest-path algorithms; traversal; compression; testing; comparing algorithms.',
+      spec: [
+        { code: '3.1.1', lessons: [1], text: 'Explain the term algorithm and describe common methods of defining algorithms, including pseudo-code and flowcharts.' },
+        { code: '3.2.1', lessons: [1, 3], text: 'Explain the use of recursion in algorithms and programs and consider the potential elegance of this approach.' },
+        { code: '3.3.1', lessons: [2], text: 'Identify, explain and apply appropriate techniques of validation and verification in algorithms and programs.' },
+        { code: '3.4.1', lessons: [3], text: 'Explain the need for a variety of sorting algorithms both recursive and non-recursive.' },
+        { code: '3.4.2', lessons: [2, 3], text: 'Describe the characteristics of sorting algorithms, including quicksort.' },
+        { code: '3.4.3', lessons: [7], text: 'Explain the effect of storage space required, number of comparisons of data items, number of exchanges needed and number of passes through the data on the efficiency of a sorting algorithm.' },
+        { code: '3.4.4', lessons: [7], text: 'Use Big O notation to determine the efficiency of different sorting algorithms in terms of their time and space requirements and to compare them.' },
+        { code: '3.5.1', lessons: [5], text: 'Explain and apply a shortest-path algorithm.' },
+        { code: '3.5.2', lessons: [7], text: 'Use Big O notation to determine the efficiency of linear and binary searches in terms of execution time and space requirements and to compare them.' },
+        { code: '3.5.3', lessons: [4], text: 'Follow search and sort algorithms and programs and make alterations to such algorithms.' },
+        { code: '3.5.4', lessons: [4], text: 'Write search and sort algorithms and programs.' },
+        { code: '3.6.1', lessons: [7], text: 'Identify, use and explain logical operators in algorithms and programs, including NAND and NOR.' },
+        { code: '3.7.1', lessons: [8], text: 'Write and interpret algorithms used in the traversal of data structures.' },
+        { code: '3.8.1', lessons: [8, 9], text: 'Explain data compression and how data compression algorithms are used.' },
+        { code: '3.8.2', lessons: [9], text: 'Compare and explain the efficiency of data compression algorithms in terms of compression ratio, compression time, decompression time and saving percentage.' },
+        { code: '3.9.1', lessons: [10], text: 'Select appropriate test data.' },
+        { code: '3.9.2', lessons: [10], text: 'Dry-run a program or algorithm in order to identify possible errors, including logical errors.' },
+        { code: '3.9.3', lessons: [10], text: 'Explain the purpose of a given algorithm by showing the effects of test data.' },
+        { code: '3.10.1', lessons: [6], text: 'Use Big O notation to determine the complexity and efficiency of given algorithms in terms of their execution time, their memory requirements and between algorithms that perform the same task.' }
+      ],
       lessons: [
         {
           number: 1,
