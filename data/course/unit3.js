@@ -244,6 +244,13 @@ RS.course.registerUnit({
       number: 4,
       title: 'Principles of programming',
       summary: 'Programming paradigms; object-oriented programming; standardisation of languages; syntax diagrams and Backus-Naur form.',
+      // The slides give the codes and the content of each entry but not the full statements; this wording is inferred from them.
+      spec: [
+        { code: '4.1.1', lessons: [1], text: 'Describe the nature and relative advantages of programming paradigms – procedural, event-driven, object-oriented, functional, logic, mark-up and visual – and where each may be used.' },
+        { code: '4.1.2', lessons: [2], text: 'Describe the role of an object-oriented approach to programming, including the relationship between object, class and method.' },
+        { code: '4.1.3', lessons: [3], text: 'Explain the need for, and the advantages of, standardisation of computer languages, and the difficulties of agreeing and implementing standards.' },
+        { code: '4.1.4', lessons: [3], text: 'Identify ambiguities in natural language, including spoken input, and explain why computer languages need an unambiguous syntax.' }
+      ],
       lessons: [
         {
           number: 1,
