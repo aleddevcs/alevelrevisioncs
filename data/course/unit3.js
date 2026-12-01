@@ -283,6 +283,7 @@ RS.course.registerUnit({
             { file: 'Starter_ OOP recap_u3_t4.html', title: 'Starter: OOP recap', type: 'starter' },
             { file: 'Ambiguity Lab_u3_t4.html', title: 'Ambiguity lab', type: 'interactive' },
             { file: 'Dialect Clash_u3_t4.html', title: 'Dialect clash', type: 'interactive' },
+            { file: 'U3T4_L3_Standardisation_and_Ambiguity.pptx', title: 'Standardisation and ambiguity', type: 'slides' },
             { file: 'Teams Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
             { file: 'U3T4_L3_2018_Q12_Planning_Sheet.docx', title: 'Homework: exam answer planning sheet', type: 'worksheet' },
             { file: 'U3T4_L3_Forms_Quiz_Quick_Import.docx', title: 'Standardisation and ambiguity Forms quiz', type: 'forms-quiz' },
