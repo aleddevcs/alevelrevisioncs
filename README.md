@@ -46,7 +46,10 @@ lesson page shows its resources in four groups:
 - **Interactive activities** (`.html` starters and activities): open full screen or shown inside the page.
 - **Lesson materials** (slides, notes, cheat sheets): downloads.
 - **Practice and assessment** (practice sheets, quizzes, assessments): downloads.
-- **Teacher resources** (mark schemes, lesson plans, Forms quiz questions, Gimkit sets): downloads.
+- **Teacher resources** (mark schemes, lesson plans, Forms quiz questions, Gimkit sets, results trackers): downloads.
+
+Lessons uploaded so far: Unit 1 Topics 1–4 and Unit 3 Topics 1–4 (Data structures: 3 lessons; Logical
+operations: 3; Algorithms and programs: 11, including the topic assessment; Principles of programming: 3).
 
 Every topic page links to the matching revision content (notes, flashcards and questions), and every
 revision topic links back to the course topics it supports. Topics without lessons yet show “coming soon”;
@@ -74,7 +77,7 @@ belong to the whole topic), and each unit's lessons are listed in `data/course/u
 ```
 
 Resource types: `starter`, `interactive` (both must be `.html`), `slides`, `notes`, `cheat-sheet`,
-`worksheet`, `quiz`, `assessment`, `mark-scheme`, `lesson-plan`, `forms-quiz`, `gimkit`.
+`worksheet`, `quiz`, `assessment`, `mark-scheme`, `lesson-plan`, `forms-quiz`, `gimkit`, `tracker`.
 
 The easiest route is to upload a lesson's files to the `uploads/` folder on GitHub and ask Claude to add them
 (see `uploads/README.md`). The tests check that every listed file exists **and** that every file in

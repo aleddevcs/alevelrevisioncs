@@ -308,7 +308,7 @@ test('course units, topics and lessons link to working resources', async () => {
   await go(page, '#/unit/1/topic/4');
   assert.equal(await page.locator('a.course-row').count(), 3);
   assert.equal(await page.locator('.course-row.is-planned').count(), 1, 'lesson 4 shows as coming soon');
-  await go(page, '#/unit/3/topic/1');
+  await go(page, '#/unit/3/topic/5');
   assert.match(await page.textContent('.empty-state'), /coming soon/);
 
   // Every lesson page renders, and every resource link on it returns the file.
