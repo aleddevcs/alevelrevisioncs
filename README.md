@@ -21,19 +21,23 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Light and dark themes, responsive layout, keyboard and screen-reader support | Everywhere |
 
 **Revision content is written only from the lessons** (slides, starters, interactive activities and exit
-tickets), one course topic at a time, and is **ordered by specification entry**. So far, Unit 1 Topics 1–4:
+tickets), one course topic at a time, and is **ordered by specification entry**. So far, Unit 1 Topics 1–4 and Unit 3 Topics 1–4:
 
 | Topic | Lessons | Spec entries | Notes | Flashcards | Questions | Exam-style | Tracing |
 |---|---|---|---|---|---|---|---|
-| 1 Hardware and communication | 1–4 | 1.1.1–1.8.1 | 35 | 57 | 59 | 15 | 1 |
-| 2 Logical operations | 1–4 | 2.1.1–2.1.3 | 17 | 25 | 33 | 8 | 2 |
-| 3 Data transmission | 1–2 | 3.1.1–3.2.3 | 15 | 23 | 23 | 8 | 0 |
-| 4 Data representation and data types | 1–3 | 4.1.1–4.4.5 | 20 | 27 | 43 | 9 | 3 |
+| Unit 1 · 1 Hardware and communication | 1–4 | 1.1.1–1.8.1 | 35 | 57 | 59 | 15 | 1 |
+| Unit 1 · 2 Logical operations | 1–4 | 2.1.1–2.1.3 | 17 | 25 | 33 | 8 | 2 |
+| Unit 1 · 3 Data transmission | 1–2 | 3.1.1–3.2.3 | 15 | 23 | 23 | 8 | 0 |
+| Unit 1 · 4 Data representation and data types | 1–3 | 4.1.1–4.4.5 | 20 | 27 | 43 | 9 | 3 |
+| Unit 3 · 1 Data structures | 1–3 | 1.1.1–1.1.4 | 20 | 29 | 35 | 12 | 5 |
+| Unit 3 · 2 Logical operations | 1–3 | 2.1.1–2.1.3 | 14 | 21 | 30 | 10 | 4 |
+| Unit 3 · 3 Algorithms and programs | 1–10 | 3.1.1–3.10.1 | 50 | 64 | 103 | 24 | 9 |
+| Unit 3 · 4 Principles of programming | 1–3 | 4.1.1–4.1.4 | 20 | 26 | 33 | 10 | 1 |
 
 Flashcards include the Welsh key terms where the slides give them (terms marked as draft or “verify” on the
 slides are left out). Exam-style questions are original practice questions modelled on the lessons' exit
 tickets; past-paper questions are not copied. Students can revise the whole topic, one lesson, or one
-specification entry, and quiz on any of them. Lessons not yet uploaded (Topic 3 Lesson 3, Topic 4 Lesson 4)
+specification entry, and quiz on any of them. Lessons not yet uploaded (Unit 1 Topic 3 Lesson 3, Unit 1 Topic 4 Lesson 4)
 show as “coming soon”, and the A-level preview material in Topic 4 (shifts) is not included.
 
 Other topics show their lessons and resources, with revision marked “coming soon” until it is written.
@@ -46,7 +50,10 @@ lesson page shows its resources in four groups:
 - **Interactive activities** (`.html` starters and activities): open full screen or shown inside the page.
 - **Lesson materials** (slides, notes, cheat sheets): downloads.
 - **Practice and assessment** (practice sheets, quizzes, assessments): downloads.
-- **Teacher resources** (mark schemes, lesson plans, Forms quiz questions, Gimkit sets): downloads.
+- **Teacher resources** (mark schemes, lesson plans, Forms quiz questions, Gimkit sets, results trackers): downloads.
+
+Lessons uploaded so far: Unit 1 Topics 1–4 and Unit 3 Topics 1–4 (Data structures: 3 lessons; Logical
+operations: 3; Algorithms and programs: 11, including the topic assessment; Principles of programming: 3).
 
 Every topic page links to the matching revision content (notes, flashcards and questions), and every
 revision topic links back to the course topics it supports. Topics without lessons yet show “coming soon”;
@@ -74,7 +81,7 @@ belong to the whole topic), and each unit's lessons are listed in `data/course/u
 ```
 
 Resource types: `starter`, `interactive` (both must be `.html`), `slides`, `notes`, `cheat-sheet`,
-`worksheet`, `quiz`, `assessment`, `mark-scheme`, `lesson-plan`, `forms-quiz`, `gimkit`.
+`worksheet`, `quiz`, `assessment`, `mark-scheme`, `lesson-plan`, `forms-quiz`, `gimkit`, `tracker`.
 
 The easiest route is to upload a lesson's files to the `uploads/` folder on GitHub and ask Claude to add them
 (see `uploads/README.md`). The tests check that every listed file exists **and** that every file in
@@ -265,7 +272,7 @@ If a page still looks out of date, a hard refresh (Ctrl + Shift + R, or Cmd + Sh
   stop). A correct answer written in an unexpected form (for example a different notation) may be marked
   wrong, so explanations always show the accepted answer.
 - Progress is per device and per browser (see above).
-- Revision content has been written for Unit 1, Topics 1–4 so far. Other topics show their lessons and
+- Revision content has been written for Unit 1 Topics 1–4 and Unit 3 Topics 1–4 so far. Other topics show their lessons and
   resources, with revision “coming soon”. The Unit 2 and Unit 5 practical components have no content yet.
 
 ## Still to be tested

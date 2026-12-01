@@ -308,7 +308,7 @@ test('course units, topics and lessons link to working resources', async () => {
   await go(page, '#/unit/1/topic/4');
   assert.equal(await page.locator('a.course-row').count(), 3);
   assert.equal(await page.locator('.course-row.is-planned').count(), 1, 'lesson 4 shows as coming soon');
-  await go(page, '#/unit/3/topic/1');
+  await go(page, '#/unit/3/topic/5');
   assert.match(await page.textContent('.empty-state'), /coming soon/);
 
   // Every lesson page renders, and every resource link on it returns the file.
@@ -334,13 +334,22 @@ test('course units, topics and lessons link to working resources', async () => {
   // Topic resources, and revision for Topics 2–4 in specification order.
   await go(page, '#/unit/1/topic/2');
   assert.match(await page.textContent('.resource-list'), /cheat sheet/i);
-  const specOrder = { 2: ['2.1.1', '2.1.2', '2.1.3'], 3: ['3.1.1', '3.1.2', '3.1.3', '3.2.1', '3.2.2', '3.2.3'], 4: ['4.1.1', '4.1.2', '4.4.1', '4.4.2', '4.4.3', '4.4.4', '4.4.5'] };
-  for (const [n, codes] of Object.entries(specOrder)) {
-    await go(page, `#/unit/1/topic/${n}`);
+  const specOrder = {
+    '1/2': ['2.1.1', '2.1.2', '2.1.3'],
+    '1/3': ['3.1.1', '3.1.2', '3.1.3', '3.2.1', '3.2.2', '3.2.3'],
+    '1/4': ['4.1.1', '4.1.2', '4.4.1', '4.4.2', '4.4.3', '4.4.4', '4.4.5'],
+    '3/1': ['1.1.1', '1.1.2', '1.1.3', '1.1.4'],
+    '3/2': ['2.1.1', '2.1.2', '2.1.3'],
+    '3/3': ['3.1.1', '3.2.1', '3.3.1', '3.4.1', '3.4.2', '3.4.3', '3.4.4', '3.5.1', '3.5.2', '3.5.3', '3.5.4', '3.6.1', '3.7.1', '3.8.1', '3.8.2', '3.9.1', '3.9.2', '3.9.3', '3.10.1'],
+    '3/4': ['4.1.1', '4.1.2', '4.1.3', '4.1.4']
+  };
+  for (const [key, codes] of Object.entries(specOrder)) {
+    const [u, n] = key.split('/');
+    await go(page, `#/unit/${u}/topic/${n}`);
     await page.click('.revision-panel a:has-text("Notes")');
-    await page.waitForFunction((id) => location.hash === `#/topic/${id}/notes`, `u1-t${n}`);
+    await page.waitForFunction((id) => location.hash === `#/topic/${id}/notes`, `u${u}-t${n}`);
     await page.waitForSelector('.spec-heading .spec-code');
-    assert.deepEqual(await page.$$eval('.spec-heading .spec-code', (els) => els.map((e) => e.textContent)), codes, `Topic ${n} notes follow specification order`);
+    assert.deepEqual(await page.$$eval('.spec-heading .spec-code', (els) => els.map((e) => e.textContent)), codes, `Unit ${u} Topic ${n} notes follow specification order`);
   }
 
   // Topic 1: revision built from the lessons, filtered by lesson.
