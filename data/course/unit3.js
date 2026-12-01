@@ -59,6 +59,12 @@ RS.course.registerUnit({
       number: 2,
       title: 'Logical operations',
       summary: 'Truth tables including NAND and NOR; masking and encryption; simplifying with Boolean identities and De Morgan’s laws.',
+      // The slides name 2.1.2 and 2.1.3 and say the topic covers 2.1.1–2.1.3; the statement wording is inferred from the lesson objectives.
+      spec: [
+        { code: '2.1.1', lessons: [1], text: 'Draw truth tables for Boolean expressions consisting of AND, OR, NOT, XOR, NAND and NOR logical operations.' },
+        { code: '2.1.2', lessons: [2], text: 'Apply logical operations to combinations of conditions in programming, including clearing registers, masking and encryption.' },
+        { code: '2.1.3', lessons: [2, 3], text: 'Simplify Boolean expressions using Boolean identities and rules, including De Morgan’s laws.' }
+      ],
       lessons: [
         {
           number: 1,
