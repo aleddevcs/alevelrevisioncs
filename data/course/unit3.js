@@ -10,6 +10,13 @@ RS.course.registerUnit({
       number: 1,
       title: 'Data structures',
       summary: 'Arrays up to three dimensions, stacks, queues, trees, linked lists and hash tables, represented using pointers and arrays.',
+      // Wording from the Topic 1 slides. The slide text for 1.1.1 is cut short ("…"); hash tables are taught under 1.1.3.
+      spec: [
+        { code: '1.1.1', lessons: [1], text: 'Describe, interpret and manipulate data structures including arrays (up to three dimensions).' },
+        { code: '1.1.2', lessons: [1], text: 'Describe the manipulation of arrays (up to three dimensions).' },
+        { code: '1.1.3', lessons: [2], text: 'Represent the operation of stacks and queues using pointers and arrays.' },
+        { code: '1.1.4', lessons: [2, 3], text: 'Represent the operation of linked lists and trees using pointers and arrays.' }
+      ],
       resources: [
         { file: 'Topic 1 Checkpoint Assessment.docx', title: 'Topic 1 checkpoint assessment', type: 'assessment' },
         { file: 'Topic 1 Checkpoint Assessment - Mark Scheme.docx', title: 'Topic 1 checkpoint assessment mark scheme', type: 'mark-scheme' }
