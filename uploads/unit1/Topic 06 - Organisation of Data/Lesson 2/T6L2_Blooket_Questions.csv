@@ -1,0 +1,35 @@
+﻿Question,Answer 1,Answer 2,Answer 3,Answer 4,Time Limit (sec),Correct Answer(s)
+What is a master file?,Main long-term data about each entity,Changes collected over a period,A temporary error report,A list of user passwords,20,1
+How are records organised in a master file?,"Sequentially, in key-field order","Serially, in the order they happen",Randomly,Alphabetically by file name,20,1
+What does a transaction file contain?,Changes or events collected over a period,The main long-term details of each entity,The three most recent backups,Archived documents only,20,1
+How are transaction files usually organised?,"Serially, in no particular order",Sequentially by key field,In reverse alphabetical order,By file size,20,1
+Which is an example of data in a payroll transaction file?,Hours worked this week,Employee address,Employee pay rate,Employee details held long-term,20,1
+Which is an example of data in a payroll master file?,Employee details and pay details to date,Hours worked this week only,A list of errors from this week's update,A list of payslips to print,20,1
+What is batch processing?,Data is collected over a period and processed in one operation,Data is processed immediately as each item arrives,A user manually processes each record,Data is sorted alphabetically before storage,20,1
+Which is a feature of batch processing?,It is carried out with no user interaction,It requires a user to approve every record,It always runs during peak demand,Errors must be corrected immediately,20,1
+Why might batch processing run off-peak?,To avoid using computer resources when demand is high,To ensure users interact with each transaction,To make transaction files unsorted,To prevent any errors occurring,20,1
+How are errors from batch processing commonly handled?,Stored in a file and dealt with later,Corrected immediately by a user during processing,Deleted automatically,Sent directly to the master file,20,1
+What are the two input files for a master-file update?,The old master file and sorted transaction file,The new master file and error file,The archive and backup files,Two unsorted transaction files,20,1
+Why must the transaction file be sorted before an update?,"Both files can be read once, side by side, in key order",It prevents transactions from being processed,It makes the master file serial,It removes invalid records automatically,20,1
+What happens to a master record with no matching transaction?,It is copied unchanged to the new master file,It is deleted from the new master file,It is written to the error file,It is archived,20,1
+What happens when a transaction has no matching master record?,It is written to the error file,It is copied unchanged to the new master file,It creates a payslip automatically,It replaces the old master file,20,1
+What happens when a transaction matches a master record?,The master record is updated and written to the new master file,The transaction is discarded without processing,The master record is sent to the error file,The record is archived,20,1
+Why is a temporary file needed when inserting into a sequential file?,Records cannot easily be moved around within the file,Sequential files contain no key fields,Temporary files automatically sort every record,The original file is read-only,20,1
+"When inserting a record into a sequential file, what happens before the insertion point?",Records are copied from the original file to the temporary file,All records are deleted,The new record is written at the start,Records are sent to an error file,20,1
+Where is the new record written during insertion?,Into the temporary file at the correct position,"Directly into the original file, overwriting a record",At the end of the error file,Into the master file before sorting,20,1
+What happens after the new record is written to the temporary file?,The remaining original records are copied across,The original file is deleted immediately,The file is sorted in serial order,The transaction file is archived,20,1
+"After inserting a record, what happens to the temporary file?",It replaces the original file,It is always deleted without saving changes,It becomes the error file,It is renamed as the transaction file,20,1
+"In the insertion algorithm, what does the flag inserted initially contain?",FALSE,TRUE,NULL,The new record key,20,1
+What condition identifies the insertion point in the pseudocode?,record.key > newRecord.key,record.key = newRecord.key,record.key < newRecord.key,inserted = TRUE,20,1
+"If the new record's key is larger than every existing key, where is it inserted?",At the end of the file,At the beginning,In the error file,Before the first record,20,1
+What is a backup?,A copy of current files used to restore data after loss,Old data removed from the live system,A record of every change made,A set of user access rights,20,1
+"What are grandfather, father and son files?",The three most recent versions of a master file,Three transaction files sorted by date,Three copies of the error file,Three archived folders,20,1
+"If the son file is corrupted, how can it be recreated?",Use the father file and that run's transactions to run the update again,Restore the grandfather file and delete all transactions,Replay only the newest transaction,Copy the son file again,20,1
+Why store a backup or generation off site?,To retain a copy if a disaster affects the main site,To make files sequential,To reduce the number of transactions,To prevent users from reading files,20,1
+What does a transaction log record?,"Changes made to data, in order",Only full copies of the master file,User passwords,Archived files,20,1
+How can a system restore data to a particular point in time using a transaction log?,Restore the last backup and replay log records up to that point,Replay the log without restoring any backup,Restore the oldest archive only,Copy the current master file,20,1
+Why are transaction logs incremental?,"They record only changes, saving storage and time",They store a full copy after every change,They remove the need for backups,They sort master records automatically,20,1
+What are access rights used for?,"Prevent users accessing, changing or deleting files they should not",Sort records into key order,Create transaction logs,Archive old records automatically,20,1
+What is an archive?,Data no longer in use but kept because it may be needed in future,A copy of live files for recovery,A file of transactions awaiting processing,A list of access permissions,20,1
+What is a key difference between backup and archive?,A backup copies current data; an archive moves old data out of the live system,A backup removes data; an archive duplicates current data,Both always contain only transaction records,An archive is used only to correct errors,20,1
+What is the effect of archiving on the live system?,It frees space by removing old data from the live system,It creates a second live copy,It updates all master records,It adds transactions to the error file,20,1

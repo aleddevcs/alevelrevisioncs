@@ -1,0 +1,50 @@
+﻿Question,Correct Answer,Incorrect Answer 1,Incorrect Answer 2,Incorrect Answer 3
+Why are files used in data processing?,They store data permanently on secondary storage,They store data only while a program is running,They replace the need for RAM,They automatically encrypt all data
+What happens to data held only in RAM when the computer is switched off?,It is lost,It is saved automatically to a file,It is moved to secondary storage,It becomes read-only
+Which is an advantage of storing data in a file?,"It can be reused, shared or processed later",It can only be accessed by the program that created it,It always takes up less space than RAM,It cannot be changed once saved
+What is a file?,A collection of related records,A single item of data,A collection of unrelated programs,A field that uniquely identifies a record
+What is a record?,"All the data about one entity, usually one row",One item of data within a row,A collection of files,The unique identifier for a file
+What is a field?,One item of data in a record,All the data about one entity,A collection of related records,The location of a record on a disk
+What is the purpose of a key field?,To uniquely identify each record,To store the longest item of data,To show when a file was created,To determine the data type of every field
+"In the membership example, which field is the key field?",MemberID,Surname,DOB,Phone
+Why is Surname unsuitable as the key field in the membership example?,Two members can have the same surname,Surnames always contain numbers,Surname is a Boolean field,Surnames are always fixed length
+What is true of fixed length records?,Every record has the same number of bytes and fields,Every record has a different number of bytes,Fields expand to fit any value,Records are stored in the order they were added
+What is true of variable length records?,Records can have different numbers of bytes or fields,Every record has exactly the same size,All fields must contain the same number of characters,The key field is optional
+Why are fixed length records generally easier to program?,The amount of space required can be calculated,They never contain blank spaces,They do not need a key field,They are always smaller than variable length records
+Why can fixed length records be quicker to read or write?,The start and end locations are known,They contain no field separators,They are always stored alphabetically,They do not need secondary storage
+What is a disadvantage of fixed length records?,Short values can leave wasted blank space,The computer cannot calculate record positions,They cannot store dates,They always require an index
+What happens if a value is longer than its fixed length field?,The value is truncated,The field automatically becomes variable length,The record is moved to RAM,The extra characters are stored in the key field
+What is an advantage of variable length fields?,They avoid wasting space on short values and can fit long values,They always make records quicker to process,They make every record the same size,They remove the need for field separators
+How are fields commonly separated in the variable length example?,By a separator such as a comma,By a fixed number of blank spaces,By a separate index file,By the key field only
+What marks the end of a record in the variable length example?,The # end-of-record marker,A comma,A full stop,The first character of the key
+Which is a suitable example of fixed length data?,Date of birth,Surname,Postal address,Product description
+Which is a suitable example of variable length data?,Surname,Date of birth,National Insurance number,A standard 11-character phone number
+Why is a phone number stored as a string rather than an integer?,It may begin with zero and is not used for arithmetic,It always contains a decimal point,It must be added to other phone numbers,It can only contain one digit
+Which data type is suitable for a date of birth?,Date,Boolean,Real,Integer
+Which data type is suitable for a paid/not-paid field?,Boolean,String,Date,Real
+Which field should be the key in the bike hire file design?,HireID,CustomerName,BikeNumber,HireDate
+Why is HireID the best key field?,It uniquely identifies each hire record,It contains the customer's name,It stores the number of hours hired,It is the only variable length field
+What is a serial file?,Records are stored in the order they were added,Records are stored in key-field order,An index is used to locate blocks,The location is calculated from the key
+What is a sequential file?,Records are stored in order of a key field,Records are stored in the order they were added,Records are stored randomly with no order,Records are stored only in separate blocks
+Which is a typical use of a serial file?,A transaction file or log of events,A master file processed in key order,A booking system using calculated addresses,A file that must always be sorted by surname
+Which is a typical use of a sequential file?,"A master file processed in key order, such as payroll",A log where records are simply appended,A file where every location is calculated using hashing,A temporary file containing unrelated records
+Why can a sequential file search stop before reaching the end?,It can stop once it passes the required key,The index always stores every record's full data,Records are stored in the order they were added,The file is held entirely in RAM
+Why must a serial file be read to the end to prove a record is missing?,Records are not stored in key order,The index must be reorganised first,The key field is always blank,Serial files contain no records
+What is an indexed sequential file?,A sequential file with a separate index to help locate records,A file where records are stored in the order added,A file where every record's address is calculated from its key,A file containing only an index and no data
+What information does the index in an indexed sequential file provide?,The location of records or blocks of records,The data type of every field,The order in which records were added,The size of the computer's RAM
+How do you find a record using indexed sequential access?,"Read the index, go to the indicated block, then search within that block",Read every record from the beginning to the end,Calculate the address directly from the key without an index,Search the index for the record's surname only
+Why does an indexed sequential file need periodic reorganisation?,Adding or deleting records can make the index inaccurate,The data types change every time a record is read,The file automatically becomes a serial file,The index stores too many field names
+What is direct (random) access?,The record location is calculated from its key,Records are read from beginning to end,Records are stored in the order they were added,A separate index is searched to find a block
+What technique is used for direct access in this course?,A hashing algorithm,A bubble sort,A linear search,A binary tree traversal
+Which file organisation is usually best for processing every record in key order?,Sequential,Serial,Direct access,Indexed sequential only
+Which file organisation is usually best for quickly finding one specific booking?,Direct (random) access,Serial,Sequential,A transaction log
+"In the indexed sequential example, which block contains key 168 if the index ranges are up to 130, 160 and 175?",Block 3,Block 1,Block 2,Block 4
+"If finding key 168 requires reading one index entry and then three records in its block, how many reads are made?",4,3,6,7
+"If key 168 is the seventh record in key order, how many records are read using a sequential search from the start?",7,4,3,10
+What is one advantage of sequential access compared with indexed sequential access?,No extra storage space is needed for an index,It always finds a single record in one read,Records do not need to be in key order,It calculates record locations using hashing
+What is one advantage of indexed sequential access?,The index allows faster access to a specific record,It removes the need to store the main data file,It guarantees that no reorganisation is needed,It stores records in the order they were added
+"For a fixed length record with fields of 6, 30, 20, 4 and 1 characters, what is the record length?",61 characters,60 characters,62 characters,122 characters
+"If each record is 61 characters and there are 2,000 records, how many characters are stored in total?","122,000","61,000","120,000","2,000,061"
+A fixed length title field stores 30 characters. What happens to a 42-character title?,The final 12 characters are truncated,The field expands to 42 characters,The title is stored in a second record,The first 12 characters are removed
+Why might a title field be better as variable length?,"Title lengths vary, so it avoids wasted space and truncation",All titles have exactly the same length,Variable length fields are always faster to process,Titles must be stored as Boolean values
+Which statement best describes the difference between serial and sequential organisation?,Serial is in arrival order; sequential is in key-field order,Serial is in key order; sequential is in arrival order,Both are always stored randomly,Both require a separate index
