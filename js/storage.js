@@ -20,7 +20,8 @@
       traces: {},      // id -> { correct, total, ts }
       quizHistory: [], // newest first: { ts, topics, total, correct, incorrect, unanswered }
       activeQuiz: null,
-      lastVisited: {}  // topicId -> ts
+      lastVisited: {}, // topicId -> ts
+      units: []        // units the student is studying (unit numbers); empty = not chosen yet
     };
   }
 
@@ -95,6 +96,9 @@
         if (isNum(raw.lastVisited[id])) clean.lastVisited[id] = raw.lastVisited[id];
       });
     }
+    if (Array.isArray(raw.units)) {
+      clean.units = raw.units.filter(function (n, i, a) { return Number.isInteger(n) && n >= 1 && n <= 5 && a.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+    }
     return clean;
   }
 
@@ -167,6 +171,12 @@
     clearActiveQuiz: function () { state.activeQuiz = null; save(); },
 
     touchTopic: function (id) { state.lastVisited[id] = now(); save(); },
+
+    /** Units the student has said they are studying (an empty list means "not chosen"). */
+    setUnits: function (units) {
+      state.units = sanitise({ units: units }).units;
+      save();
+    },
 
     exportData: function () {
       return JSON.stringify({ app: 'alevel-cs-revision', exported: new Date().toISOString(), data: state }, null, 2);

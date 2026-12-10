@@ -265,6 +265,15 @@ legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
 .hero-stats { display: flex; align-items: center; gap: 16px; margin: 0; min-width: 260px; }
 .hero-stats .ring { width: 88px; height: 88px; }
+.hero-stats-units { flex-direction: column; align-items: stretch; gap: 12px; }
+.unit-progress { display: flex; align-items: center; gap: 16px; color: var(--text); text-decoration: none; border-radius: var(--radius); }
+.unit-progress:hover .stat-label { text-decoration: underline; }
+.hero-stats-units .ring { width: 64px; height: 64px; }
+.unit-group-title { margin: 20px 0 12px; }
+.unit-topics { margin-bottom: 8px; }
+.unit-topics-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0 4px; }
+.unit-topics-head h3 { margin: 0; font-size: 1rem; }
+.unit-chooser { margin-bottom: 8px; }
 .stat-label { font-weight: 700; margin: 0; }
 .stat-detail { color: var(--text-muted); font-size: 0.9rem; margin: 0; }
 @media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding-top: 20px; } }

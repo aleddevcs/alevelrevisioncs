@@ -25,17 +25,31 @@
     var form = h('form', { class: 'card quiz-setup', novalidate: true });
     var topicBoxes = [];
     var topicFs = h('fieldset', null, h('legend', null, 'Topics'));
-    var grid = h('div', { class: 'check-grid' });
-    RS.content.topics().forEach(function (t) {
-      var id = 'qt-' + t.id;
-      var cb = h('input', { type: 'checkbox', id: id, value: t.id, checked: !preselect || preselect.indexOf(t.id) !== -1 });
-      topicBoxes.push(cb);
-      grid.appendChild(h('div', { class: 'check' }, cb, h('label', { for: id }, 'Unit ' + t.unit + ' Topic ' + t.topic + ': ' + t.title + ' (' + t.questions.length + ')')));
-    });
+    // Topics grouped by unit. Without a topic in the URL, only the student's own units start ticked.
+    var myUnits = RS.progress.myUnits(store.state);
     topicFs.appendChild(h('div', { class: 'toolbar' },
       h('button', { type: 'button', class: 'btn btn-small', onclick: function () { setAll(true); } }, 'Select all'),
       h('button', { type: 'button', class: 'btn btn-small', onclick: function () { setAll(false); } }, 'Clear all')));
-    topicFs.appendChild(grid);
+    RS.progress.revisionUnits().forEach(function (n) {
+      var u = RS.course.unit(n);
+      var unitBoxes = [];
+      var grid = h('div', { class: 'check-grid' });
+      RS.progress.topicsIn(n).forEach(function (t) {
+        var id = 'qt-' + t.id;
+        var cb = h('input', { type: 'checkbox', id: id, value: t.id, checked: preselect ? preselect.indexOf(t.id) !== -1 : myUnits.indexOf(n) !== -1 });
+        topicBoxes.push(cb);
+        unitBoxes.push(cb);
+        grid.appendChild(h('div', { class: 'check' }, cb, h('label', { for: id }, 'Topic ' + t.topic + ': ' + t.title + ' (' + t.questions.length + ')')));
+      });
+      topicFs.appendChild(h('div', { class: 'unit-topics' },
+        h('div', { class: 'unit-topics-head' },
+          h('h3', null, 'Unit ' + n + (u ? ': ' + u.title : '')),
+          h('button', { type: 'button', class: 'btn btn-small', onclick: function () {
+            topicBoxes.forEach(function (b) { b.checked = unitBoxes.indexOf(b) !== -1; });
+            refreshLessons(); update();
+          } }, 'Only Unit ' + n)),
+        grid));
+    });
     form.appendChild(topicFs);
 
     var skillFs = h('fieldset', null, h('legend', null, 'Question type'));
