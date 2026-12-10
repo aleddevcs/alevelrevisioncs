@@ -1,0 +1,46 @@
+ENGLISH
+
+Topic 8, Lesson 2: Files, attributes and utility software
+
+Today we looked at how the operating system organises files and how utility software looks after the Llanfair Youth Orchestra office laptop.
+
+By the end of the lesson you should be able to:
+- draw and explain a hierarchical directory, and give its advantages
+- name and describe the file attributes (archive, system, hidden and read-only)
+- explain the need for and use of seven utility programs, and say why defragmentation only helps a hard disk drive
+
+Key terms: root, subdirectory, path (absolute and relative), file attribute, archive, system, hidden, read-only, utility software, fragmentation, defragmentation, backup
+
+To do:
+1. Finish the exam practice sheet (28 marks) by your next lesson. Type your answers in the boxes.
+2. Take the Forms quiz (8 questions; three are definitions).
+3. Redo the workbook tasks if any of them felt shaky. Tab 5 (say it in one line) is good for revision.
+
+Exam tips: read the command word first. "State" is a short fact, "Describe" says what it is, "Explain" needs a point and a reason, and "Name and describe" earns one mark for the name and one for the description. If the question gives you an attribute (for example read-only), do not use it in your answer. Defragmentation helps a hard disk drive, not an SSD.
+
+Next lesson: Lesson 3, set in the Cwm Gardens garden centre (8.5.1, 8.5.2, 8.6.1).
+
+
+CYMRAEG (DRAFT - needs checking against Y Termiadur Addysg before posting)
+
+Testun 8, Gwers 2: Ffeiliau, priodoleddau a meddalwedd cyfleustodau
+
+Heddiw buom yn edrych ar sut mae'r system weithredu yn trefnu ffeiliau a sut mae meddalwedd cyfleustodau yn gofalu am liniadur swyddfa Cerddorfa Ieuenctid Llanfair.
+
+Erbyn diwedd y wers, dylech allu:
+- lluniadu ac egluro cyfeiriadur hierarchaidd, a rhoi ei fanteision
+- enwi a disgrifio'r priodoleddau ffeil (archif, system, cudd a darllen yn unig)
+- egluro'r angen am saith rhaglen gyfleustodau a'u defnydd, a dweud pam mae dad-ddarnio ond yn helpu gyriant disg caled
+
+Termau allweddol: gwraidd, is-gyfeiriadur, llwybr (absoliwt a chymharol), priodoledd ffeil, archif, system, cudd, darllen yn unig, meddalwedd cyfleustodau, darnio, dad-ddarnio, copi wrth gefn
+
+I'w wneud:
+1. Gorffen y daflen ymarfer arholiad (28 marc) erbyn eich gwers nesaf. Teipiwch eich atebion yn y blychau.
+2. Gwneud cwis Forms (8 cwestiwn; mae tri yn ddiffiniadau).
+3. Ailwneud tasgau'r llyfr gwaith os oedd unrhyw un yn anodd. Mae Tab 5 (dweud mewn un llinell) yn dda ar gyfer adolygu.
+
+Cyngor arholiad: darllenwch y gair gorchymyn yn gyntaf. Mae "Nodwch" yn ffaith fer, mae "Disgrifiwch" yn dweud beth yw rhywbeth, mae "Eglurwch" angen pwynt a rheswm, ac mae "Enwch a disgrifiwch" yn ennill un marc am yr enw ac un am y disgrifiad. Os yw'r cwestiwn yn rhoi priodoledd i chi (er enghraifft darllen yn unig), peidiwch â'i defnyddio yn eich ateb. Mae dad-ddarnio yn helpu gyriant disg caled, nid gyriant cyflwr solet (SSD).
+
+Gwers nesaf: Gwers 3, wedi'i gosod yng nghanolfan arddio Cwm Gardens (8.5.1, 8.5.2, 8.6.1).
+
+Termau lle rwy'n llai sicr (gwiriwch yn gyntaf): darnio a dad-ddarnio, cyfeiriadur hierarchaidd, llwybr absoliwt a llwybr cymharol, priodoledd ffeil, cudd, darllen yn unig, meddalwedd cyfleustodau, gyriant disg caled a gyriant cyflwr solet, copi wrth gefn. Gwiriwch hefyd y geiriau gorchymyn (Nodwch, Disgrifiwch, Eglurwch, Enwch a disgrifiwch) yn erbyn eiriad papurau arholiad CBAC.

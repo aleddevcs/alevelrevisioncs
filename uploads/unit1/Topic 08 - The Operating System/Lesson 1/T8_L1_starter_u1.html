@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 8 Lesson 1 Starter: Who handles it?</title>
+<style>
+:root{--navy:#14213D;--teal:#0F8B8D;--orange:#F28C28;--soft:#F1F5F6;--pale:#D6ECEC;--slate:#5C6B8A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--navy);background:#fff;line-height:1.45}
+header{background:var(--navy);color:#fff;padding:24px 32px}
+header h1{margin:0 0 6px;font-size:28px}
+header p{margin:0;color:var(--pale);font-size:16px}
+main{max-width:980px;margin:0 auto;padding:24px 32px 48px}
+.intro{font-size:17px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:16px}
+.card{background:var(--soft);border:2px solid var(--soft);border-radius:12px;padding:16px}
+.card.ok{border-color:var(--teal);background:#E6F4F4}
+.card.bad{border-color:var(--orange);background:#FEF3E6}
+.num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:bold;align-items:center;justify-content:center;margin-right:8px;font-size:14px}
+.card p{margin:0 0 12px;font-size:16px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.opts legend{position:absolute;left:-9999px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:8px 14px;border:2px solid var(--slate);border-radius:20px;background:#fff;font-size:14px;font-weight:bold;color:var(--navy)}
+.opt input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.opt input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
+.fb{margin:10px 0 0;font-size:14px;min-height:1.4em}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0 0}
+button.main{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+button.alt{background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:8px;padding:10px 20px;font-size:16px;font-weight:bold;cursor:pointer}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#summary{font-size:17px;font-weight:bold}
+.note{color:var(--slate);font-size:14px;margin-top:20px}
+</style></head><body>
+<header><h1>Starter: who handles it?</h1><p>Topic 8 &middot; Lesson 1 &middot; <span id="scn"></span></p></header>
+<main>
+<p class="intro">The operating system does five jobs. For each event, choose the job that handles it. This is not marked: make your best guess, then check.</p>
+<div class="grid" id="grid"></div>
+<div class="bar">
+ <button class="main" id="check">Check my answers</button>
+ <button class="alt" id="show" hidden>Show the answers</button>
+ <button class="alt" id="reset">Start again</button>
+ <span id="summary" role="status" aria-live="polite"></span>
+</div>
+<p class="note">Wrong answers do not give the answer away. Change them and check again, or choose Show the answers once you have tried.</p>
+</main>
+<script>
+const DATA = {"name":"Hafan Library computer suite","jobs":["Peripherals","Spooling","Memory","Processes","Backing store"],"events":[{"id":1,"text":"A key is pressed on PC 7 and the program that is waiting for it receives the letter.","job":"Peripherals","why":"Peripherals: the kernel receives input from devices such as the keyboard and passes it on."},{"id":2,"text":"Three students send documents to the one printer at the same moment; each document prints in turn.","job":"Spooling","why":"Spooling: jobs are stored in a queue so the slow printer takes them one at a time."},{"id":3,"text":"Word and the browser are kept in separate parts of RAM so neither overwrites the other.","job":"Memory","why":"Memory: the OS gives each program its own location in RAM (memory protection)."},{"id":4,"text":"The music player needs 0.4 GB of RAM but only 0.2 GB is free, so part of the disk is used as extra memory.","job":"Memory","why":"Memory: when RAM is short, the OS uses part of the disk as virtual memory. The trigger is a lack of RAM."},{"id":5,"text":"Word, a browser and a music player all seem to be running at the same time.","job":"Processes","why":"Processes: the CPU gives each program a very short turn, so they seem to run together."},{"id":6,"text":"A student saves essay.docx in a folder and finds it again next week.","job":"Backing store","why":"Backing store: the OS manages files and folders on the disk so data can be saved and found again."},{"id":7,"text":"The results of a spreadsheet are drawn on the monitor.","job":"Peripherals","why":"Peripherals: the kernel sends output to devices such as the monitor."},{"id":8,"text":"A frozen music player does not stop Word from getting its share of the CPU.","job":"Processes","why":"Processes: the kernel shares CPU time so one program cannot stop the others."}]};
+document.getElementById('scn').textContent = DATA.name;
+const grid = document.getElementById('grid');
+const cards = DATA.events.map((e, i) => {
+  const c = document.createElement('div'); c.className = 'card';
+  const fs = DATA.jobs.map(j => '<label class="opt"><input type="radio" name="e' + e.id + '" value="' + j + '"><span>' + j + '</span></label>').join('');
+  c.innerHTML = '<p><span class="num">' + (i + 1) + '</span>' + e.text + '</p><fieldset class="opts"><legend>Event ' + (i + 1) + ': which job?</legend>' + fs + '</fieldset><p class="fb" aria-live="polite"></p>';
+  grid.appendChild(c); return c;
+});
+const val = i => { const r = cards[i].querySelector('input:checked'); return r ? r.value : null; };
+function paint(i, reveal) {
+  const c = cards[i], e = DATA.events[i], v = val(i), fb = c.querySelector('.fb');
+  c.className = 'card';
+  if (v === null) { fb.textContent = 'Choose a job.'; c.classList.add('bad'); return false; }
+  if (v === e.job) { c.classList.add('ok'); fb.textContent = '\u2713 Correct. ' + e.why; return true; }
+  c.classList.add('bad');
+  fb.textContent = reveal ? 'The answer is ' + e.job + '. ' + e.why : 'Not quite. Think about what is really going on, then try again.';
+  return false;
+}
+document.getElementById('check').onclick = () => {
+  let n = 0; DATA.events.forEach((e, i) => { if (paint(i, false)) n++; });
+  document.getElementById('summary').textContent = n === DATA.events.length ? 'All ' + n + ' correct. Well done.' : n + ' of ' + DATA.events.length + ' correct so far.';
+  document.getElementById('show').hidden = n === DATA.events.length;
+};
+document.getElementById('show').onclick = () => {
+  DATA.events.forEach((e, i) => { const r = cards[i].querySelector('input[value="' + e.job + '"]'); const wasCorrect = val(i) === e.job; if (!wasCorrect) { paint(i, true); } else paint(i, true); });
+  document.getElementById('summary').textContent = 'Answers shown. Ask about any you did not expect.';
+};
+document.getElementById('reset').onclick = () => {
+  cards.forEach(c => { c.className = 'card'; c.querySelector('.fb').textContent = ''; c.querySelectorAll('input').forEach(r => r.checked = false); });
+  document.getElementById('summary').textContent = ''; document.getElementById('show').hidden = true;
+};
+</script></body></html>

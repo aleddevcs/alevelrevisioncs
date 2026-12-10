@@ -1,0 +1,55 @@
+1. The Hafan Library suite has 12 PCs and one printer. Why does the operating system use spooling?
+a. To make the printer print faster
+b. So the PCs can send their jobs and carry on, while the slow printer works through a queue
+c. To store every document permanently
+d. To stop two students printing
+ANS: B
+
+2. Word and the browser are each given their own locations in RAM. What does this stop?
+a. The printer running out of paper
+b. The hard drive becoming fragmented
+c. The network going down
+d. One program overwriting the data of another
+ANS: D
+
+3. The music player needs 0.4 GB of RAM but only 0.2 GB is free. What does the operating system do?
+a. Uses part of the hard drive as virtual memory
+b. Overwrites Word to make room
+c. Refuses to run any more programs
+d. Adds extra RAM chips
+ANS: A
+
+4. One CPU core is running four programs. Why do they appear to run at the same time?
+a. Each program has its own CPU
+b. The CPU switches off between programs
+c. The OS gives each program a very short turn, one after another
+d. The programs only run when the user is not looking
+ANS: C
+
+5. A newcomer who has never used the library PCs sits down at one. Which interface suits them best, and why?
+a. A GUI, because icons and menus show what each option does
+b. A CLI, because it is the quickest to learn
+c. A CLI, because it gives the user the most control
+d. Voice, because it needs no screen
+ANS: A
+
+6. A technician must rename 500 files in one go. Which interface suits them best, and why?
+a. A GUI, because icons are easier to click
+b. A CLI, because one typed command can act on many files
+c. Touch, because gestures are natural
+d. VR, because it immerses the user
+ANS: B
+
+7. Which pair is matched correctly?
+a. VR: details are overlaid on the live camera view
+b. AR: a headset places the user inside a virtual world
+c. Force feedback: the user feels vibration or resistance
+d. Voice: the user taps and swipes the screen
+ANS: C
+
+8. Which answer gives a point and a reason, as a mark scheme looks for?
+a. The operating system manages memory.
+b. The operating system has a kernel.
+c. The operating system uses spooling.
+d. The operating system keeps each program in its own part of RAM, so one program cannot overwrite another.
+ANS: D

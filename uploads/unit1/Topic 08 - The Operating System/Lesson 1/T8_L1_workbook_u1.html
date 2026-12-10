@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 8 Lesson 1 Workbook: the operating system</title>
+<style>
+:root{--navy:#14213D;--teal:#0F8B8D;--orange:#F28C28;--soft:#F1F5F6;--pale:#D6ECEC;--slate:#5C6B8A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--navy);line-height:1.45;background:#fff}
+header{background:var(--navy);color:#fff;padding:20px 32px}
+header h1{margin:0 0 4px;font-size:26px} header p{margin:0;color:var(--pale)}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:6px;padding:12px 32px 0;background:var(--soft);border-bottom:2px solid var(--teal)}
+[role=tab]{font:bold 14px Arial;padding:10px 16px;border:2px solid var(--soft);border-bottom:0;border-radius:10px 10px 0 0;background:var(--soft);color:var(--navy);cursor:pointer}
+[role=tab][aria-selected=true]{background:#fff;border-color:var(--teal);color:var(--teal)}
+[role=tab]:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+[role=tabpanel]{max-width:960px;margin:0 auto;padding:24px 32px 48px}
+h2{font-size:22px;margin:0 0 4px} h3{font-size:17px;margin:26px 0 8px;color:var(--teal)}
+.tagrow{margin:0 0 14px;font-size:13px;color:var(--slate)}
+.tag{display:inline-block;border:1.5px solid var(--teal);color:var(--teal);border-radius:14px;padding:2px 10px;font-size:11px;font-weight:bold;margin-right:6px}
+.tag.or{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+.box{background:var(--soft);border-radius:12px;padding:16px;margin:10px 0}
+button{font:bold 15px Arial;border-radius:8px;padding:10px 18px;cursor:pointer;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+button.go{background:var(--teal);border-color:var(--teal);color:#fff}
+button[disabled]{opacity:.45;cursor:default}
+.fb{margin:8px 0 0;font-size:15px;min-height:1.3em}
+.ok{color:#0a6e70;font-weight:bold} .no{color:#b35a00;font-weight:bold}
+.mcq label{display:block;margin:6px 0;padding:8px 12px;background:#fff;border:2px solid var(--slate);border-radius:8px;cursor:pointer}
+.mcq input{margin-right:8px}
+.mcq label.picked{border-color:var(--navy);background:var(--pale)}
+.row{display:flex;gap:10px;align-items:center;margin:6px 0}
+.pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.pc{background:#fff;border:2px solid var(--teal);border-radius:10px;padding:10px;font-size:14px}
+.pc.wait{border-color:var(--orange);background:#FEF3E6}
+.pc.free{border-color:var(--teal);background:#E6F4F4}
+.bar{height:26px;background:#fff;border:2px solid var(--slate);border-radius:6px;position:relative;overflow:hidden;margin:6px 0}
+.seg{position:absolute;top:0;bottom:0;border-right:2px solid #fff;color:#fff;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.c0{background:var(--navy)}.c1{background:var(--teal)}.c2{background:var(--slate)}.c3{background:#2b5f8a}.c4{background:#8a5a2b}
+.prog{height:16px;background:#fff;border:2px solid var(--slate);border-radius:8px;overflow:hidden}
+.prog>div{height:100%;background:var(--teal);width:0}
+.prog.frozen>div{background:var(--orange)}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border:1px solid var(--soft);padding:8px 10px;text-align:left}
+th{background:var(--navy);color:#fff}
+select{font:15px Arial;padding:8px;border:2px solid var(--slate);border-radius:8px;max-width:100%;background:#fff}
+.opt{display:inline-block;position:relative;margin:4px 6px 4px 0}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:6px 14px;border:2px solid var(--slate);border-radius:18px;background:#fff;font-size:14px;font-weight:bold}
+.opt input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.case{background:#fff;border:2px solid var(--soft);border-radius:10px;padding:12px;margin:10px 0}
+.case.good{border-color:var(--teal)} .case.bad{border-color:var(--orange)}
+.final{background:var(--pale);border-radius:12px;padding:16px;margin-top:16px}
+</style></head><body>
+<header><h1>Workbook: the operating system</h1><p>Topic 8 &middot; Lesson 1 &middot; <span id="scn"></span> &middot; Try each task before the teaching.</p></header>
+<div role="tablist" aria-label="Workbook tasks" id="tabs"></div>
+<main id="panels"></main>
+<script>
+const P = {"scn":{"name":"Hafan Library computer suite","pcs":12,"printers":1,"ramTenths":40},"jobs":["Peripherals","Spooling","Memory","Processes","Backing store"],"printJobs":[{"user":"Jade","pages":12},{"user":"Tomos","pages":3},{"user":"Mei","pages":40}],"programs":[{"id":"os","name":"Operating system","short":"OS","tenths":15},{"id":"browser","name":"Web browser","short":"Browser","tenths":12},{"id":"word","name":"Word","short":"Word","tenths":6},{"id":"sheet","name":"Spreadsheet","short":"Sheet","tenths":5},{"id":"music","name":"Music player","short":"Music","tenths":4}],"derived":{"withoutMusic":38,"allPrograms":42,"freeTenths":2,"spillTenths":2},"cpu":{"processes":["Word","Browser","Music","Sheet"],"slicesMs":[1,10,100,1000],"seemsSimultaneousMaxMs":20},"opts":["GUI","CLI","Voice","Touch","AR","VR","Force feedback"],"cases":[{"why":"A GUI shows windows, icons and menus, so a newcomer does not need to know any commands.","hint":"Think: who has to learn what to type?","id":1,"answer":"GUI","text":"A newcomer who needs pictures and menus to show what each option does."},{"why":"A CLI lets an expert type one command to act on many files, which is fast and gives more control.","hint":"Think: which interface is quickest for an expert repeating one job many times?","id":2,"answer":"CLI","text":"A technician typing commands to rename 500 files in one go."},{"why":"Voice input lets a user speak commands and dictate text when they cannot use their hand.","hint":"Think: which input method does not need the hand?","id":3,"answer":"Voice","text":"A student with an injured hand who dictates essays to the computer."},{"why":"A touch screen uses gestures such as tapping and swiping that visitors find natural, with no keyboard needed.","hint":"Think: no keyboard, no mouse. How do visitors act on the screen?","id":4,"answer":"Touch","text":"A kiosk where visitors search for books by tapping and swiping the screen."},{"why":"AR overlays extra detail on a live camera view of the real shelf.","hint":"Think: the real world is still visible, with extra information added.","id":5,"answer":"AR","text":"A phone app that overlays book details on the live camera view of a shelf."},{"why":"VR uses a headset and sensors to place the user inside a virtual world.","hint":"Think: the whole world the user sees is computer-made.","id":6,"answer":"VR","text":"A student who walks round a virtual museum wearing a headset."}],"tabs":["Print queue","RAM map","CPU turns","Pick the interface","Build the answer"],"pre":[{"name":"spooling","point":"The OS stores print jobs in a queue (spooling) and sends them to the printer one at a time.","reason":"The printer is much slower than the PCs, so the PCs are not left waiting.","example":"In the suite, Jade, Tomos and Mei can all press Print and carry on working."},{"name":"memory protection","point":"The OS gives each program its own locations in RAM.","reason":"This stops one program overwriting another, so a crash in one does not bring down the other.","example":"Word and the browser each keep their own part of the 4.0 GB."},{"name":"virtual memory","point":"The OS uses part of the hard drive as virtual memory.","reason":"This lets programs keep running when RAM is full.","example":"The music player needs 0.4 GB but only 0.2 GB is free, so 0.2 GB goes to the disk."}]};
+const gb = t => (t / 10).toFixed(1);
+const $ = (s, r) => (r || document).querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+$('#scn').textContent = P.scn.name;
+
+/* ---------- tabs (ARIA, arrow keys) ---------- */
+const tablist = $('#tabs'), panels = $('#panels'), tabEls = [], panelEls = [];
+P.tabs.forEach((name, i) => {
+  const t = el('button'); t.setAttribute('role', 'tab'); t.id = 'tab' + (i + 1); t.setAttribute('aria-controls', 'panel' + (i + 1));
+  t.textContent = (i + 1) + '. ' + name; t.setAttribute('aria-selected', i === 0); t.tabIndex = i === 0 ? 0 : -1;
+  t.onclick = () => select(i); tablist.appendChild(t); tabEls.push(t);
+  const p = el('section'); p.setAttribute('role', 'tabpanel'); p.id = 'panel' + (i + 1); p.setAttribute('aria-labelledby', t.id); p.hidden = i !== 0;
+  panels.appendChild(p); panelEls.push(p);
+});
+function select(i, focus) {
+  tabEls.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; panelEls[j].hidden = i !== j; });
+  if (focus) tabEls[i].focus();
+  if (i !== 2) stopCpu();
+}
+tablist.addEventListener('keydown', e => {
+  const i = tabEls.indexOf(document.activeElement); if (i < 0) return;
+  if (e.key === 'ArrowRight') { select((i + 1) % tabEls.length, true); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { select((i + tabEls.length - 1) % tabEls.length, true); e.preventDefault(); }
+  if (e.key === 'Home') { select(0, true); e.preventDefault(); }
+  if (e.key === 'End') { select(tabEls.length - 1, true); e.preventDefault(); }
+});
+
+/* ---------- reusable multiple choice ---------- */
+let mcqId = 0;
+function mcq(parent, q) {
+  const id = 'q' + (++mcqId), box = el('div', 'box mcq'); box.dataset.qid = id;
+  box.appendChild(el('strong', '', q.q));
+  const g = el('fieldset'); g.style.border = 0; g.style.padding = 0; g.style.margin = '6px 0 0';
+  g.appendChild(Object.assign(el('legend'), { textContent: q.q, style: 'position:absolute;left:-9999px' }));
+  q.options.forEach((o, i) => {
+    const l = el('label'); const r = el('input'); r.type = 'radio'; r.name = id; r.value = i;
+    l.appendChild(r); l.appendChild(document.createTextNode(o)); g.appendChild(l);
+    r.onchange = () => { g.querySelectorAll('label').forEach(x => x.classList.remove('picked')); l.classList.add('picked'); };
+  });
+  box.appendChild(g);
+  const b = el('button', '', 'Check'); b.style.marginTop = '8px'; const fb = el('p', 'fb'); fb.setAttribute('aria-live', 'polite');
+  b.onclick = () => {
+    const c = g.querySelector('input:checked');
+    if (!c) { fb.className = 'fb no'; fb.textContent = 'Choose an answer first.'; return; }
+    const i = +c.value;
+    if (i === q.correct) { fb.className = 'fb ok'; fb.textContent = '\u2713 Correct. ' + q.why; box.dataset.done = '1'; if (q.onOk) q.onOk(); }
+    else { fb.className = 'fb no'; fb.textContent = 'Not quite. ' + (q.hints && q.hints[i] ? q.hints[i] : 'Think again.'); }
+  };
+  box.appendChild(b); box.appendChild(fb); parent.appendChild(box); return box;
+}
+function head(p, n, title, tags) {
+  p.appendChild(el('h2', '', 'Tab ' + n + ': ' + title));
+  p.appendChild(el('p', 'tagrow', tags));
+}
+
+/* ================= TAB 1: print queue ================= */
+(function () {
+  const p = panelEls[0];
+  head(p, 1, P.tabs[0], '<span class="tag">2018 Q11(b)</span> Peripherals and spooling');
+  const jobs = P.printJobs, total = jobs.reduce((t, j) => t + j.pages, 0);
+  p.appendChild(el('p', '', 'Jade, Tomos and Mei press Print in the same second. Their PCs share <strong>one printer</strong>. The jobs are ' + jobs.map(j => j.user + ' (' + j.pages + ' pages)').join(', ') + '.'));
+  p.appendChild(el('h3', '', 'Step 1: predict'));
+  mcq(p, { q: 'Suppose there is no queue. The printer takes the jobs in the order Jade, Tomos, Mei. What happens to the PCs?',
+    options: ['The three documents print mixed up on the same pages', 'Each PC has to wait until the printer has finished its own job before it is free again', 'The printer prints the shortest job first by itself', 'Nothing: the printer is as fast as the PCs'],
+    correct: 1, why: 'Without a queue each PC is held up until its job has been printed, and Mei\'s PC is stuck longest.',
+    hints: ['Documents do not mix: the printer handles one job at a time.', null, 'Nothing chooses the shortest job for you here.', 'Printers are far slower than PCs.'] });
+  p.appendChild(el('h3', '', 'Step 2: run it'));
+  const run = el('div', 'box');
+  const bA = el('button', '', 'Run with no queue'), bB = el('button', 'go', 'Run with a spool queue'); bB.style.marginLeft = '8px';
+  run.appendChild(bA); run.appendChild(bB);
+  const pcs = el('div', 'pcs'); const pcEls = jobs.map(j => { const d = el('div', 'pc', '<strong>' + j.user + '\'s PC</strong><br><span class="st">Ready</span>'); pcs.appendChild(d); return d; });
+  run.appendChild(pcs);
+  const bar = el('div', 'bar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Printer progress');
+  const fill = el('div', 'seg c1'); fill.style.left = 0; fill.style.width = 0; bar.appendChild(fill); run.appendChild(bar);
+  const log = el('p', 'fb', 'Printer: idle'); log.setAttribute('aria-live', 'polite'); run.appendChild(log);
+  const res = el('table'); res.hidden = true; run.appendChild(res); p.appendChild(run);
+  let timer = null;
+  function play(spool) {
+    clearInterval(timer);
+    let printed = 0; const rate = 0.5;                         // pages per tick (50 ms)
+    const finish = []; let acc = 0; jobs.forEach(j => { acc += j.pages; finish.push(acc); });
+    pcEls.forEach(d => { d.className = 'pc ' + (spool ? 'free' : 'wait'); $('.st', d).textContent = spool ? 'Free: job stored in the queue' : 'Waiting for the printer'; });
+    res.hidden = true;
+    timer = setInterval(() => {
+      printed = Math.min(total, printed + rate);
+      fill.style.width = (printed / total * 100) + '%';
+      const cur = finish.findIndex(f => printed <= f);
+      log.textContent = printed >= total ? 'Printer: all ' + total + ' pages done' : 'Printer: printing ' + jobs[cur].user + '\'s job';
+      if (!spool) jobs.forEach((j, i) => { if (printed >= finish[i]) { pcEls[i].className = 'pc free'; $('.st', pcEls[i]).textContent = 'Free again'; } });
+      if (printed >= total) {
+        clearInterval(timer);
+        res.hidden = false;
+        res.innerHTML = '<tr><th>PC</th><th>Pages printed before it was free</th></tr>' + jobs.map((j, i) => '<tr><td>' + j.user + '</td><td>' + (spool ? 0 : finish[i]) + '</td></tr>').join('');
+        res.dataset.mode = spool ? 'spool' : 'none';
+      }
+    }, 50);
+  }
+  bA.onclick = () => play(false); bB.onclick = () => play(true);
+  p.appendChild(el('h3', '', 'Step 3: put the queue in the best order'));
+  p.appendChild(el('p', '', 'Use the arrows to order the queue so the most people get their printout soonest. Then check.'));
+  let order = jobs.map(j => j.user);
+  const list = el('div', 'box'); const fb = el('p', 'fb'); fb.setAttribute('aria-live', 'polite');
+  const pagesOf = u => jobs.find(j => j.user === u).pages;
+  const avg = o => { let t = 0, s = 0; o.forEach(u => { t += pagesOf(u); s += t; }); return s / o.length; };
+  const best = jobs.slice().sort((a, b) => a.pages - b.pages).map(j => j.user);
+  function draw() {
+    list.innerHTML = '';
+    order.forEach((u, i) => {
+      const r = el('div', 'row', '<span style="min-width:140px"><strong>' + (i + 1) + '. ' + u + '</strong> (' + pagesOf(u) + ' pages)</span>');
+      const up = el('button', '', '\u25B2'), dn = el('button', '', '\u25BC');
+      up.setAttribute('aria-label', 'Move ' + u + ' up'); dn.setAttribute('aria-label', 'Move ' + u + ' down');
+      up.disabled = i === 0; dn.disabled = i === order.length - 1;
+      up.onclick = () => { [order[i - 1], order[i]] = [order[i], order[i - 1]]; draw(); };
+      dn.onclick = () => { [order[i + 1], order[i]] = [order[i], order[i + 1]]; draw(); };
+      r.appendChild(up); r.appendChild(dn); list.appendChild(r);
+    });
+    const c = el('button', 'go', 'Check the order'); c.onclick = () => {
+      const a = avg(order);
+      if (order.join() === best.join()) { fb.className = 'fb ok'; fb.textContent = '\u2713 Best order. Average wait ' + a.toFixed(1) + ' pages instead of ' + avg(jobs.map(j => j.user)).toFixed(1) + '. Short jobs go first so the long job does not hold everyone up.'; list.dataset.done = '1'; }
+      else { fb.className = 'fb no'; fb.textContent = 'Average wait ' + a.toFixed(1) + ' pages. Can you lower it? Which job is holding the others up?'; }
+    };
+    list.appendChild(c); list.appendChild(fb);
+  }
+  draw(); p.appendChild(list);
+  p.appendChild(el('p', 'fb', 'Note: many real spoolers print in the order jobs arrive. Changing the order is an extra idea, not something the past papers ask for.'));
+  p.appendChild(el('h3', '', 'Step 4: explain'));
+  mcq(p, { q: 'Why does spooling free the PCs sooner?', options: ['The printer becomes faster', 'The jobs are stored in a queue (on disk or in memory) so the slow printer can work through them in its own time', 'The jobs are deleted after one page', 'The PCs print the pages themselves'],
+    correct: 1, why: 'That is the point and the reason. Add the example (Jade, Tomos and Mei all carry on working) for a complete answer.',
+    hints: ['The printer speed does not change.', null, 'Nothing is deleted.', 'The OS sends the jobs; the printer prints them.'] });
+})();
+
+/* ================= TAB 2: RAM map ================= */
+(function () {
+  const p = panelEls[1];
+  head(p, 2, P.tabs[1], '<span class="tag">2018 Q11(b)</span> Memory management');
+  const total = P.scn.ramTenths, progs = P.programs;
+  p.appendChild(el('p', '', 'Each PC has <strong>' + gb(total) + ' GB</strong> of RAM. Load the five programs in order.'));
+  const ram = el('div', 'bar'); ram.setAttribute('role', 'img'); ram.setAttribute('aria-label', 'RAM map'); p.appendChild(ram);
+  const used = el('p', 'fb', ''); used.setAttribute('aria-live', 'polite'); p.appendChild(used);
+  const disk = el('div', 'bar'); disk.setAttribute('aria-label', 'Hard drive'); disk.setAttribute('role', 'img'); const dtitle = el('p', '', '<strong>Hard drive</strong>');
+  const loaded = [];
+  const sum = () => loaded.reduce((t, x) => t + x.tenths, 0);
+  function draw() {
+    ram.innerHTML = ''; let x = 0;
+    loaded.forEach((pr, i) => { const s = el('div', 'seg c' + progs.indexOf(pr), pr.short + ' ' + gb(pr.tenths)); s.style.left = (x / total * 100) + '%'; s.style.width = (pr.tenths / total * 100) + '%'; ram.appendChild(s); x += pr.tenths; });
+    used.className = 'fb'; used.textContent = 'Used ' + gb(sum()) + ' GB, free ' + gb(total - sum()) + ' GB.';
+  }
+  draw();
+  const btns = el('div', 'box'); const msg = el('p', 'fb'); msg.setAttribute('aria-live', 'polite');
+  const bEls = {};
+  progs.forEach(pr => {
+    const b = el('button', '', 'Load ' + pr.name + ' (' + gb(pr.tenths) + ' GB)'); b.style.margin = '4px 6px 4px 0'; bEls[pr.id] = b;
+    b.onclick = () => {
+      if (loaded.includes(pr)) { msg.className = 'fb'; msg.textContent = pr.name + ' is already loaded.'; return; }
+      const free = total - sum();
+      if (pr.tenths > free) { msg.className = 'fb no'; msg.textContent = 'Not enough RAM: ' + pr.name + ' needs ' + gb(pr.tenths) + ' GB but only ' + gb(free) + ' GB is free.'; stuck.hidden = false; return; }
+      loaded.push(pr); draw(); msg.className = 'fb ok'; msg.textContent = pr.name + ' loaded.';
+    };
+    btns.appendChild(b);
+  });
+  btns.appendChild(msg); p.appendChild(btns);
+  const ov = el('div', 'box'); ov.appendChild(el('p', '', '<strong>What if programs shared the same place in RAM?</strong>'));
+  const ovb = el('button', '', 'Put the web browser on top of Word\'s space'); const ovm = el('p', 'fb'); ovm.setAttribute('aria-live', 'polite');
+  ovb.onclick = () => {
+    if (!loaded.find(x => x.id === 'word') || !loaded.find(x => x.id === 'browser')) { ovm.className = 'fb no'; ovm.textContent = 'Load the web browser and Word first.'; return; }
+    ovm.className = 'fb no'; ovm.textContent = 'Word\'s data has been overwritten and both programs could crash. The OS prevents this by giving every program its own locations: memory protection.';
+  };
+  ov.appendChild(ovb); ov.appendChild(ovm); p.appendChild(ov);
+  const stuck = el('div'); stuck.hidden = true; p.appendChild(stuck);
+  mcq(stuck, { q: 'The music player needs ' + gb(progs[4].tenths) + ' GB but only ' + gb(P.derived.freeTenths) + ' GB is free. What should the OS do?',
+    options: ['Overwrite Word to make room', 'Use part of the hard drive as extra memory (virtual memory)', 'Switch the computer off', 'Delete the browser'],
+    correct: 1, why: 'Virtual memory uses part of the disk as extra RAM. Here ' + gb(P.derived.spillTenths) + ' GB spills to the disk. It is slower than RAM.',
+    hints: ['That would break Word. Programs must never overlap.', null, 'The user wants to keep working.', 'The OS must not remove a program the user is using.'],
+    onOk: () => { disk.innerHTML = ''; const s = el('div', 'seg c2', 'Virtual memory ' + gb(P.derived.spillTenths) + ' GB'); s.style.left = 0; s.style.width = (P.derived.spillTenths / total * 100) + '%'; s.style.minWidth = '150px'; disk.appendChild(s); stuck.dataset.done = '1'; } });
+  p.appendChild(dtitle); p.appendChild(disk);
+})();
+
+/* ================= TAB 3: CPU turns ================= */
+let cpuRaf = null;
+function stopCpu() { if (cpuRaf) cancelAnimationFrame(cpuRaf); cpuRaf = null; }
+(function () {
+  const p = panelEls[2];
+  head(p, 3, P.tabs[2], '<span class="tag">2018 Q11(b)</span> Processes and multi-tasking');
+  const names = P.cpu.processes, max = P.cpu.seemsSimultaneousMaxMs, slices = P.cpu.slicesMs;
+  p.appendChild(el('p', '', 'One CPU core, four programs. The OS gives each program a turn. Each program needs 1.5 seconds of CPU time to finish its bar.'));
+  p.appendChild(el('h3', '', 'Step 1: predict'));
+  const pred = el('div', 'box'); pred.appendChild(el('strong', '', 'Tick every turn length that would make all four programs look as if they run at the same time.'));
+  const pg = el('div'); slices.forEach(ms => { const l = el('label', 'opt'); l.innerHTML = '<input type="checkbox" value="' + ms + '"><span>' + ms + ' ms</span>'; pg.appendChild(l); }); pred.appendChild(pg);
+  const pb = el('button', '', 'Check prediction'); const pf = el('p', 'fb'); pf.setAttribute('aria-live', 'polite');
+  pb.onclick = () => {
+    const got = [...pg.querySelectorAll('input:checked')].map(i => +i.value).sort((a, b) => a - b), want = slices.filter(m => m <= max);
+    if (got.join() === want.join()) { pf.className = 'fb ok'; pf.textContent = '\u2713 That matches the rule. Now run it to see it for yourself.'; pred.dataset.done = '1'; }
+    else pf.className = 'fb no', pf.textContent = 'Not quite. Run the simulation below and watch the bars, then come back and change your prediction.';
+  };
+  pred.appendChild(pb); pred.appendChild(pf); p.appendChild(pred);
+  p.appendChild(el('h3', '', 'Step 2: run it'));
+  const sim = el('div', 'box'); const row = el('div', 'row'); row.appendChild(el('label', '', 'Turn length: '));
+  const sel = el('select'); slices.forEach(ms => { const o = el('option', '', ms + ' ms'); o.value = ms; sel.appendChild(o); }); sel.setAttribute('aria-label', 'Turn length'); row.appendChild(sel);
+  const go = el('button', 'go', 'Start'); const fz = el('button', '', 'Freeze Music'); fz.setAttribute('aria-pressed', 'false'); row.appendChild(go); row.appendChild(fz); sim.appendChild(row);
+  const bars = names.map(n => { const w = el('div'); w.appendChild(el('span', '', '<strong>' + n + '</strong> <span class="sh"></span>')); const pr = el('div', 'prog'); const f = el('div'); pr.appendChild(f); w.appendChild(pr); sim.appendChild(w); return { n, f, pr, v: 0 }; });
+  const info = el('p', 'fb', ''); info.setAttribute('aria-live', 'off'); sim.appendChild(info); p.appendChild(sim);
+  let frozen = false, T = 0, last = 0, running = false;
+  const NEED = 1500;
+  fz.onclick = () => { frozen = !frozen; fz.setAttribute('aria-pressed', frozen); fz.textContent = frozen ? 'Unfreeze Music' : 'Freeze Music'; bars.forEach(b => b.pr.classList.toggle('frozen', frozen && b.n === 'Music')); };
+  function frame(t) {
+    if (!running) return;
+    const dt = Math.min(50, t - last); last = t; const sl = +sel.value;
+    for (let k = 0; k < Math.round(dt); k++) { T++; const a = Math.floor(T / sl) % bars.length; const b = bars[a]; if (!(frozen && b.n === 'Music')) b.v = (b.v + 1) % NEED; }
+    bars.forEach(b => b.f.style.width = (b.v / NEED * 100) + '%');
+    info.textContent = 'Turn length ' + sl + ' ms. Now running: ' + bars[Math.floor(T / sl) % bars.length].n + (sl >= 100 ? '' : ' (the turns are too short to see)');
+    cpuRaf = requestAnimationFrame(frame);
+  }
+  go.onclick = () => { if (running) { running = false; stopCpu(); go.textContent = 'Start'; return; } running = true; go.textContent = 'Stop'; last = performance.now(); cpuRaf = requestAnimationFrame(frame); };
+  sel.onchange = () => { bars.forEach(b => { b.v = 0; b.f.style.width = 0; }); T = 0; };
+  panelEls[2].addEventListener('stop', () => { running = false; go.textContent = 'Start'; });
+  const oldStop = stopCpu; stopCpu = function () { running = false; go.textContent = 'Start'; oldStop(); };
+  p.appendChild(el('h3', '', 'Step 3: explain'));
+  mcq(p, { q: 'What did you notice at 1 ms and 10 ms compared with 1000 ms?', options: ['At 1000 ms the bars move one at a time in jerks; at 1 ms and 10 ms all four move smoothly together, so they seem to run at the same time', 'The CPU is faster at 1000 ms', 'Only one program ever runs at 1 ms', 'The programs finish sooner at 1000 ms'],
+    correct: 0, why: 'On a multi-tasking OS the turns are so short that every program appears to run at the same time. The CPU is still doing one thing at a time.',
+    hints: [null, 'The CPU speed has not changed, only how long each turn lasts.', 'All four get turns; they are just very short.', 'The total work is the same.'] });
+  mcq(p, { q: 'You froze the Music player. What did the other programs do?', options: ['They all stopped too', 'They carried on, because the kernel shares CPU time so one program cannot stop the others', 'They ran twice as fast', 'The computer restarted'],
+    correct: 1, why: 'The kernel makes sure different processes can use the CPU without interfering with each other or crashing.',
+    hints: ['Try it: freeze Music with the simulation running.', null, 'Look at the bars: nothing speeds up.', 'The simulation just keeps running.'] });
+})();
+
+/* ================= TAB 4: pick the interface ================= */
+(function () {
+  const p = panelEls[3];
+  head(p, 4, P.tabs[3], '<span class="tag">2024 Q14</span><span class="tag">2025 Q7</span> Interface');
+  p.appendChild(el('p', '', 'Choose the interface that suits each user best. There are ' + P.opts.length + ' options and ' + P.cases.length + ' users, so one option will not be used.'));
+  const wrap = el('div'); const state = {};
+  const feeds = {};
+  P.cases.forEach((c, i) => {
+    const d = el('div', 'case'); d.innerHTML = '<p><strong>' + (i + 1) + '.</strong> ' + c.text + '</p>';
+    const g = el('fieldset'); g.style.border = 0; g.style.padding = 0; g.style.margin = 0; g.appendChild(Object.assign(el('legend'), { textContent: 'Interface for user ' + (i + 1), style: 'position:absolute;left:-9999px' }));
+    P.opts.forEach(o => { const l = el('label', 'opt'); l.innerHTML = '<input type="radio" name="c' + c.id + '" value="' + o + '"><span>' + o + '</span>'; g.appendChild(l); });
+    d.appendChild(g); const f = el('p', 'fb'); f.setAttribute('aria-live', 'polite'); d.appendChild(f); feeds[c.id] = { d, f, g }; wrap.appendChild(d);
+  });
+  p.appendChild(wrap);
+  const chk = el('button', 'go', 'Check my choices'); const sm = el('p', 'fb'); sm.setAttribute('aria-live', 'polite');
+  const spare = el('div'); spare.hidden = true; let ok = 0;
+  chk.onclick = () => {
+    ok = 0;
+    P.cases.forEach(c => {
+      const { d, f, g } = feeds[c.id], v = g.querySelector('input:checked');
+      d.className = 'case';
+      if (!v) { f.className = 'fb no'; f.textContent = 'Choose an interface.'; d.classList.add('bad'); }
+      else if (v.value === c.answer) { f.className = 'fb ok'; f.textContent = '\u2713 ' + c.answer + '. ' + c.why; d.classList.add('good'); ok++; }
+      else { f.className = 'fb no'; f.textContent = 'Not quite. ' + c.hint; d.classList.add('bad'); }
+    });
+    sm.textContent = ok + ' of ' + P.cases.length + ' correct.'; sm.className = ok === P.cases.length ? 'fb ok' : 'fb';
+    spare.hidden = ok !== P.cases.length;
+  };
+  p.appendChild(chk); p.appendChild(sm);
+  const used = new Set(P.cases.map(c => c.answer)), unused = P.opts.find(o => !used.has(o));
+  p.appendChild(spare);
+  mcq(spare, { q: 'Which option was not used by any of the six users?', options: P.opts, correct: P.opts.indexOf(unused),
+    why: unused + ' is haptic feedback: you feel vibration or resistance. It is in the 2025 Q7 mark scheme but not in your notes.',
+    hints: P.opts.map(o => used.has(o) ? o + ' was the best answer for one of the users.' : null) });
+})();
+
+/* ================= TAB 5: build the answer ================= */
+(function () {
+  const p = panelEls[4];
+  head(p, 5, P.tabs[4], '<span class="tag">6-mark question</span> Point, reason, example');
+  p.appendChild(el('p', '', 'Each point needs the right <strong>reason</strong> and the right <strong>example</strong>. Choose a reason and an example for each point.'));
+  const reasons = P.pre.map(x => x.reason), examples = P.pre.map(x => x.example);
+  const rot = (a, k) => a.map((_, i) => a[(i + k) % a.length]);
+  const rr = rot(reasons, 1), ee = rot(examples, 2);               // fixed shuffled order, not the answer order
+  const rows = P.pre.map((x, i) => {
+    const d = el('div', 'box'); d.innerHTML = '<p><span class="tag">Point ' + (i + 1) + '</span> ' + x.point + '</p>';
+    const mk = (label, opts) => { const w = el('div', 'row'); w.appendChild(el('label', '', '<strong>' + label + ':</strong>')); const s = el('select'); s.setAttribute('aria-label', label + ' for point ' + (i + 1)); s.appendChild(Object.assign(el('option'), { value: '', textContent: 'Choose\u2026' })); opts.forEach(o => { const op = el('option'); op.value = o; op.textContent = o; s.appendChild(op); }); w.appendChild(s); d.appendChild(w); return s; };
+    const sr = mk('Reason', rr), se = mk('Example', ee), f = el('p', 'fb'); f.setAttribute('aria-live', 'polite'); d.appendChild(f);
+    p.appendChild(d); return { x, sr, se, f, d };
+  });
+  const chk = el('button', 'go', 'Check my answer'); const sm = el('p', 'fb'); sm.setAttribute('aria-live', 'polite'); const fin = el('div', 'final'); fin.hidden = true;
+  chk.onclick = () => {
+    let good = 0;
+    rows.forEach(r => {
+      const msgs = []; let ok = true;
+      if (!r.sr.value) { msgs.push('Choose a reason.'); ok = false; }
+      else if (r.sr.value !== r.x.reason) { const o = P.pre.find(y => y.reason === r.sr.value); msgs.push('That reason explains ' + o.name + ', not ' + r.x.name + '.'); ok = false; }
+      if (!r.se.value) { msgs.push('Choose an example.'); ok = false; }
+      else if (r.se.value !== r.x.example) { const o = P.pre.find(y => y.example === r.se.value); msgs.push('That example shows ' + o.name + ', not ' + r.x.name + '.'); ok = false; }
+      r.f.className = 'fb ' + (ok ? 'ok' : 'no'); r.f.textContent = ok ? '\u2713 Complete point: point, reason and example all match.' : msgs.join(' ');
+      if (ok) good++;
+    });
+    sm.textContent = good + ' of ' + rows.length + ' complete.'; sm.className = good === rows.length ? 'fb ok' : 'fb';
+    fin.hidden = good !== rows.length;
+    if (good === rows.length) fin.innerHTML = '<strong>Your finished answer</strong><p>' + P.pre.map(x => x.point + ' ' + x.reason + ' ' + x.example).join('</p><p>') + '</p><p>In the exam, write each point like this. In a 6-mark point-based question each different point earns a mark, so the reason and example make it clear but you do not need to repeat the same point.</p>';
+  };
+  p.appendChild(chk); p.appendChild(sm); p.appendChild(fin);
+  p.appendChild(el('p', 'fb', 'Next: write your own answers on the exam practice sheet. Question 2 asks about this same library suite.'));
+})();
+</script></body></html>

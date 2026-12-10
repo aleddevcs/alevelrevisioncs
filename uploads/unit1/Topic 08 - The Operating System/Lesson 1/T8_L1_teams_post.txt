@@ -1,0 +1,46 @@
+ENGLISH
+
+Topic 8, Lesson 1: The operating system (resources and the interface)
+
+Today we looked at what the operating system does for the Hafan Library computer suite (12 PCs, one printer, 4.0 GB of RAM in each PC).
+
+By the end of the lesson you should be able to:
+- describe how the operating system (kernel) manages peripherals, memory, processes and backing store
+- describe how it provides an interface between the user and the hardware
+- write point, reason, example answers worth 6, 7 and 10 marks
+
+Key terms: kernel, peripheral, spooling, memory protection, virtual memory, process, multi-tasking, backing store, GUI, CLI
+
+To do:
+1. Finish the exam practice sheet (24 marks) by your next lesson. Type your answers in the boxes.
+2. Take the Forms quiz (8 questions).
+3. Redo the workbook tasks if any of them felt shaky.
+
+Exam tip: in the exam, write "operating system", not "kernel". For each point say what it does, why that helps and give an example.
+
+Next lesson: directories, file attributes and utility software (8.3.1, 8.4.1).
+
+
+CYMRAEG (DRAFT - needs checking against Y Termiadur Addysg before posting)
+
+Testun 8, Gwers 1: Y system weithredu (adnoddau a'r rhyngwyneb)
+
+Heddiw buom yn edrych ar beth mae'r system weithredu yn ei wneud ar gyfer ystafell gyfrifiaduron Llyfrgell Hafan (12 cyfrifiadur, un argraffydd, 4.0 GB o RAM ym mhob cyfrifiadur).
+
+Erbyn diwedd y wers, dylech allu:
+- disgrifio sut mae'r system weithredu (y cnewyllyn) yn rheoli perifferolion, cof, prosesau a'r storfa wrth gefn
+- disgrifio sut mae'n darparu rhyngwyneb rhwng y defnyddiwr a'r caledwedd
+- ysgrifennu atebion pwynt, rheswm, enghraifft gwerth 6, 7 a 10 marc
+
+Termau allweddol: cnewyllyn, perifferolyn, sbwlio, diogelu cof, cof rhithwir, proses, amldasgio, storfa wrth gefn, GUI (rhyngwyneb defnyddiwr graffigol), CLI (rhyngwyneb llinell orchymyn)
+
+I'w wneud:
+1. Gorffen y daflen ymarfer arholiad (24 marc) erbyn eich gwers nesaf. Teipiwch eich atebion yn y blychau.
+2. Gwneud cwis Forms (8 cwestiwn).
+3. Ailwneud tasgau'r llyfr gwaith os oedd unrhyw un yn anodd.
+
+Cyngor arholiad: yn yr arholiad, ysgrifennwch "system weithredu", nid "cnewyllyn". Ar gyfer pob pwynt, dywedwch beth mae'n ei wneud, pam mae hynny'n helpu a rhowch enghraifft.
+
+Gwers nesaf: cyfeiriaduron, priodoleddau ffeil a meddalwedd cyfleustodau (8.3.1, 8.4.1).
+
+Termau lle rwy'n llai sicr (gwiriwch yn gyntaf): sbwlio, storfa wrth gefn, amldasgio, diogelu cof, cnewyllyn, perifferolyn. Gwiriwch hefyd fod "adnoddau" a "rhyngwyneb" yn cyfateb i eiriad y fanyleb a'r papurau arholiad.

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 8 Lesson 2 Workbook: files, attributes and utilities</title>
+<style>
+:root{--navy:#14213D;--teal:#0F8B8D;--orange:#F28C28;--soft:#F1F5F6;--pale:#D6ECEC;--slate:#5C6B8A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--navy);line-height:1.45;background:#fff}
+header{background:var(--navy);color:#fff;padding:20px 32px}
+header h1{margin:0 0 4px;font-size:26px} header p{margin:0;color:var(--pale)}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:6px;padding:12px 32px 0;background:var(--soft);border-bottom:2px solid var(--teal)}
+[role=tab]{font:bold 14px Arial;padding:10px 16px;border:2px solid var(--soft);border-bottom:0;border-radius:10px 10px 0 0;background:var(--soft);color:var(--navy);cursor:pointer}
+[role=tab][aria-selected=true]{background:#fff;border-color:var(--teal);color:var(--teal)}
+[role=tab]:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+[role=tabpanel]{max-width:960px;margin:0 auto;padding:24px 32px 48px}
+h2{font-size:22px;margin:0 0 4px} h3{font-size:17px;margin:26px 0 8px;color:var(--teal)}
+.tagrow{margin:0 0 14px;font-size:13px;color:var(--slate)}
+.tag{display:inline-block;border:1.5px solid var(--teal);color:var(--teal);border-radius:14px;padding:2px 10px;font-size:11px;font-weight:bold;margin-right:6px}
+.tag.or{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+.box{background:var(--soft);border-radius:12px;padding:16px;margin:10px 0}
+button{font:bold 15px Arial;border-radius:8px;padding:10px 18px;cursor:pointer;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+button.go{background:var(--teal);border-color:var(--teal);color:#fff}
+button[disabled]{opacity:.45;cursor:default}
+.fb{margin:8px 0 0;font-size:15px;min-height:1.3em}
+.ok{color:#0a6e70;font-weight:bold} .no{color:#b35a00;font-weight:bold}
+.mcq label{display:block;margin:6px 0;padding:8px 12px;background:#fff;border:2px solid var(--slate);border-radius:8px;cursor:pointer}
+.mcq input{margin-right:8px}
+.mcq label.picked{border-color:var(--navy);background:var(--pale)}
+.row{display:flex;gap:10px;align-items:center;margin:6px 0}
+.pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.pc{background:#fff;border:2px solid var(--teal);border-radius:10px;padding:10px;font-size:14px}
+.pc.wait{border-color:var(--orange);background:#FEF3E6}
+.pc.free{border-color:var(--teal);background:#E6F4F4}
+.bar{height:26px;background:#fff;border:2px solid var(--slate);border-radius:6px;position:relative;overflow:hidden;margin:6px 0}
+.seg{position:absolute;top:0;bottom:0;border-right:2px solid #fff;color:#fff;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.c0{background:var(--navy)}.c1{background:var(--teal)}.c2{background:var(--slate)}.c3{background:#2b5f8a}.c4{background:#8a5a2b}
+.prog{height:16px;background:#fff;border:2px solid var(--slate);border-radius:8px;overflow:hidden}
+.prog>div{height:100%;background:var(--teal);width:0}
+.prog.frozen>div{background:var(--orange)}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border:1px solid var(--soft);padding:8px 10px;text-align:left}
+th{background:var(--navy);color:#fff}
+select{font:15px Arial;padding:8px;border:2px solid var(--slate);border-radius:8px;max-width:100%;background:#fff}
+.opt{display:inline-block;position:relative;margin:4px 6px 4px 0}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:6px 14px;border:2px solid var(--slate);border-radius:18px;background:#fff;font-size:14px;font-weight:bold}
+.opt input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.case{background:#fff;border:2px solid var(--soft);border-radius:10px;padding:12px;margin:10px 0}
+.case.good{border-color:var(--teal)} .case.bad{border-color:var(--orange)}
+.final{background:var(--pale);border-radius:12px;padding:16px;margin-top:16px}
+
+textarea{font:15px Arial;width:100%;min-height:60px;padding:8px;border:2px solid var(--slate);border-radius:8px}
+input[type=text]{font:15px Arial;width:100%;padding:8px;border:2px solid var(--slate);border-radius:8px}
+.tree ul{list-style:none;margin:2px 0 2px 18px;padding-left:12px;border-left:2px solid var(--teal)} .tree{background:#fff;border-radius:10px;padding:10px 14px;margin:10px 0}
+.disk{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:10px 0}
+.blk{height:44px;border:2px solid var(--teal);border-radius:4px;background:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;color:#fff}
+.blk.free{color:var(--navy)} .blk.sel{outline:4px solid var(--orange);outline-offset:1px}
+.fA{background:var(--teal)}.fB{background:var(--navy)}.fC{background:var(--slate)}.fD{background:var(--pale);color:var(--navy)}
+
+</style></head><body>
+<header><h1>Workbook: files, attributes and utility software</h1><p>Topic 8 &middot; Lesson 2 &middot; <span id="scn"></span> &middot; Try each task before the teaching.</p></header>
+<div role="tablist" aria-label="Workbook tasks" id="tabs"></div>
+<main id="panels"></main>
+<script>
+const P = {"scn":{"name":"Llanfair Youth Orchestra office laptop"},"tabs":["Build the tree","Which attribute?","Match the utility","Fragmentation","Say it in one line"],"tree":[{"hint":"This is the top-level folder for everything the orchestra does.","name":"Orchestra","type":"folder","parent":"C:\\"},{"hint":"The operating system keeps its own folder at the top level.","name":"Windows","type":"folder","parent":"C:\\"},{"hint":"It is about rehearsals, so it sits with the rest of the orchestra's work.","name":"Rehearsals","type":"folder","parent":"Orchestra"},{"hint":"It belongs with the rest of the orchestra's work.","name":"Concerts","type":"folder","parent":"Orchestra"},{"hint":"It belongs with the rest of the orchestra's work.","name":"Finances","type":"folder","parent":"Orchestra"},{"hint":"Spring is one season of concerts.","name":"Spring","type":"folder","parent":"Concerts"},{"hint":"A rehearsal schedule goes with rehearsals.","name":"schedule.xlsx","type":"file","parent":"Rehearsals"},{"hint":"It is the programme for the Spring concert.","name":"programme.docx","type":"file","parent":"Spring"},{"hint":"Tickets are for the Spring concert.","name":"tickets.xlsx","type":"file","parent":"Spring"},{"hint":"A budget is money, so it goes with finances.","name":"budget.xlsx","type":"file","parent":"Finances"}],"root":"C:\\","folders":["C:\\","Orchestra","Windows","Rehearsals","Concerts","Finances","Spring"],"paths":{"absolute":"C:\\Orchestra\\Concerts\\Spring\\programme.docx","currentFolder":"C:\\Orchestra\\Concerts","relative":"Spring\\programme.docx"},"advantages":["Organisation","Scalability","Access control","Efficient file management"],"attributes":[{"id":"archive","name":"Archive","inNotes":true,"line":"No longer in regular use but may be required later."},{"id":"system","name":"System","inNotes":true,"line":"Used only by the operating system, for example a device driver."},{"id":"hidden","name":"Hidden","inNotes":true,"line":"The user cannot see the file in normal use."},{"id":"readonly","name":"Read-only","inNotes":false,"line":"The file can be opened and read but not changed or overwritten."}],"attrCases":[{"why":"Archive: finished with but may be required later.","id":1,"answer":"archive","text":"The 2022 summer concert programme: finished with, but the committee may need it for the anniversary."},{"why":"System: used only by the operating system, for example a device driver.","id":2,"answer":"system","text":"The driver file that lets the laptop talk to the printer; only the operating system uses it."},{"why":"Hidden: the user cannot see it in normal use, so it cannot be deleted by accident.","id":3,"answer":"hidden","text":"A configuration file that volunteers should not see and delete by accident."},{"why":"Read-only: it can be opened and read but not changed.","id":4,"answer":"readonly","text":"The safeguarding policy: everyone may read it, nobody should alter it."},{"why":"Archive: not in regular use but kept in case it is needed.","id":5,"answer":"archive","text":"Photographs from 2019 rehearsals: not opened for years but kept for the history page."},{"why":"System: the operating system needs it, and it is not for users.","id":6,"answer":"system","text":"A critical configuration file the operating system needs in order to start."}],"utilities":[{"id":"defrag","name":"Defragmentation","group":"Performance","purpose":"Rearranges fragmented files so each file's pieces are stored together.","benefit":"Files open faster, because the read/write head moves less.","case":"The laptop is slow to open big score files. Its hard disk drive has been in use for years and files are split into many pieces."},{"id":"compress","name":"Compression","group":"Storage","purpose":"Makes files smaller.","benefit":"Saves disk space and makes files quicker to send and download.","case":"The treasurer needs to email 40 MB of scores to the printer, but the limit is 10 MB."},{"id":"task","name":"Task management","group":"Performance","purpose":"Shows the programs and processes running and how much CPU and disk each is using.","benefit":"Lets the user end a program that is using too many resources or has frozen.","case":"Everything on the laptop has gone slow and one program is using nearly all of the CPU."},{"id":"scan","name":"Disk scanning and repair","group":"Storage","purpose":"Finds and fixes errors on a disk, such as bad sectors or a damaged file system.","benefit":"Keeps stored data accurate and stops the damage spreading.","case":"An error message says some of the disk's sectors are bad and a file will not open."},{"id":"av","name":"Anti-virus","group":"Security","purpose":"Scans the system for viruses, malware and other malicious software.","benefit":"Protects data from being corrupted, stolen or deleted.","case":"A volunteer has downloaded a free font from an unknown website."},{"id":"firewall","name":"Firewall","group":"Security","purpose":"Monitors and filters traffic coming into and going out of the computer's network connection.","benefit":"Stops unauthorised access and hacking attempts.","case":"The office wifi is public and the committee wants to block unauthorised access to the laptop."},{"id":"backup","name":"Backup","group":"Security","purpose":"Makes a copy of files, so that they can be stored safely and restored.","benefit":"Data can be recovered after a failure, accidental deletion or corruption.","case":"The laptop is stolen at a concert. The members list must not be lost."}],"disk":{"before":["A","A","A","B","C","C","B",".","D","B","C",".","D","B",".","."],"files":{"A":"rehearsal.docx","B":"scores.pdf","C":"tickets.xlsx","D":"members.xlsx"},"after":["A","A","A","B","B","B","B","C","C","C","D","D",".",".",".","."]},"matchTerms":[{"term":"Root directory","block":"Directory","src":"notes","line":"The top level of the tree, for example C:\\."},{"term":"Absolute path","block":"Directory","src":"notes","line":"A path that starts at the root directory."},{"term":"File attribute","block":"Attributes","src":"notes","line":"A property of a file that says how the operating system should treat it."},{"term":"Hidden","block":"Attributes","src":"notes","line":"The user cannot see the file in normal use."},{"term":"Read-only","block":"Attributes","src":"paper","line":"The file can be opened and read but not changed or overwritten."},{"term":"Utility software","block":"Utilities","src":"notes","line":"Programs that maintain, protect and improve the computer, apart from the operating system itself."},{"term":"Fragmentation","block":"Disk","src":"notes","line":"A file is stored in pieces in different places on the disk."},{"term":"Defragmentation","block":"Disk","src":"notes","line":"Rearranging the pieces so each file is stored together."}],"shuffled":[3,6,1,7,0,5,2,4],"writeTerms":[{"term":"Backup","model":"A copy of files kept so they can be restored after data is lost.","keys":[["copy"],["restore","recover","lost","loss","failure"]]},{"term":"Firewall","model":"Monitors and filters traffic coming into and going out of the computer's network connection.","keys":[["traffic","network","data","connection"],["filter","monitor","control","block","stop"]]},{"term":"Relative path","model":"A path that starts from the current folder.","keys":[["current","working"],["folder","directory"]]}]};
+const $ = (s, r) => (r || document).querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+$('#scn').textContent = P.scn.name;
+
+const tablist = $('#tabs'), panels = $('#panels'), tabEls = [], panelEls = [];
+P.tabs.forEach((name, i) => {
+  const t = el('button'); t.setAttribute('role', 'tab'); t.id = 'tab' + (i + 1); t.setAttribute('aria-controls', 'panel' + (i + 1));
+  t.textContent = (i + 1) + '. ' + name; t.setAttribute('aria-selected', i === 0); t.tabIndex = i === 0 ? 0 : -1;
+  t.onclick = () => select(i); tablist.appendChild(t); tabEls.push(t);
+  const p = el('section'); p.setAttribute('role', 'tabpanel'); p.id = 'panel' + (i + 1); p.setAttribute('aria-labelledby', t.id); p.hidden = i !== 0;
+  panels.appendChild(p); panelEls.push(p);
+});
+function select(i, focus) {
+  tabEls.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; panelEls[j].hidden = i !== j; });
+  if (focus) tabEls[i].focus();
+}
+tablist.addEventListener('keydown', e => {
+  const i = tabEls.indexOf(document.activeElement); if (i < 0) return;
+  if (e.key === 'ArrowRight') { select((i + 1) % tabEls.length, true); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { select((i + tabEls.length - 1) % tabEls.length, true); e.preventDefault(); }
+  if (e.key === 'Home') { select(0, true); e.preventDefault(); }
+  if (e.key === 'End') { select(tabEls.length - 1, true); e.preventDefault(); }
+});
+
+let mcqId = 0;
+function mcq(parent, q) {
+  const id = 'q' + (++mcqId), box = el('div', 'box mcq'); box.dataset.qid = id;
+  box.appendChild(el('strong', '', q.q));
+  const g = el('fieldset'); g.style.border = 0; g.style.padding = 0; g.style.margin = '6px 0 0';
+  g.appendChild(Object.assign(el('legend'), { textContent: q.q, style: 'position:absolute;left:-9999px' }));
+  q.options.forEach((o, i) => {
+    const l = el('label'); const r = el('input'); r.type = 'radio'; r.name = id; r.value = i;
+    l.appendChild(r); l.appendChild(document.createTextNode(o)); g.appendChild(l);
+    r.onchange = () => { g.querySelectorAll('label').forEach(x => x.classList.remove('picked')); l.classList.add('picked'); };
+  });
+  box.appendChild(g);
+  const b = el('button', '', 'Check'); b.style.marginTop = '8px'; const fb = el('p', 'fb'); fb.setAttribute('aria-live', 'polite');
+  b.onclick = () => {
+    const c = g.querySelector('input:checked');
+    if (!c) { fb.className = 'fb no'; fb.textContent = 'Choose an answer first.'; return; }
+    const i = +c.value;
+    if (i === q.correct) { fb.className = 'fb ok'; fb.textContent = '\u2713 Correct. ' + q.why; box.dataset.done = '1'; if (q.onOk) q.onOk(); }
+    else { fb.className = 'fb no'; fb.textContent = 'Not quite. ' + (q.hints && q.hints[i] ? q.hints[i] : 'Think again.'); }
+  };
+  box.appendChild(b); box.appendChild(fb); parent.appendChild(box); return box;
+}
+function head(p, n, title, tags) { p.appendChild(el('h2', '', 'Tab ' + n + ': ' + title)); p.appendChild(el('p', 'tagrow', tags)); }
+
+/* ================= TAB 1: build the tree ================= */
+(function () {
+  const p = panelEls[0];
+  head(p, 1, P.tabs[0], '<span class="tag">8.3.1</span> Predict first, then check. About 8 minutes.');
+  p.appendChild(el('p', '', 'Ten items are in a pile. For each one, choose the folder it should go <strong>inside</strong>. The top of the tree is the root, <strong>' + esc(P.root) + '</strong>.'));
+  const tbl = el('table'); tbl.innerHTML = '<thead><tr><th>Item</th><th>Goes inside&hellip;</th><th>Feedback</th></tr></thead>';
+  const tb = el('tbody'); tbl.appendChild(tb);
+  const sels = P.tree.map((t, i) => {
+    const tr = el('tr'); const s = el('select'); s.id = 'tree' + i; s.setAttribute('aria-label', 'Where does ' + t.name + ' go?');
+    s.appendChild(Object.assign(el('option'), { value: '', textContent: 'Choose a folder' }));
+    P.folders.filter(f => f !== t.name).forEach(f => s.appendChild(Object.assign(el('option'), { value: f, textContent: f === P.root ? P.root + ' (root)' : f })));
+    tr.appendChild(el('td', '', '<strong>' + esc(t.name) + '</strong> <span style="color:#5C6B8A">(' + t.type + ')</span>'));
+    const td = el('td'); td.appendChild(s); tr.appendChild(td);
+    const fb = el('td', 'fb'); fb.setAttribute('aria-live', 'polite'); tr.appendChild(fb); tb.appendChild(tr);
+    return { s, fb, t };
+  });
+  p.appendChild(tbl);
+  const b = el('button', 'go', 'Check the tree'); b.style.marginTop = '12px'; p.appendChild(b);
+  const sum = el('p', 'fb'); sum.setAttribute('role', 'status'); sum.setAttribute('aria-live', 'polite'); p.appendChild(sum);
+  const after = el('div'); after.hidden = true; p.appendChild(after);
+  b.onclick = () => {
+    let n = 0;
+    sels.forEach(({ s, fb, t }) => {
+      if (!s.value) { fb.className = 'fb no'; fb.textContent = 'Choose a folder.'; }
+      else if (s.value === t.parent) { fb.className = 'fb ok'; fb.textContent = '\u2713 Correct.'; n++; }
+      else { fb.className = 'fb no'; fb.textContent = 'Not quite. ' + (t.hint || ''); }
+    });
+    sum.textContent = n + ' of ' + sels.length + ' in the right place.';
+    if (n === sels.length && after.hidden) { after.hidden = false; build(); }
+  };
+  function build() {
+    const kids = n => P.tree.filter(t => t.parent === n);
+    const ul = (n) => { const k = kids(n); if (!k.length) return ''; return '<ul>' + k.map(c => '<li>' + (c.type === 'folder' ? '<strong>' + esc(c.name) + '</strong>' : esc(c.name)) + ul(c.name) + '</li>').join('') + '</ul>'; };
+    after.appendChild(el('h3', '', 'Your tree'));
+    after.appendChild(el('div', 'tree', '<strong>' + esc(P.root) + '</strong> (root directory)' + ul(P.root)));
+    after.appendChild(el('h3', '', 'Now the paths'));
+    const norm = s => s.trim().toLowerCase().replace(/\//g, '\\').replace(/^\.\\/, '').replace(/\\+$/, '');
+    [['abs', 'Write the <strong>absolute path</strong> to programme.docx (start at the root).', P.paths.absolute, 'An absolute path starts with ' + P.root + ' and names every folder on the way down, separated by backslashes.'],
+     ['rel', 'You are in the folder <strong>' + esc(P.paths.currentFolder) + '</strong>. Write the <strong>relative path</strong> to programme.docx.', P.paths.relative, 'A relative path starts from where you are now, so do not repeat the folders you are already inside.']].forEach(([id, q, ans, hint]) => {
+      const box = el('div', 'box'); box.appendChild(el('label', '', q)); box.firstChild.setAttribute('for', id);
+      const inp = el('input'); inp.type = 'text'; inp.id = id; inp.autocomplete = 'off'; inp.style.margin = '8px 0'; box.appendChild(inp);
+      const bb = el('button', '', 'Check'); const fb = el('p', 'fb'); fb.setAttribute('aria-live', 'polite');
+      bb.onclick = () => { if (!inp.value.trim()) { fb.className = 'fb no'; fb.textContent = 'Type a path first.'; }
+        else if (norm(inp.value) === norm(ans)) { fb.className = 'fb ok'; fb.textContent = '\u2713 Correct: ' + ans; box.dataset.done = '1'; }
+        else { fb.className = 'fb no'; fb.textContent = 'Not quite. ' + hint; } };
+      box.appendChild(bb); box.appendChild(fb); after.appendChild(box);
+    });
+    mcq(after, { q: 'Volunteers can open the Concerts folder but not the Finances folder. Which advantage of a hierarchical directory is this?', options: P.advantages, correct: 2,
+      why: 'Access control: permissions can be set for each folder.', hints: { 0: 'Organisation is about grouping files so they are easy to find. This is about who is allowed in.', 1: 'Scalability is about storing a lot of data in order. This is about who is allowed in.', 3: 'Efficient file management is about finding files quickly. This is about who is allowed in.' } });
+  }
+})();
+
+/* ================= TAB 2: which attribute ================= */
+(function () {
+  const p = panelEls[1];
+  head(p, 2, P.tabs[1], '<span class="tag">8.3.1</span><span class="tag">read-only: in past papers, not in notes</span> Choose, say why, then check. About 7 minutes.');
+  p.appendChild(el('p', '', 'Six files, four attributes. Choose the attribute that suits each file. Each attribute is used at least once. The "why" box is not marked: say it in one sentence, then compare.'));
+  const cards = P.attrCases.map((c, i) => {
+    const box = el('div', 'case');
+    box.appendChild(el('p', '', '<strong>File ' + (i + 1) + '.</strong> ' + esc(c.text)));
+    const g = el('fieldset'); g.style.border = 0; g.style.padding = 0; g.style.margin = 0;
+    g.appendChild(Object.assign(el('legend'), { textContent: 'File ' + (i + 1) + ': which attribute?', style: 'position:absolute;left:-9999px' }));
+    P.attributes.forEach(a => { const l = el('label', 'opt'); const r = el('input'); r.type = 'radio'; r.name = 'a' + i; r.value = a.id; l.appendChild(r); l.appendChild(el('span', '', a.name)); g.appendChild(l); });
+    box.appendChild(g);
+    const w = el('textarea'); w.id = 'why' + i; w.setAttribute('aria-label', 'Why? (not marked)'); w.placeholder = 'Why? One sentence (not marked)'; w.style.marginTop = '8px'; box.appendChild(w);
+    const fb = el('p', 'fb'); fb.setAttribute('aria-live', 'polite'); box.appendChild(fb);
+    p.appendChild(box); return { box, fb, c };
+  });
+  const b = el('button', 'go', 'Check my answers'); p.appendChild(b);
+  const sum = el('p', 'fb'); sum.setAttribute('role', 'status'); sum.setAttribute('aria-live', 'polite'); p.appendChild(sum);
+  const fin = el('div', 'final'); fin.hidden = true;
+  fin.innerHTML = '<strong>Exam link.</strong> 2017 Q11(b) gave read-only and asked: "Name and describe three other file attributes." Which three would you write? Do not name read-only: it is already given, so it earns nothing.';
+  p.appendChild(fin);
+  b.onclick = () => {
+    let n = 0;
+    cards.forEach(({ box, fb, c }, i) => {
+      box.className = 'case';
+      const v = box.querySelector('input:checked');
+      if (!v) { fb.className = 'fb no'; fb.textContent = 'Choose an attribute.'; box.classList.add('bad'); return; }
+      if (v.value === c.answer) { n++; box.classList.add('good'); fb.className = 'fb ok'; fb.textContent = '\u2713 Correct. ' + c.why; }
+      else { const a = P.attributes.find(x => x.id === v.value); box.classList.add('bad'); fb.className = 'fb no'; fb.textContent = 'Not quite. ' + a.name + ' means: ' + a.line + ' Does that match this file?'; }
+    });
+    sum.textContent = n + ' of ' + cards.length + ' correct.'; fin.hidden = n !== cards.length;
+  };
+})();
+
+/* ================= TAB 3: match the utility ================= */
+(function () {
+  const p = panelEls[2];
+  head(p, 3, P.tabs[2], '<span class="tag">8.4.1</span> Two steps for each problem: choose the utility, then choose why it helps. About 12 minutes.');
+  const U = P.utilities, n = U.length;
+  const sum = el('p', 'fb'); sum.setAttribute('role', 'status'); sum.setAttribute('aria-live', 'polite');
+  let done = 0;
+  const fin = el('div', 'final'); fin.hidden = true;
+  fin.innerHTML = '<strong>All seven matched.</strong> For a 5-mark "explain the use of utility software" answer, pick five of these, and give what each does and why it helps.';
+  U.forEach((u, i) => {
+    const box = el('div', 'case');
+    box.appendChild(el('p', '', '<strong>Problem ' + (i + 1) + '.</strong> ' + esc(u.case)));
+    const row = el('div', 'row'); const s = el('select'); s.id = 'ut' + i; s.setAttribute('aria-label', 'Utility for problem ' + (i + 1));
+    s.appendChild(Object.assign(el('option'), { value: '', textContent: 'Choose a utility' }));
+    U.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(x => s.appendChild(Object.assign(el('option'), { value: x.id, textContent: x.name })));
+    const b1 = el('button', '', 'Check'); row.appendChild(s); row.appendChild(b1); box.appendChild(row);
+    const fb = el('p', 'fb'); fb.setAttribute('aria-live', 'polite'); box.appendChild(fb);
+    const step2 = el('div'); step2.hidden = true; box.appendChild(step2);
+    b1.onclick = () => {
+      if (!s.value) { fb.className = 'fb no'; fb.textContent = 'Choose a utility.'; return; }
+      if (s.value === u.id) {
+        fb.className = 'fb ok'; fb.textContent = '\u2713 Correct: ' + u.name + '. It ' + u.purpose.charAt(0).toLowerCase() + u.purpose.slice(1); s.disabled = true; b1.disabled = true;
+        if (step2.hidden) { step2.hidden = false; renderStep2(); }
+      } else {
+        const w = U.find(x => x.id === s.value); fb.className = 'fb no';
+        fb.textContent = 'Not quite. ' + w.name + ' ' + w.purpose.charAt(0).toLowerCase() + w.purpose.slice(1) + ' Does that solve this problem?';
+      }
+    };
+    function renderStep2() {
+      const opts = [u.benefit, U[(i + 1) % n].benefit, U[(i + 3) % n].benefit];
+      const rot = i % 3; const order = opts.map((o, k) => ({ o, ok: k === 0 })); const arr = order.slice(rot).concat(order.slice(0, rot));
+      const q = mcq(step2, { q: 'Why does ' + u.name + ' help here?', options: arr.map(x => x.o), correct: arr.findIndex(x => x.ok), why: u.benefit,
+        hints: {}, onOk: () => { if (!box.dataset.counted) { box.dataset.counted = '1'; done++; box.classList.add('good'); sum.textContent = done + ' of ' + n + ' complete.'; if (done === n) fin.hidden = false; } } });
+    }
+    p.appendChild(box);
+  });
+  p.appendChild(sum); p.appendChild(fin);
+})();
+
+/* ================= TAB 4: fragmentation ================= */
+(function () {
+  const p = panelEls[3];
+  head(p, 4, P.tabs[3], '<span class="tag">8.4.1</span><span class="tag">SSD point: in past papers, not in notes</span> Predict, run, then defragment. About 10 minutes.');
+  let layout = P.disk.before.slice(), drive = 'hdd';
+  const names = P.disk.files;
+  p.appendChild(el('p', '', 'The disk has 16 blocks. A <strong>head jump</strong> is when the read/write head has to move to a block that is not next to the one before. Files: ' + Object.keys(names).map(k => '<strong>' + k + '</strong> = ' + names[k]).join(', ') + '.'));
+  const g0 = el('fieldset'); g0.style.border = 0; g0.style.padding = 0;
+  g0.appendChild(Object.assign(el('legend'), { textContent: 'Drive type', style: 'font-weight:bold' }));
+  [['hdd', 'Hard disk drive (moving head)'], ['ssd', 'Solid state drive (no moving parts)']].forEach(([v, t], i) => {
+    const l = el('label', 'opt'); const r = el('input'); r.type = 'radio'; r.name = 'drive'; r.value = v; r.checked = i === 0; r.onchange = () => { drive = v; out.textContent = ''; };
+    l.appendChild(r); l.appendChild(el('span', '', t)); g0.appendChild(l);
+  });
+  p.appendChild(g0);
+  const diskEl = el('div', 'disk'); diskEl.setAttribute('role', 'img'); p.appendChild(diskEl);
+  const sel = new Set();
+  function paint() {
+    diskEl.setAttribute('aria-label', 'Disk blocks: ' + layout.map((b, i) => (i + 1) + (b === '.' ? ' free' : ' ' + b)).join(', '));
+    diskEl.innerHTML = ''; layout.forEach((b, i) => { const d = el('div', 'blk ' + (b === '.' ? 'free' : 'f' + b) + (sel.has(i) ? ' sel' : ''), b === '.' ? '' : b); d.title = 'Block ' + (i + 1); diskEl.appendChild(d); });
+  }
+  paint();
+  // predict
+  mcq(p, { q: 'Predict first. On the hard disk drive, File B is in 4 separate pieces. How many head jumps are needed to read all of File B?', options: ['1', '2', '3', '4'], correct: 2,
+    why: 'Four pieces means the head must jump between them three times. (Count the gaps, not the pieces.)', hints: { 3: 'That counts the pieces. The head starts on the first piece, so count the jumps between pieces.', 0: 'More than that: the pieces are scattered.', 1: 'Close. Count the gaps between the four pieces.' } });
+  const bar = el('div', 'row'); bar.style.flexWrap = 'wrap';
+  const out = el('p', 'fb'); out.setAttribute('role', 'status'); out.setAttribute('aria-live', 'polite');
+  Object.keys(names).forEach(f => { const b = el('button', '', 'Open File ' + f); b.id = 'open' + f; b.onclick = () => open(f); bar.appendChild(b); });
+  const bd = el('button', 'go', 'Defragment'); bd.id = 'defrag'; bar.appendChild(bd);
+  const br = el('button', '', 'Reset disk'); br.id = 'resetdisk'; bar.appendChild(br);
+  p.appendChild(bar); p.appendChild(out);
+  function runsOf(f) { const idx = layout.map((x, i) => x === f ? i : -1).filter(i => i >= 0); return idx; }
+  function open(f) {
+    const idx = runsOf(f); sel.clear(); idx.forEach(i => sel.add(i)); paint();
+    let jumps = 0; for (let i = 1; i < idx.length; i++) if (idx[i] !== idx[i - 1] + 1) jumps++;
+    const list = 'Blocks read: ' + idx.map(i => i + 1).join(', ') + '. ';
+    if (drive === 'hdd') { out.className = 'fb ' + (jumps ? 'no' : 'ok'); out.textContent = list + 'Head jumps: ' + jumps + '. ' + (jumps ? 'The head has to move between pieces, so File ' + f + ' is slower to open.' : 'The pieces are together, so the head barely moves.'); }
+    else { out.className = 'fb ok'; out.textContent = list + 'Extra head jumps: 0. An SSD has no moving head, so scattered pieces cost nothing extra.'; }
+    out.dataset.jumps = jumps;
+  }
+  bd.onclick = () => {
+    if (drive === 'ssd') { out.className = 'fb no'; out.textContent = 'An SSD does not need defragmenting: it has no moving head, so it brings no speed benefit.'; return; }
+    const order = []; layout.forEach(x => { if (x !== '.' && !order.includes(x)) order.push(x); });
+    const nl = []; order.forEach(f => layout.forEach(x => { if (x === f) nl.push(x); })); while (nl.length < layout.length) nl.push('.');
+    layout = nl; sel.clear(); paint(); out.className = 'fb ok'; out.textContent = 'Defragmented: every file is now stored in one piece. Open File B again and compare.'; out.dataset.jumps = '';
+  };
+  br.onclick = () => { layout = P.disk.before.slice(); sel.clear(); paint(); out.className = 'fb'; out.textContent = 'Disk reset to the fragmented layout.'; };
+  p.appendChild(el('h3', '', 'Check your thinking'));
+  mcq(p, { q: 'After defragmenting a hard disk drive, File B opens faster because&hellip;', options: ['the file has been made smaller', 'its pieces are together, so the read/write head moves less', 'the file is now stored in RAM', 'the files have been copied as a backup'], correct: 1,
+    why: 'Pieces together means less movement of the read/write head, so access is quicker.', hints: { 0: 'That describes compression, a different utility.', 3: 'That describes backup, a different utility.' } });
+  mcq(p, { q: 'Why does defragmenting not help a solid state drive?', options: ['an SSD has no moving read/write head, so scattered pieces do not slow it', 'an SSD cannot store fragmented files', 'an SSD is always compressed', 'an SSD is never used for files'], correct: 0,
+    why: 'There is no head to move, so fragmentation does not slow an SSD down. Defragmenting it would add wear for no gain.', hints: {} });
+})();
+
+/* ================= TAB 5: say it in one line ================= */
+(function () {
+  const p = panelEls[4];
+  head(p, 5, P.tabs[4], '<span class="tag">Exam skill</span> Match, write, compare. About 8 minutes.');
+  p.appendChild(el('h3', '', 'A. Match each term to its definition'));
+  const defs = P.shuffled.map(i => P.matchTerms[i]);
+  const tbl = el('table'); tbl.innerHTML = '<thead><tr><th>Term</th><th>Definition</th><th>Feedback</th></tr></thead>'; const tb = el('tbody'); tbl.appendChild(tb);
+  const rows = P.matchTerms.map((t, i) => {
+    const tr = el('tr'); tr.appendChild(el('td', '', '<strong>' + esc(t.term) + '</strong>'));
+    const td = el('td'); const s = el('select'); s.id = 'm' + i; s.setAttribute('aria-label', 'Definition of ' + t.term);
+    s.appendChild(Object.assign(el('option'), { value: '', textContent: 'Choose a definition' }));
+    defs.forEach(d => s.appendChild(Object.assign(el('option'), { value: d.term, textContent: d.line })));
+    td.appendChild(s); tr.appendChild(td); const fb = el('td', 'fb'); fb.setAttribute('aria-live', 'polite'); tr.appendChild(fb); tb.appendChild(tr); return { s, fb, t };
+  });
+  p.appendChild(tbl);
+  const b = el('button', 'go', 'Check matches'); b.style.marginTop = '10px'; p.appendChild(b);
+  const sum = el('p', 'fb'); sum.setAttribute('role', 'status'); sum.setAttribute('aria-live', 'polite'); p.appendChild(sum);
+  b.onclick = () => {
+    let n = 0;
+    rows.forEach(({ s, fb, t }) => {
+      if (!s.value) { fb.className = 'fb no'; fb.textContent = 'Choose one.'; }
+      else if (s.value === t.term) { n++; fb.className = 'fb ok'; fb.textContent = '\u2713'; }
+      else { fb.className = 'fb no'; fb.textContent = 'Not quite. Read the definition again.'; }
+    });
+    sum.textContent = n + ' of ' + rows.length + ' matched.';
+  };
+  p.appendChild(el('h3', '', 'B. Now write three from memory'));
+  p.appendChild(el('p', '', 'Write one line for each term. Then reveal the model and check which key ideas your line includes. Mark schemes accept equivalent wording, so the idea matters more than the exact words.'));
+  P.writeTerms.forEach((w, i) => {
+    const box = el('div', 'box'); const id = 'w' + i;
+    const lab = el('label', '', 'State what is meant by <strong>' + esc(w.term) + '</strong>.'); lab.setAttribute('for', id); box.appendChild(lab);
+    const ta = el('textarea'); ta.id = id; ta.style.marginTop = '8px'; box.appendChild(ta);
+    const bb = el('button', '', 'Show model and check'); bb.style.marginTop = '8px'; const fb = el('div', 'fb'); fb.setAttribute('aria-live', 'polite');
+    bb.onclick = () => {
+      const t = ta.value.trim().toLowerCase();
+      if (t.split(/\s+/).filter(Boolean).length < 3) { fb.className = 'fb no'; fb.textContent = 'Write your own line first, at least a few words.'; return; }
+      const hit = w.keys.map(alts => alts.some(a => t.includes(a)));
+      fb.className = 'fb'; fb.innerHTML = '<strong>Model:</strong> ' + esc(w.model) + '<br>Key ideas in your line: ' + hit.map((h, k) => (h ? '\u2713' : '\u2717') + ' idea ' + (k + 1) + ' (' + esc(w.keys[k][0]) + ')').join(' &nbsp; ') + '<br><span style="color:#5C6B8A">Your own words are fine if the idea is the same.</span>';
+    };
+    box.appendChild(bb); box.appendChild(fb); p.appendChild(box);
+  });
+})();
+</script></body></html>
