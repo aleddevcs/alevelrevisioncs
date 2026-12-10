@@ -236,13 +236,204 @@ RS.course.registerUnit({
             { file: 'T4L3_Exam_Practice_Mark_Scheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
             { file: 'T4L3_Forms_Quiz.docx', title: 'Lesson 3 Forms quiz', type: 'forms-quiz' }
           ]
+        },
+        {
+          number: 4,
+          title: 'Character sets and data types',
+          subtitle: 'How characters and numbers are stored · ASCII, extended ASCII and Unicode · Primitive data types and their storage',
+          spec: '4.2.1 · 4.2.2 · 4.3.1 · 4.3.2',
+          resources: [
+            { file: 'T4L4_Starter_Lesson3_Recall.html', title: 'Starter: Lesson 3 recall', type: 'starter' },
+            { file: 'T4L4_Characters_Data_Types_Interactive.html', title: 'Character sets and data types', type: 'interactive' },
+            { file: 'T4L4_Character_Sets_Data_Types.pptx', title: 'Character sets and data types', type: 'slides' },
+            { file: 'T4L4_Exam_Practice_Sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T4L4_Mixed_Practice.docx', title: 'Topic 4 mixed practice', type: 'worksheet' },
+            { file: 'T4_RAG_Checklist.docx', title: 'Topic 4 checklist', type: 'worksheet' },
+            { file: 'T4_End_of_Topic_Test.docx', title: 'Topic 4 end-of-topic test', type: 'assessment' },
+            { file: 'T4L4_Exam_Practice_Mark_Scheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T4L4_Mixed_Practice_Mark_Scheme.docx', title: 'Topic 4 mixed practice mark scheme', type: 'mark-scheme' },
+            { file: 'T4_End_of_Topic_Test_Mark_Scheme.docx', title: 'Topic 4 end-of-topic test mark scheme', type: 'mark-scheme' },
+            { file: 'T4L4_Forms_Quiz.docx', title: 'Lesson 4 Forms quiz', type: 'forms-quiz' }
+          ]
         }
       ]
     },
-    { number: 5, title: 'Data structures', summary: 'Arrays (up to two dimensions) and records; selecting and justifying data structures.' },
-    { number: 6, title: 'Organisation of data', summary: 'Files, records and fields; master and transaction files; serial, sequential, indexed sequential and direct access; file security and archiving; validation and verification.' },
-    { number: 7, title: 'Database systems', summary: 'Relational databases; primary and foreign keys, indexes and links; entity relationship modelling; different users’ views of data.' },
-    { number: 8, title: 'The operating system', summary: 'Managing resources; providing an interface; managing backing store; utility software; modes of operation; human–computer interaction.' },
+    {
+      number: 5,
+      title: 'Data structures',
+      summary: 'Arrays (up to two dimensions) and records; selecting and justifying data structures.',
+      lessons: [
+        {
+          number: 1,
+          title: 'Arrays and records',
+          subtitle: 'What a data structure is · One- and two-dimensional arrays · Records, fields and primary keys · Tracing array code',
+          spec: '5.1',
+          resources: [
+            { file: 'T5L1_Starter_Topic4_Recall_unit1.html', title: 'Starter: Topic 4 recall', type: 'starter' },
+            { file: 'T5L1_Arrays_Records_Interactive_unit1.html', title: 'Arrays and records', type: 'interactive' },
+            { file: 'T5L1_Arrays_and_Records.pptx', title: 'Arrays and records', type: 'slides' },
+            { file: 'T5L1_Exam_Practice_Sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T5L1_Exam_Practice_Mark_Scheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T5L1_Forms_Quiz.docx', title: 'Lesson 1 Forms quiz', type: 'forms-quiz' }
+          ]
+        },
+        {
+          number: 2,
+          title: 'Manipulating arrays and records',
+          subtitle: 'Traverse, update, insert, delete and search · Nested loops for 2D arrays · Arrays of records · Choosing a data structure',
+          spec: '5.1',
+          resources: [
+            { file: 'T5L2_Starter_Lesson1_Recall_U1.html', title: 'Starter: Lesson 1 recall', type: 'starter' },
+            { file: 'T5L2_Manipulating_Interactive_U1.html', title: 'Manipulating arrays and records', type: 'interactive' },
+            { file: 'T5L2_Manipulating_Arrays_Records.pptx', title: 'Manipulating arrays and records', type: 'slides' },
+            { file: 'T5L2_Exam_Practice_Sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T5L2_Exam_Practice_Mark_Scheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T5L2_Forms_Quiz.docx', title: 'Lesson 2 Forms quiz', type: 'forms-quiz' },
+            { file: 'T5L2_Forms_Quiz_Backup.docx', title: 'Lesson 2 Forms quiz (version without answers)', type: 'forms-quiz' }
+          ]
+        }
+      ]
+    },
+    {
+      number: 6,
+      title: 'Organisation of data',
+      summary: 'Files, records and fields; master and transaction files; serial, sequential, indexed sequential and direct access; file security and archiving; validation and verification.',
+      resources: [
+        { file: 'Topic 6 - Organisation of data.docx', title: 'Topic 6 notes', type: 'notes' }
+      ],
+      lessons: [
+        {
+          number: 1,
+          title: 'Files: design and organisation',
+          subtitle: 'The purpose of files · Records, fields and key fields · Fixed and variable length · Serial, sequential, indexed sequential and direct access',
+          resources: [
+            { file: 'T6L1_Starter_Topic5_Recall_u1.html', title: 'Starter: Topic 5 recall', type: 'starter' },
+            { file: 'T6L1_Files_Interactive_u1.html', title: 'Files: design and organisation', type: 'interactive' },
+            { file: 'T6L1_File_Design_Organisation.pptx', title: 'Files: design and organisation', type: 'slides' },
+            { file: 'Teams Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'T6L1_Exam_Practice_Sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T6L1_Exam_Practice_Mark_Scheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T6L1_Forms_Quiz.docx', title: 'Lesson 1 Forms quiz', type: 'forms-quiz' },
+            { file: 'T6L1_Gimkit_Quiz.csv', title: 'Lesson 1 Gimkit', type: 'gimkit' }
+          ]
+        },
+        {
+          number: 2,
+          title: 'Master files, transaction files and file security',
+          subtitle: 'Master and transaction files · The update process · Batch processing · Backups, generations, transaction logs and archiving',
+          resources: [
+            { file: 'T6L2_Starter_Lesson1_Recall_u1.html', title: 'Starter: Lesson 1 recall', type: 'starter' },
+            { file: 'T6L2_Master_Transaction_Interactive_u1.html', title: 'Master files, transaction files and file security', type: 'interactive' },
+            { file: 'T6L2_Master_Transaction_Security.pptx', title: 'Master files, transaction files and file security', type: 'slides' },
+            { file: 'Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'T6L2_Exam_Practice_Sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T6L2_Exam_Practice_Mark_Scheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T6L2_Forms_Quiz.docx', title: 'Lesson 2 Forms quiz', type: 'forms-quiz' },
+            { file: 'T6L2_Blooket_Questions.csv', title: 'Lesson 2 Blooket', type: 'blooket' }
+          ]
+        },
+        {
+          number: 3,
+          title: 'Direct access, validation and verification',
+          subtitle: 'Hashing and direct access · Collisions and overflow · Validation checks · Validation vs verification · Topics 5 and 6 review',
+          resources: [
+            { file: 'T6L3_Starter_Lesson2_Recall_u1.html', title: 'Starter: Lesson 2 recall', type: 'starter' },
+            { file: 'T6L3_Hashing_Validation_Interactive_u1.html', title: 'Direct access, validation and verification', type: 'interactive' },
+            { file: 'T6L3_Hashing_Validation.pptx', title: 'Direct access, validation and verification', type: 'slides' },
+            { file: 'Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'T6L3_Exam_Practice_Sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T5T6_Mixed_Practice.docx', title: 'Topics 5 and 6 mixed practice', type: 'worksheet' },
+            { file: 'T5T6_RAG_Checklist.docx', title: 'Topics 5 and 6 checklist', type: 'worksheet' },
+            { file: 'T5T6_Test.docx', title: 'Topics 5 and 6 test', type: 'assessment' },
+            { file: 'T6L3_Exam_Practice_Mark_Scheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T5T6_Mixed_Practice_Mark_Scheme.docx', title: 'Topics 5 and 6 mixed practice mark scheme', type: 'mark-scheme' },
+            { file: 'T5T6_Test_Mark_Scheme.docx', title: 'Topics 5 and 6 test mark scheme', type: 'mark-scheme' },
+            { file: 'T6L3_Forms_Quiz.docx', title: 'Lesson 3 Forms quiz', type: 'forms-quiz' }
+          ]
+        }
+      ]
+    },
+    {
+      number: 7,
+      title: 'Database systems',
+      summary: 'Relational databases; primary and foreign keys, indexes and links; entity relationship modelling; different users’ views of data.',
+      resources: [
+        { file: 'Topic 7 - Database Systems.docx', title: 'Topic 7 notes', type: 'notes' }
+      ],
+      lessons: [
+        {
+          number: 1,
+          title: 'Keys, links and ERDs',
+          subtitle: 'Why a relational database beats a flat file · Primary keys, foreign keys, indexes and links · Entity relationship diagrams',
+          spec: '7.1.2 · 7.1.3',
+          resources: [
+            { file: 'Topic7_L1_Starter_u1.html', title: 'Starter: what could go wrong in a flat file?', type: 'starter' },
+            { file: 'Topic7_L1_Workbook_u1.html', title: 'Lesson 1 workbook: keys, links and ERDs', type: 'interactive' },
+            { file: 'Topic7_L1_Keys_Links_ERDs.pptx', title: 'Keys, links and ERDs', type: 'slides' },
+            { file: 'Topic7_L1_Teams_Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'Topic7_L1_Exam_Practice.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'Topic7_L1_Exam_Practice_MS.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'Quiz_Topic7_L1_Keys_Links_ERDs.docx', title: 'Lesson 1 Forms quiz', type: 'forms-quiz' }
+          ]
+        },
+        {
+          number: 2,
+          title: 'Views, benefits and drawbacks',
+          subtitle: 'Different users’ views of data · Benefits and drawbacks of relational databases · Other contemporary database systems',
+          spec: '7.1.1 · 7.1.4',
+          resources: [
+            { file: 'Topic7_L2_Starter_u1.html', title: 'Starter: who sees what?', type: 'starter' },
+            { file: 'Topic7_L2_Workbook_u1.html', title: 'Lesson 2 workbook: views, benefits and drawbacks', type: 'interactive' },
+            { file: 'Topic7_L2_Views_Benefits_Drawbacks.pptx', title: 'Views, benefits and drawbacks', type: 'slides' },
+            { file: 'Topic7_L2_Teams_Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'Topic7_L2_Exam_Practice.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'Topic7_L2_Exam_Practice_MS.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'Quiz_Topic7_L2_Views_Benefits_Drawbacks.docx', title: 'Lesson 2 Forms quiz', type: 'forms-quiz' }
+          ]
+        }
+      ]
+    },
+    {
+      number: 8,
+      title: 'The operating system',
+      summary: 'Managing resources; providing an interface; managing backing store; utility software; modes of operation; human–computer interaction.',
+      resources: [
+        { file: 'Topic 8 - The operating system.docx', title: 'Topic 8 notes', type: 'notes' }
+      ],
+      plannedLessons: 3,
+      lessons: [
+        {
+          number: 1,
+          title: 'Resources and the interface',
+          subtitle: 'The kernel · Managing peripherals, memory, processes and backing store · The interface between user and hardware',
+          spec: '8.1.1 · 8.2.1',
+          resources: [
+            { file: 'T8_L1_starter_u1.html', title: 'Starter: who handles it?', type: 'starter' },
+            { file: 'T8_L1_workbook_u1.html', title: 'Workbook: the operating system', type: 'interactive' },
+            { file: 'T8_L1_slides.pptx', title: 'The operating system: resources and the interface', type: 'slides' },
+            { file: 'T8_L1_teams_post.txt', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'T8_L1_exam_sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T8_L1_markscheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T8_L1_quiz_forms.docx', title: 'Lesson 1 Forms quiz', type: 'forms-quiz' }
+          ]
+        },
+        {
+          number: 2,
+          title: 'Files, attributes and utility software',
+          subtitle: 'Hierarchical directories · File attributes · Utility programs and defragmentation',
+          spec: '8.3.1 · 8.4.1',
+          resources: [
+            { file: 'T8_L2_starter.html', title: 'Starter: which topic is it?', type: 'starter' },
+            { file: 'T8_L2_workbook.html', title: 'Workbook: files, attributes and utility software', type: 'interactive' },
+            { file: 'T8_L2_slides.pptx', title: 'Files, attributes and utility software', type: 'slides' },
+            { file: 'T8_L2_teams_post.txt', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'T8_L2_exam_sheet.docx', title: 'Exam practice sheet', type: 'worksheet' },
+            { file: 'T8_L2_markscheme.docx', title: 'Exam practice mark scheme', type: 'mark-scheme' },
+            { file: 'T8_L2_quiz_forms.docx', title: 'Lesson 2 Forms quiz', type: 'forms-quiz' }
+          ]
+        }
+      ]
+    },
     { number: 9, title: 'Algorithms and programs', summary: 'Defining algorithms; variables, constants and identifiers; scope; parameters; DIV and MOD; bubble and insertion sort; linear and binary search; programming constructs; modular programming; compression; testing.' },
     { number: 10, title: 'Principles of programming', summary: 'Programming paradigms; the object-oriented approach; high-level and low-level languages.' },
     { number: 11, title: 'Systems analysis', summary: 'Feasibility; investigation and analysis; design; changeover; alpha, beta and acceptance testing; maintenance; backup and recovery; documentation.' },
