@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 7 · Lesson 2 starter: who sees what?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14213D;--teal:#0F8B8D;--orange:#F28C28;--light:#EEF3F8;--muted:#5A6A85;--red:#B03024;--green:#23724A;--amber:#9A5B00;--line:#C9D3E0;
+  --sans:"Atkinson Hyperlegible",system-ui,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--navy);background:#fff;font-size:17px;line-height:1.45}
+header{background:var(--navy);color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;color:#D5DDEA;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:20px 24px 60px}
+.mins{display:inline-block;background:var(--orange);color:var(--navy);font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;margin-left:8px;vertical-align:middle}
+table{border-collapse:collapse;font-size:15px;width:100%}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+thead th{background:var(--navy);color:#fff}
+tbody tr:nth-child(even) td{background:var(--light)}
+.tw{overflow-x:auto;margin:8px 0}
+section.role{border:2px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+section.role.done{border-color:var(--green)}
+section.role h2{margin:0 0 4px;font-size:20px;display:flex;gap:10px;align-items:center}
+.num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;align-items:center;justify-content:center;font-size:16px;flex:none}
+.role.done .num{background:var(--green)}
+.tick{color:var(--green);display:none}.role.done .tick{display:inline}
+.pick{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0}
+.pick fieldset{border:0;padding:0;margin:0}
+.pick legend{font-weight:700;color:var(--teal);font-size:15px;padding:0}
+.pick label{display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-size:16px;cursor:pointer}
+.pick input{width:18px;height:18px;accent-color:var(--teal)}
+.prev{margin:8px 0}
+.prev h3{margin:0 0 4px;font-size:15px;color:var(--teal)}
+.empty{color:var(--muted);font-style:italic;padding:6px 0}
+.status{margin:8px 0;padding:8px 12px;border-radius:8px;background:var(--light);border:2px solid var(--line)}
+.status.ok{border-color:var(--green)}.status.bad{border-color:var(--red)}.status.info{border-color:var(--teal)}.status.stall{border-color:var(--amber)}
+.status b.good{color:var(--green)}.status b.warn{color:var(--red)}.status b.amber{color:var(--amber)}
+.status ul{margin:4px 0 0;padding-left:20px}
+.btn{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:6px 14px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--navy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+textarea{font:inherit;width:100%;min-height:70px;padding:8px;border:2px solid var(--line);border-radius:8px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.final{border:2px solid var(--green);border-radius:12px;padding:14px 18px;margin:16px 0}
+.idea{background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;margin-top:10px}
+.idea b{color:var(--orange)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Starter: who sees what? <span class="mins">10 min</span></h1>
+  <p>Topic 7 · Lesson 2 · One table, three people, and some private details.</p>
+</header>
+<main>
+<p>The climbing club's <b>Member table</b> now holds some private details. Three people use it. For each one, tick the <b>columns</b> and <b>rows</b> they should be allowed to see. The page tells you if you share too much or too little.</p>
+
+<div class="tw"><table id="full" aria-label="The full Member table"></table></div>
+
+<div id="roles"></div>
+
+<div class="row">
+  <button class="btn alt" id="all">Share everything</button>
+  <button class="btn alt" id="clear">Start again</button>
+</div>
+
+<section class="final" id="final" hidden aria-labelledby="hf">
+  <h2 id="hf" style="margin:0 0 6px;font-size:20px">Every role can do its job safely <span style="color:var(--green)">✓</span></h2>
+  <p>In one sentence: why not just give everyone the whole table?</p>
+  <label for="why" class="sr" style="position:absolute;left:-9999px">Your sentence</label>
+  <textarea id="why" placeholder="Type your idea here"></textarea>
+  <div class="row"><button class="btn" id="show">Show the idea</button></div>
+  <div class="idea" id="idea" hidden>
+    <b>The idea:</b> you gave each person their own <b>slice</b> of one table. That slice is called a <b>view</b>. The data is stored once; each view just shows part of it.
+  </div>
+</section>
+</main>
+
+<script>
+const COLS = [
+  { id: "MemberID", label: "MemberID" }, { id: "Name", label: "Name" }, { id: "Phone", label: "Phone" },
+  { id: "DOB", label: "DateOfBirth" }, { id: "FeePaid", label: "FeePaid" },
+];
+const MEMBERS = [
+  { MemberID: "M1", Name: "Ffion Hughes", Phone: "07700 900101", DOB: "14/03/2005", FeePaid: "Yes" },
+  { MemberID: "M2", Name: "Dev Patel", Phone: "07700 900102", DOB: "02/09/2006", FeePaid: "No" },
+  { MemberID: "M3", Name: "Mia Evans", Phone: "07700 900103", DOB: "21/11/2005", FeePaid: "Yes" },
+];
+// col/row levels: need = must be visible; ok = harmless; extra = not needed (tidy-up note); bad = private, must be hidden
+const ROLES = [
+  { id: "ins", name: "Instructor (Tom)", job: "Tom phones the members on his sessions to confirm they are coming.",
+    cols: { MemberID: "ok", Name: "need", Phone: "need", DOB: "bad", FeePaid: "bad" },
+    rows: { M1: "need", M2: "need", M3: "need" },
+    why: { DOB: "Tom does not need dates of birth to make a phone call.", FeePaid: "Who has paid is private, and not Tom's business." },
+    short: { Name: "names", Phone: "phone numbers" } },
+  { id: "mem", name: "Member (Ffion)", job: "Ffion logs in to check her own details and whether she has paid.",
+    cols: { MemberID: "ok", Name: "need", Phone: "need", DOB: "ok", FeePaid: "need" },
+    rows: { M1: "need", M2: "bad", M3: "bad" },
+    why: { M2: "Ffion would see Dev's private details.", M3: "Ffion would see Mia's private details." },
+    short: { Name: "her name", Phone: "her phone number", FeePaid: "her fee status" } },
+  { id: "tre", name: "Treasurer", job: "The treasurer checks who has paid their fee.",
+    cols: { MemberID: "ok", Name: "need", Phone: "extra", DOB: "bad", FeePaid: "need" },
+    rows: { M1: "need", M2: "need", M3: "need" },
+    why: { DOB: "The treasurer does not need dates of birth to check fees.", Phone: "Not needed for checking fees, so why share it?" },
+    short: { Name: "names", FeePaid: "fee status" } },
+];
+
+const state = {};
+ROLES.forEach((r) => { state[r.id] = { cols: {}, rows: {} }; });
+
+function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+function drawFull() {
+  document.getElementById("full").innerHTML =
+    "<thead><tr>" + COLS.map((c) => "<th>" + c.label + "</th>").join("") + "</tr></thead><tbody>" +
+    MEMBERS.map((m) => "<tr>" + COLS.map((c) => "<td>" + esc(m[c.id]) + "</td>").join("") + "</tr>").join("") + "</tbody>";
+}
+
+function build() {
+  const host = document.getElementById("roles");
+  host.innerHTML = ROLES.map((r, i) => `
+  <section class="role" id="role-${r.id}" aria-labelledby="h-${r.id}">
+    <h2 id="h-${r.id}"><span class="num">${i + 1}</span>${r.name} <span class="tick" aria-label="complete">✓</span></h2>
+    <p>${r.job}</p>
+    <div class="pick">
+      <fieldset><legend>Columns they may see</legend>
+        ${COLS.map((c) => `<label><input type="checkbox" id="c-${r.id}-${c.id}" data-role="${r.id}" data-kind="cols" data-key="${c.id}"> ${c.label}</label>`).join("")}
+      </fieldset>
+      <fieldset><legend>Rows they may see</legend>
+        ${MEMBERS.map((m) => `<label><input type="checkbox" id="r-${r.id}-${m.MemberID}" data-role="${r.id}" data-kind="rows" data-key="${m.MemberID}"> ${m.MemberID} ${m.Name.split(" ")[0]}</label>`).join("")}
+      </fieldset>
+    </div>
+    <div class="prev"><h3>What ${r.name.split(" ")[0]} sees</h3><div class="tw" id="pv-${r.id}"></div></div>
+    <div class="status info" id="st-${r.id}" role="status" aria-live="polite"></div>
+  </section>`).join("");
+  host.addEventListener("change", (e) => {
+    const t = e.target; if (!t.dataset.role) return;
+    state[t.dataset.role][t.dataset.kind][t.dataset.key] = t.checked;
+    update();
+  });
+}
+
+function evaluate(r) {
+  const st = state[r.id];
+  const cols = COLS.filter((c) => st.cols[c.id]), rows = MEMBERS.filter((m) => st.rows[m.MemberID]);
+  const touched = cols.length + rows.length > 0;
+  const missing = [], leaks = [], extras = [];
+  COLS.forEach((c) => { if (r.cols[c.id] === "need" && !st.cols[c.id]) missing.push("the " + c.label + " column"); });
+  MEMBERS.forEach((m) => { if (r.rows[m.MemberID] === "need" && !st.rows[m.MemberID]) missing.push("the row for " + m.Name.split(" ")[0]); });
+  COLS.forEach((c) => { if (st.cols[c.id] && r.cols[c.id] === "bad") leaks.push(r.why[c.id]); if (st.cols[c.id] && r.cols[c.id] === "extra") extras.push(r.why[c.id]); });
+  if (cols.length) MEMBERS.forEach((m) => { if (st.rows[m.MemberID] && r.rows[m.MemberID] === "bad") leaks.push(r.why[m.MemberID]); });
+  const safe = touched && !missing.length && !leaks.length;
+  return { cols, rows, touched, missing, leaks, extras, safe };
+}
+
+function update() {
+  let allSafe = true;
+  ROLES.forEach((r) => {
+    const ev = evaluate(r);
+    const pv = document.getElementById("pv-" + r.id);
+    if (!ev.cols.length || !ev.rows.length) pv.innerHTML = '<div class="empty">Nothing to see yet.</div>';
+    else pv.innerHTML = "<table><thead><tr>" + ev.cols.map((c) => "<th>" + c.label + "</th>").join("") + "</tr></thead><tbody>" +
+      ev.rows.map((m) => "<tr>" + ev.cols.map((c) => "<td>" + esc(m[c.id]) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+    const box = document.getElementById("st-" + r.id);
+    let cls = "info", html = "";
+    if (!ev.touched) html = "Tick the columns and rows this person needs.";
+    else {
+      const parts = [];
+      if (ev.leaks.length) { cls = "bad"; parts.push('<b class="warn">Too much is shared.</b><ul>' + ev.leaks.map((l) => "<li>" + esc(l) + "</li>").join("") + "</ul>"); }
+      if (ev.missing.length) { if (cls === "info") cls = "stall"; parts.push('<b class="amber">Job stalled.</b> Missing: ' + ev.missing.join(", ") + "."); }
+      if (ev.safe) { cls = "ok"; parts.push('<b class="good">Job done, safely.</b>'); }
+      if (ev.extras.length) parts.push('<div><b class="amber">Tidy up:</b> ' + ev.extras.map(esc).join(" ") + "</div>");
+      html = parts.join("<br>");
+    }
+    box.className = "status " + cls; box.innerHTML = html;
+    document.getElementById("role-" + r.id).classList.toggle("done", ev.safe);
+    if (!ev.safe) allSafe = false;
+  });
+  document.getElementById("final").hidden = !allSafe;
+}
+
+document.getElementById("all").addEventListener("click", () => {
+  ROLES.forEach((r) => { COLS.forEach((c) => (state[r.id].cols[c.id] = true)); MEMBERS.forEach((m) => (state[r.id].rows[m.MemberID] = true)); });
+  syncBoxes(); update();
+});
+document.getElementById("clear").addEventListener("click", () => {
+  ROLES.forEach((r) => { state[r.id] = { cols: {}, rows: {} }; });
+  document.getElementById("why").value = ""; document.getElementById("idea").hidden = true;
+  syncBoxes(); update();
+});
+document.getElementById("show").addEventListener("click", () => { document.getElementById("idea").hidden = false; });
+function syncBoxes() {
+  document.querySelectorAll("#roles input[type=checkbox]").forEach((b) => { b.checked = !!state[b.dataset.role][b.dataset.kind][b.dataset.key]; });
+}
+drawFull(); build(); update();
+</script>
+</body>
+</html>

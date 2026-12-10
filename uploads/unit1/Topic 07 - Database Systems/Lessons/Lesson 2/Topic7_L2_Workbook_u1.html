@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 7 · Lesson 2 workbook: views, benefits and drawbacks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14213D;--teal:#0F8B8D;--orange:#F28C28;--light:#EEF3F8;--muted:#5A6A85;--red:#B03024;--green:#23724A;--amber:#9A5B00;--line:#C9D3E0;
+  --sans:"Atkinson Hyperlegible",system-ui,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--navy);background:#fff;font-size:17px;line-height:1.45}
+header{background:var(--navy);color:#fff;padding:18px 24px 0}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 14px;color:#D5DDEA;font-size:15px}
+[role=tablist]{display:flex;gap:6px;flex-wrap:wrap}
+[role=tab]{font:inherit;font-weight:700;border:0;background:#26365C;color:#fff;padding:10px 16px;border-radius:8px 8px 0 0;cursor:pointer}
+[role=tab][aria-selected=true]{background:#fff;color:var(--navy)}
+[role=tab] .tick{display:none;color:var(--green);margin-left:6px}
+[role=tab].done .tick{display:inline}
+main{max-width:980px;margin:0 auto;padding:20px 24px 60px}
+[role=tabpanel][hidden]{display:none}
+h2{margin:0 0 4px;font-size:24px}
+h3{margin:18px 0 6px;font-size:19px;color:var(--teal)}
+.lead{color:var(--muted);margin:0 0 14px}
+.mins{display:inline-block;background:var(--orange);color:var(--navy);font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;margin-left:8px;vertical-align:middle}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+table{border-collapse:collapse;font-size:15px;width:100%}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:middle}
+thead th{background:var(--navy);color:#fff}
+thead th small{display:block;font-weight:400;color:#B9C6DC;font-size:12px}
+tbody tr:nth-child(even) td{background:var(--light)}
+.tw{overflow-x:auto;margin:8px 0}
+.btn{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:8px 16px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--navy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.fb{margin:10px 0;padding:10px 14px;border-radius:8px;background:var(--light);border:2px solid var(--line)}
+.fb.ok{border-color:var(--green)}.fb.bad{border-color:var(--red)}.fb.info{border-color:var(--teal)}.fb.stall{border-color:var(--amber)}
+.fb ul{margin:4px 0 0;padding-left:0;list-style:none}
+.fb li{margin:3px 0;padding-left:24px;position:relative}
+.fb li::before{position:absolute;left:0;font-weight:700}
+.fb li.ok::before{content:"✓";color:var(--green)}.fb li.bad::before{content:"✗";color:var(--red)}.fb li.info::before{content:"i";color:var(--teal)}.fb li.warn::before{content:"!";color:var(--amber)}
+.fb li.ok{color:var(--green)}.fb li.bad{color:var(--red)}.fb li.warn{color:var(--amber)}
+.scenario{background:var(--light);border-radius:10px;padding:12px 16px;margin:8px 0}
+fieldset{border:2px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 14px}
+legend{font-weight:700;padding:0 6px}
+label{cursor:pointer}
+.pick{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0}
+.pick fieldset{border:0;padding:0;margin:0}
+.pick legend{font-weight:700;color:var(--teal);font-size:15px;padding:0}
+.pick label{display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-size:16px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--teal)}
+section.role{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}
+section.role.done{border-color:var(--green)}
+section.role h4{margin:0 0 4px;font-size:19px}
+.prev h5{margin:6px 0 2px;font-size:15px;color:var(--teal)}
+.empty{color:var(--muted);font-style:italic}
+textarea,input[type=text]{font:inherit;width:100%;padding:8px;border:2px solid var(--line);border-radius:8px}
+textarea{min-height:70px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.seg label{border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.seg label:has(input:checked){border-color:var(--teal);background:#E3F3F3}
+.dbq{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}
+.dbq.ok{border-color:var(--green)}.dbq.bad{border-color:var(--red)}
+.dbq h4{margin:0 0 4px;font-size:19px}
+.reasons label{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+.card{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.card.sel{border-color:var(--teal);background:#E3F3F3}
+.card .k{font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;margin-left:6px}
+.k.b{background:#DDF1E6;color:var(--green)}.k.d{background:#FBE3DF;color:var(--red)}
+.plan{border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.plan .t{font-weight:700}
+.plan input{margin-top:4px}
+.sr{position:absolute;left:-9999px}
+.cnt{color:var(--muted);font-size:14px;text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <h1>Topic 7 · Lesson 2 workbook</h1>
+  <p>Views, benefits and drawbacks · Unit 1 · Spec 7.1.1 and 7.1.4 · Try each task before we explain it.</p>
+  <div role="tablist" aria-label="Tasks">
+    <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0">1 Design the views<span class="tick" aria-label="complete"> ✓</span></button>
+    <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">2 Which database?<span class="tick" aria-label="complete"> ✓</span></button>
+    <button role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">3 Build a discussion<span class="tick" aria-label="complete"> ✓</span></button>
+  </div>
+</header>
+<main>
+
+<section role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+  <h2>Task 1: Design the views <span class="mins">10 min</span></h2>
+  <p class="lead">One database, three kinds of user. Choose what each user may see, then spot the view that combines tables.</p>
+  <fieldset><legend>Choose a scenario</legend>
+    <div class="seg" role="radiogroup" aria-label="Scenario">
+      <label><input type="radio" name="scen" id="sc-school" value="school" checked> School</label>
+      <label><input type="radio" name="scen" id="sc-shop" value="shop"> Online shop</label>
+    </div>
+  </fieldset>
+  <div id="t1-scn" class="scenario"></div>
+  <div class="tw"><table id="t1-full"></table></div>
+  <div id="t1-roles"></div>
+  <div id="t1-combo" hidden>
+    <h3>Each view mixes columns from several tables. Why is that useful?</h3>
+    <fieldset id="t1-combo-opts"><legend>Pick one</legend></fieldset>
+    <div id="t1-fb"></div>
+    <h3>Explain a risk you avoided</h3>
+    <label for="t1-risk" class="sr">Risk you avoided</label>
+    <textarea id="t1-risk" placeholder="Pick one role. What could go wrong if it saw the whole table?"></textarea>
+    <div class="row"><button class="btn alt" id="t1-ex">Show examples</button></div>
+    <div id="t1-exbox"></div>
+  </div>
+  <div class="row"><button class="btn alt" id="t1-reset">Start this scenario again</button></div>
+</section>
+
+<section role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+  <h2>Task 2: Which database? <span class="mins">10 min</span></h2>
+  <p class="lead">Five scenarios. Pick a type of database and the reason that justifies it. Then press Check.</p>
+  <div id="t2-qs"></div>
+  <div class="row"><button class="btn" id="t2-check">Check</button><button class="btn alt" id="t2-reset">Start again</button></div>
+  <div id="t2-fb"></div>
+  <h3>Stretch</h3>
+  <label for="t2-stretch">Which scenario would switch to a different type if it grew 1000 times bigger? Why?</label>
+  <textarea id="t2-stretch"></textarea>
+</section>
+
+<section role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+  <h2>Task 3: Build a discussion <span class="mins">13 min</span></h2>
+  <p class="lead">Plan an answer to: <b>Discuss the benefits and drawbacks of using a relational database system.</b> Tick the points you will use, explain each one, then write a verdict.</p>
+  <h3>1. Choose your points</h3>
+  <p>Pick at least four benefits and one drawback. Watch out: not every card is a good point.</p>
+  <div class="cards" id="t3-cards"></div>
+  <h3>2. Add a reason and an example to each point</h3>
+  <div id="t3-plan"><p class="empty">Tick a card above and it appears here.</p></div>
+  <h3>3. Write your verdict</h3>
+  <label for="t3-verdict">When would you NOT choose a relational database, and why?</label>
+  <textarea id="t3-verdict"></textarea>
+  <div class="row"><button class="btn" id="t3-check">Check</button><button class="btn alt" id="t3-reset">Start again</button></div>
+  <div id="t3-fb"></div>
+</section>
+
+</main>
+<script>
+const $=(s,r)=>(r||document).querySelector(s);
+const el=(t,a,txt)=>{const e=document.createElement(t);if(a)for(const k in a){if(k==="class")e.className=a[k];else e.setAttribute(k,a[k]);}if(txt!=null)e.textContent=txt;return e;};
+function feedback(box,kind,title,items){
+  box.innerHTML="";const d=el("div",{class:"fb "+kind});
+  if(title){const t=el("div",null,title);t.style.fontWeight="700";d.appendChild(t);}
+  if(items&&items.length){const u=el("ul");items.forEach(([k,t])=>u.appendChild(el("li",{class:k},t)));d.appendChild(u);}
+  box.appendChild(d);
+}
+function markDone(n){$("#tab-"+n).classList.add("done");}
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+
+/* ---------------- tabs ---------------- */
+const tabs=[...document.querySelectorAll("[role=tab]")];
+function showTab(i){tabs.forEach((t,k)=>{const on=k===i;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;$("#"+t.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>showTab(i));
+  t.addEventListener("keydown",e=>{let k=null;
+    if(e.key==="ArrowRight")k=(i+1)%tabs.length;else if(e.key==="ArrowLeft")k=(i+tabs.length-1)%tabs.length;
+    else if(e.key==="Home")k=0;else if(e.key==="End")k=tabs.length-1;
+    if(k!=null){e.preventDefault();showTab(k);tabs[k].focus();}});
+});
+
+/* =====================================================================
+   TAB 1: DESIGN THE VIEWS
+   levels: need = must be visible | ok = harmless | extra = not needed (tidy-up) | bad = private, must be hidden
+   ===================================================================== */
+const SCEN={
+ school:{
+  text:"A school stores student records in three tables (Student, Results, Discipline) and one Finance table. Teachers, accountants and parents all use the database.",
+  cols:[["Name","Student"],["Grade","Results"],["Attendance","Results"],["Incident","Discipline"],["FeesOwed","Finance"]],
+  rows:[{id:"S1",d:{Name:"Cerys Jones",Grade:"B",Attendance:"96%",Incident:"None",FeesOwed:"£0"}},
+        {id:"S2",d:{Name:"Owen Price",Grade:"C",Attendance:"88%",Incident:"Late x3",FeesOwed:"£45"}},
+        {id:"S3",d:{Name:"Amira Hassan",Grade:"A",Attendance:"99%",Incident:"None",FeesOwed:"£0"}}],
+  rowLabel:r=>r.id+" "+r.d.Name.split(" ")[0],
+  roles:[
+   {id:"teacher",name:"Teacher",job:"A teacher checks each student's grade and attendance.",
+    cols:{Name:"need",Grade:"need",Attendance:"need",Incident:"bad",FeesOwed:"bad"},rows:{S1:"need",S2:"need",S3:"need"},
+    why:{Incident:"Teachers should not see disciplinary records.",FeesOwed:"Teachers should not see financial details."}},
+   {id:"accountant",name:"Accountant",job:"An accountant chases unpaid fees.",
+    cols:{Name:"need",Grade:"bad",Attendance:"bad",Incident:"bad",FeesOwed:"need"},rows:{S1:"need",S2:"need",S3:"need"},
+    why:{Grade:"Accountants should not see grades.",Attendance:"Accountants should not see attendance.",Incident:"Accountants should not see disciplinary records."}},
+   {id:"parent",name:"Parent of Cerys",job:"Cerys's parent checks her grade and attendance.",
+    cols:{Name:"need",Grade:"need",Attendance:"need",Incident:"bad",FeesOwed:"bad"},rows:{S1:"need",S2:"bad",S3:"bad"},
+    why:{Incident:"A parent should see grades and attendance only.",FeesOwed:"A parent should see grades and attendance only.",S2:"The parent would see another child's records.",S3:"The parent would see another child's records."}}
+  ],
+  risks:["Teacher: seeing fees or discipline could bias how they treat a student.","Accountant: grades and attendance are not their business and could leak.","Parent: seeing other children's records breaks their privacy."]
+ },
+ shop:{
+  text:"An online shop stores data in three tables: Product, Customer and Order. Customers, sales managers and warehouse staff all use it. The table shows one row per order.",
+  cols:[["ProductName","Product"],["Price","Product"],["Stock","Product"],["CustomerName","Customer"],["Email","Customer"],["Qty","Order"],["OrderDate","Order"],["ShippingAddress","Order"]],
+  rows:[{id:"O1",d:{ProductName:"Trainers",Price:"£40",Stock:"12",CustomerName:"Aisha Khan",Email:"aisha@example.com",Qty:"1",OrderDate:"12/11",ShippingAddress:"4 Mill Rd"}},
+        {id:"O2",d:{ProductName:"Rucksack",Price:"£30",Stock:"5",CustomerName:"Dev Patel",Email:"dev@example.com",Qty:"2",OrderDate:"13/11",ShippingAddress:"9 Park St"}},
+        {id:"O3",d:{ProductName:"Water bottle",Price:"£8",Stock:"40",CustomerName:"Aisha Khan",Email:"aisha@example.com",Qty:"3",OrderDate:"14/11",ShippingAddress:"4 Mill Rd"}},
+        {id:"O4",d:{ProductName:"Trainers",Price:"£40",Stock:"12",CustomerName:"Mia Evans",Email:"mia@example.com",Qty:"1",OrderDate:"15/11",ShippingAddress:"22 Hill Ave"}}],
+  rowLabel:r=>r.id+" "+r.d.CustomerName.split(" ")[0],
+  roles:[
+   {id:"customer",name:"Customer (Aisha)",job:"Aisha views the products, their prices and her own order history.",
+    cols:{ProductName:"need",Price:"need",Stock:"extra",CustomerName:"ok",Email:"ok",Qty:"need",OrderDate:"need",ShippingAddress:"ok"},rows:{O1:"need",O2:"bad",O3:"need",O4:"bad"},
+    why:{Stock:"Aisha does not need stock levels to see her orders.",O2:"Aisha would see another customer's order.",O4:"Aisha would see another customer's order."}},
+   {id:"sales",name:"Sales manager",job:"The sales manager studies sales trends, customer orders and stock levels.",
+    cols:{ProductName:"need",Price:"need",Stock:"need",CustomerName:"need",Email:"extra",Qty:"need",OrderDate:"need",ShippingAddress:"extra"},rows:{O1:"need",O2:"need",O3:"need",O4:"need"},
+    why:{Email:"Email addresses are not needed to study sales.",ShippingAddress:"Delivery addresses are not needed to study sales."}},
+   {id:"warehouse",name:"Warehouse staff",job:"Warehouse staff pick and pack orders, and watch stock levels.",
+    cols:{ProductName:"need",Price:"extra",Stock:"need",CustomerName:"ok",Email:"bad",Qty:"need",OrderDate:"bad",ShippingAddress:"need"},rows:{O1:"need",O2:"need",O3:"need",O4:"need"},
+    why:{Price:"Prices are not needed to pack a parcel.",Email:"Customer email addresses are not needed to pack a parcel.",OrderDate:"Order history and sales trends are not for warehouse staff."}}
+  ],
+  risks:["Customer: seeing other customers' orders is a privacy breach.","Sales manager: contact details are not needed for trends.","Warehouse: order history and email are not needed to pack parcels."]
+ }
+};
+const st1={school:{},shop:{}};
+let cur1="school";
+let combo1={school:null,shop:null};
+function s1(role){return (st1[cur1][role]=st1[cur1][role]||{cols:{},rows:{}});}
+function eval1(r){
+  const S=SCEN[cur1],st=s1(r.id);
+  const cols=S.cols.filter(c=>st.cols[c[0]]),rows=S.rows.filter(x=>st.rows[x.id]);
+  const missing=[],leaks=[],extras=[];
+  S.cols.forEach(c=>{if(r.cols[c[0]]==="need"&&!st.cols[c[0]])missing.push("the "+c[0]+" column");});
+  S.rows.forEach(x=>{if(r.rows[x.id]==="need"&&!st.rows[x.id])missing.push("the row for "+x.d[S.cols[0][0]==="Name"?"Name":"CustomerName"].split(" ")[0]);});
+  S.cols.forEach(c=>{if(st.cols[c[0]]&&r.cols[c[0]]==="bad")leaks.push(r.why[c[0]]);if(st.cols[c[0]]&&r.cols[c[0]]==="extra")extras.push(r.why[c[0]]);});
+  if(cols.length)S.rows.forEach(x=>{if(st.rows[x.id]&&r.rows[x.id]==="bad")leaks.push(r.why[x.id]);});
+  const touched=cols.length+rows.length>0;
+  return{cols,rows,missing,leaks,extras,touched,safe:touched&&!missing.length&&!leaks.length};
+}
+function build1(){
+  const S=SCEN[cur1];
+  $("#t1-scn").textContent=S.text;
+  $("#t1-full").innerHTML="<thead><tr>"+S.cols.map(c=>`<th>${c[0]}<small>${c[1]} table</small></th>`).join("")+"</tr></thead><tbody>"+
+    S.rows.map(r=>"<tr>"+S.cols.map(c=>`<td>${r.d[c[0]]}</td>`).join("")+"</tr>").join("")+"</tbody>";
+  const host=$("#t1-roles");host.innerHTML="";
+  S.roles.forEach((r,i)=>{
+    const sec=el("section",{class:"role",id:"role-"+r.id,"aria-labelledby":"rh-"+r.id});
+    sec.innerHTML=`<h4 id="rh-${r.id}">${i+1}. ${r.name}</h4><p>${r.job}</p>
+      <div class="pick">
+       <fieldset><legend>Columns they may see</legend>${S.cols.map(c=>`<label><input type="checkbox" id="c-${r.id}-${c[0]}" data-role="${r.id}" data-kind="cols" data-key="${c[0]}"> ${c[0]}</label>`).join("")}</fieldset>
+       <fieldset><legend>Rows they may see</legend>${S.rows.map(x=>`<label><input type="checkbox" id="r-${r.id}-${x.id}" data-role="${r.id}" data-kind="rows" data-key="${x.id}"> ${S.rowLabel(x)}</label>`).join("")}</fieldset>
+      </div>
+      <div class="prev"><h5 id="pvh-${r.id}">What this role sees</h5><div class="tw" id="pv-${r.id}"></div></div>
+      <div id="fb-${r.id}" role="status" aria-live="polite"></div>`;
+    host.appendChild(sec);
+  });
+  host.querySelectorAll("input[type=checkbox]").forEach(b=>{b.checked=!!s1(b.dataset.role)[b.dataset.kind][b.dataset.key];
+    b.addEventListener("change",()=>{s1(b.dataset.role)[b.dataset.kind][b.dataset.key]=b.checked;update1();});});
+  update1();
+}
+function update1(){
+  const S=SCEN[cur1];let all=true;
+  S.roles.forEach(r=>{
+    const ev=eval1(r),pv=$("#pv-"+r.id);
+    if(!ev.cols.length||!ev.rows.length)pv.innerHTML='<div class="empty">Nothing to see yet.</div>';
+    else pv.innerHTML="<table><thead><tr>"+ev.cols.map(c=>`<th>${c[0]}<small>${c[1]}</small></th>`).join("")+"</tr></thead><tbody>"+
+      ev.rows.map(x=>"<tr>"+ev.cols.map(c=>`<td>${x.d[c[0]]}</td>`).join("")+"</tr>").join("")+"</tbody></table>";
+    $("#pvh-"+r.id).textContent="What this role sees"+(ev.cols.length?" (draws on: "+tablesUsed(r).join(", ")+")":"");
+    const items=[];let kind="info",title="Tick the columns and rows this role needs.";
+    if(ev.touched){
+      title="";
+      ev.leaks.forEach(l=>items.push(["bad",l]));
+      if(ev.missing.length)items.push(["warn","Job stalled. Missing: "+ev.missing.join(", ")+"."]);
+      ev.extras.forEach(x=>items.push(["warn","Tidy up: "+x]));
+      if(ev.safe){items.unshift(["ok","Job done, safely."]);kind="ok";}
+      else kind=ev.leaks.length?"bad":"stall";
+    }
+    feedback($("#fb-"+r.id),kind,title,items);
+    $("#role-"+r.id).classList.toggle("done",ev.safe);
+    if(!ev.safe)all=false;
+  });
+  $("#t1-combo").hidden=!all;
+  if(all)buildCombo1();
+}
+function tablesUsed(r){const S=SCEN[cur1],st=s1(r.id);return [...new Set(S.cols.filter(c=>st.cols[c[0]]).map(c=>c[1]))];}
+const COMBO=[
+ ["A view is not a copy: it just shows part of the real data, so it is always up to date.",0],
+ ["The user sees one simple table and does not need to know about keys or joins.",1],
+ ["The data is copied into a new combined table for each user.",0],
+ ["It lets the user edit every table at once.",0]];
+const COMBO_WHY={0:"Not quite. That is true of views, but it does not answer why mixing tables helps. Look for what the user sees.",2:"No. A view is not a copy. The data stays in the real tables and the view just shows part of it.",3:"No. A view usually limits what a user can do. It does not give extra editing power."};
+function buildCombo1(){
+  const box=$("#t1-combo-opts");
+  if(box.dataset.scen===cur1)return;
+  box.dataset.scen=cur1;
+  box.innerHTML="<legend>Pick one</legend>"+COMBO.map((c,i)=>`<label style="display:block;margin:4px 0"><input type="radio" name="combo" id="combo-${i}" value="${i}"> ${c[0]}</label>`).join("");
+  box.querySelectorAll("input").forEach(b=>b.addEventListener("change",()=>{
+    const i=+b.value;
+    if(COMBO[i][1]===1){combo1[cur1]=true;feedback($("#t1-fb"),"ok","Yes.",[["ok","Views simplify access to data spread over several tables. The user sees one table; the database does the joining."]]);markDone(1);}
+    else feedback($("#t1-fb"),"bad","Not that one.",[["bad",COMBO_WHY[i]]]);
+  }));
+  $("#t1-fb").innerHTML="";
+}
+document.querySelectorAll("input[name=scen]").forEach(b=>b.addEventListener("change",()=>{cur1=b.value;$("#t1-combo-opts").dataset.scen="";$("#t1-fb").innerHTML="";$("#t1-exbox").innerHTML="";build1();}));
+$("#t1-reset").addEventListener("click",()=>{st1[cur1]={};combo1[cur1]=null;$("#t1-combo-opts").dataset.scen="";$("#t1-fb").innerHTML="";$("#t1-risk").value="";$("#t1-exbox").innerHTML="";build1();});
+$("#t1-ex").addEventListener("click",()=>{feedback($("#t1-exbox"),"info","Examples of risks avoided:",SCEN[cur1].risks.map(t=>["info",t]));});
+build1();
+
+/* =====================================================================
+   TAB 2: WHICH DATABASE?
+   ===================================================================== */
+const DB=[
+ {id:"shop",title:"Corner-shop price list",text:"A small shop keeps a list of 200 products and their prices. The owner is the only person who uses it.",type:"flat",
+  hint:"Think about how many users there are and whether anything needs linking.",
+  reasons:[["It needs foreign keys to link many tables.",0],["One table, one user and nothing to link, so a flat file is enough.",1],["The data must be spread over hundreds of servers.",0],["A relational database is always the best choice.",0]]},
+ {id:"school",title:"School",text:"A school stores students, teachers, courses and results. Teachers, parents and the finance office all use it.",type:"rel",
+  hint:"The data is structured and linked, with many different users.",
+  reasons:[["The data has no structure, so it needs flexible documents.",0],["Only one person uses it, so a flat file is simplest.",0],["Linked tables avoid repeated data, and views can give each role its own slice.",1],["It is far too big for any single database.",0]]},
+ {id:"bank",title:"Bank",text:"A bank stores customers, accounts and transactions. Accuracy and security matter most.",type:"rel",
+  hint:"Structured, linked data where errors are costly.",
+  reasons:[["Photos and videos are the main data.",0],["A flat file is quicker to set up.",0],["The data varies too much to fit into tables.",0],["The data is structured and linked, and keys, validation and access rights protect accuracy and security.",1]]},
+ {id:"social",title:"Social media posts and photos",text:"A social media site stores millions of posts. Each has different text, photos, tags and videos.",type:"other",
+  hint:"Is the data neat rows and columns, or does each item look different?",
+  reasons:[["Each fact must be stored once to avoid duplication.",0],["Content varies in shape, so fixed tables fit badly and a flexible document store suits it.",1],["A single flat file would be fine.",0],["Primary keys are needed in every table.",0]]},
+ {id:"sensor",title:"Sensors on thousands of devices",text:"A factory has 50,000 sensors. Each sends a reading every second, all day.",type:"other",
+  hint:"Think about volume and speed.",
+  reasons:[["A huge, fast stream of data needs spreading over many servers (distributed).",1],["Foreign keys will link every reading to a customer.",0],["Views will hide the readings from some users.",0],["A spreadsheet can store 50,000 readings per second.",0]]}
+];
+const TYPES=[["flat","Flat file"],["rel","Relational database"],["other","Other (document store or distributed)"]];
+function build2(){
+  const host=$("#t2-qs");host.innerHTML="";
+  DB.forEach((q,i)=>{
+    const d=el("div",{class:"dbq",id:"q-"+q.id});
+    d.innerHTML=`<h4>${i+1}. ${q.title}</h4><p>${q.text}</p>
+      <fieldset><legend>Type of database</legend><div class="seg" role="radiogroup" aria-label="Type for ${q.title}">
+      ${TYPES.map(t=>`<label><input type="radio" name="ty-${q.id}" id="ty-${q.id}-${t[0]}" value="${t[0]}"> ${t[1]}</label>`).join("")}</div></fieldset>
+      <fieldset class="reasons"><legend>Best reason</legend>
+      ${q.reasons.map((r,k)=>`<label><input type="radio" name="re-${q.id}" id="re-${q.id}-${k}" value="${k}"> ${r[0]}</label>`).join("")}</fieldset>
+      <div id="f-${q.id}" role="status" aria-live="polite"></div>`;
+    host.appendChild(d);
+  });
+}
+function check2(){
+  let good=0,answered=0;const sum=[];
+  DB.forEach(q=>{
+    const t=document.querySelector(`input[name=ty-${q.id}]:checked`),r=document.querySelector(`input[name=re-${q.id}]:checked`);
+    const box=$("#f-"+q.id),card=$("#q-"+q.id);card.classList.remove("ok","bad");
+    if(!t||!r){box.innerHTML="";sum.push(["warn",q.title+": choose a type and a reason."]);return;}
+    answered++;
+    const tOK=t.value===q.type,rOK=q.reasons[+r.value][1]===1;
+    if(tOK&&rOK){good++;card.classList.add("ok");feedback(box,"ok","Right type, right reason.");}
+    else{card.classList.add("bad");
+      if(!tOK)feedback(box,"bad","Not the best type.",[["info","Hint: "+q.hint]]);
+      else feedback(box,"bad","Right type, but that reason does not fit.",[["info","Hint: "+q.hint]]);}
+  });
+  if(good===DB.length){feedback($("#t2-fb"),"ok","All five correct.",[["ok","There is no single best database. The right choice depends on the data and how it is used."]]);markDone(2);}
+  else feedback($("#t2-fb"),answered<DB.length?"stall":"bad",good+" of 5 fully correct.",answered<DB.length?[["warn","Some questions are not answered yet."]]:[["info","Fix the red ones and check again."]]);
+}
+$("#t2-check").addEventListener("click",check2);
+$("#t2-reset").addEventListener("click",()=>{build2();$("#t2-fb").innerHTML="";$("#t2-stretch").value="";});
+build2();
+
+/* =====================================================================
+   TAB 3: BUILD A DISCUSSION
+   kind: b = benefit, d = drawback, f = false claim; g = idea group (same group = same mark)
+   ===================================================================== */
+const CARDS=[
+ {id:"b1",k:"b",g:"dup",t:"Avoids data duplication"},
+ {id:"b2",k:"b",g:"dup",t:"Each fact is stored only once"},
+ {id:"b3",k:"b",g:"incons",t:"Minimises inconsistency between copies"},
+ {id:"b4",k:"b",g:"change",t:"Easier to change data: edit one row"},
+ {id:"b5",k:"b",g:"views",t:"Different users can have different views"},
+ {id:"b6",k:"b",g:"backup",t:"Easier to back up and restore"},
+ {id:"b7",k:"b",g:"query",t:"Searching, sorting and reports are easy"},
+ {id:"b8",k:"b",g:"valid",t:"Validation can check data as it is entered"},
+ {id:"f1",k:"f",g:"false",t:"It is always faster than a flat file"},
+ {id:"d1",k:"d",g:"unstr",t:"Not ideal for unstructured data such as photos and video"},
+ {id:"d2",k:"d",g:"perf",t:"Can slow down with huge volumes and many users"},
+ {id:"d3",k:"d",g:"schema",t:"The structure (schema) must be planned in advance"},
+ {id:"d4",k:"d",g:"res",t:"Needs more storage and processing power"}
+];
+const sel3={},rs3={},ex3={};
+function build3(){
+  const host=$("#t3-cards");host.innerHTML="";
+  CARDS.forEach(c=>{
+    const lab=el("label",{class:"card"+(sel3[c.id]?" sel":""),for:"cd-"+c.id});
+    lab.innerHTML=`<input type="checkbox" id="cd-${c.id}" ${sel3[c.id]?"checked":""}><span>${c.t}</span>`;
+    lab.querySelector("input").addEventListener("change",e=>{sel3[c.id]=e.target.checked;lab.classList.toggle("sel",e.target.checked);plan3();});
+    host.appendChild(lab);
+  });
+  plan3();
+}
+function plan3(){
+  const host=$("#t3-plan");const chosen=CARDS.filter(c=>sel3[c.id]);
+  host.innerHTML="";
+  if(!chosen.length){host.innerHTML='<p class="empty">Tick a card above and it appears here.</p>';return;}
+  chosen.forEach(c=>{
+    const d=el("div",{class:"plan"});
+    d.innerHTML=`<div class="t">${c.t}</div>
+      <label for="rs-${c.id}">Reason: why does that help?</label><input type="text" id="rs-${c.id}" value="">
+      <label for="ex-${c.id}">Example from a real database</label><input type="text" id="ex-${c.id}" value="">`;
+    const r=d.querySelector("#rs-"+c.id),x=d.querySelector("#ex-"+c.id);
+    r.value=rs3[c.id]||"";x.value=ex3[c.id]||"";
+    r.addEventListener("input",()=>{rs3[c.id]=r.value;});x.addEventListener("input",()=>{ex3[c.id]=x.value;});
+    host.appendChild(d);
+  });
+}
+function check3(){
+  const chosen=CARDS.filter(c=>sel3[c.id]);
+  const items=[];let ok=true;
+  const ben=chosen.filter(c=>c.k==="b"),dr=chosen.filter(c=>c.k==="d"),fl=chosen.filter(c=>c.k==="f");
+  fl.forEach(c=>{items.push(["bad","“"+c.t+"” is not a safe claim. Relational databases are not always faster. Remove it."]);ok=false;});
+  const groups={};ben.forEach(c=>{(groups[c.g]=groups[c.g]||[]).push(c);});
+  Object.values(groups).filter(a=>a.length>1).forEach(a=>{items.push(["bad","These two mean the same and earn ONE mark: “"+a[0].t+"” and “"+a[1].t+"”. Keep one."]);ok=false;});
+  const distinctBen=Object.keys(groups).length,distinctDr=new Set(dr.map(c=>c.g)).size;
+  if(distinctBen<4){items.push(["bad","You have "+distinctBen+" different benefit"+(distinctBen===1?"":"s")+". Choose at least four."]);ok=false;}else items.push(["ok",distinctBen+" different benefits."]);
+  if(distinctDr<1){items.push(["bad","Add at least one drawback. A balanced discussion needs both sides."]);ok=false;}else items.push(["ok",distinctDr+" drawback"+(distinctDr===1?"":"s")+" (balanced)."]);
+  const thin=[];
+  chosen.filter(c=>c.k!=="f").forEach(c=>{
+    if(words(rs3[c.id]||"")<4)thin.push("a longer reason for “"+c.t+"”");
+    if(words(ex3[c.id]||"")<3)thin.push("an example for “"+c.t+"”");
+  });
+  if(thin.length){items.push(["bad","Still needed: "+thin.slice(0,4).join("; ")+(thin.length>4?"; and more.":".")]);ok=false;}
+  else if(chosen.length)items.push(["ok","Every point has a reason and an example."]);
+  if(words($("#t3-verdict").value)<8){items.push(["bad","Write a verdict of at least eight words: when would you not choose a relational database?"]);ok=false;}
+  else items.push(["ok","You gave a verdict."]);
+  const pts=distinctBen+distinctDr;
+  items.push(["info","You plan "+pts+" distinct points. A top-band 11-mark answer needs about nine, so add more if you can."]);
+  feedback($("#t3-fb"),ok?"ok":"bad",ok?"Good plan. It is balanced and every point is explained.":"Not there yet.",items);
+  if(ok)markDone(3);
+}
+$("#t3-check").addEventListener("click",check3);
+$("#t3-reset").addEventListener("click",()=>{CARDS.forEach(c=>{delete sel3[c.id];delete rs3[c.id];delete ex3[c.id];});$("#t3-verdict").value="";$("#t3-fb").innerHTML="";build3();});
+build3();
+</script>
+</body>
+</html>
