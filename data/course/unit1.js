@@ -184,9 +184,15 @@ RS.course.registerUnit({
       title: 'Data representation and data types',
       summary: 'Bits, bytes and words; binary and hexadecimal; character sets; primitive data types; binary arithmetic; two’s complement and sign and magnitude; floating point; truncation and rounding.',
       // 4.4.4 is not worded on the slides; its statement is taken from the specification.
+      // 4.2.1, 4.2.2, 4.3.1 and 4.3.2 are not worded one by one on the Lesson 4 slides; their statements are
+      // inferred from the slide section headings (4.2 and 4.3) and the lesson objectives.
       spec: [
         { code: '4.1.1', lessons: [1], text: 'Explain the terms bit, byte and word.' },
         { code: '4.1.2', lessons: [1], text: 'Describe and use the binary number system and the hexadecimal notation as shorthand for binary number patterns.' },
+        { code: '4.2.1', lessons: [4], text: 'Describe how characters and numeric data are represented in binary.' },
+        { code: '4.2.2', lessons: [4], text: 'Describe standardised character sets, including ASCII, extended ASCII and Unicode.' },
+        { code: '4.3.1', lessons: [4], text: 'Describe the primitive data types: Boolean, character, string, integer and real.' },
+        { code: '4.3.2', lessons: [4], text: 'Describe the storage requirements of the primitive data types, and select and justify a suitable data type for a data item.' },
         { code: '4.4.1', lessons: [2], text: 'Apply binary arithmetic techniques.' },
         { code: '4.4.2', lessons: [1], text: 'Explain the representation of positive and negative integers in a fixed-length store using both two’s complement, and sign and magnitude representation.' },
         { code: '4.4.3', lessons: [3], text: 'Describe the nature and uses of floating point form.' },
@@ -262,6 +268,14 @@ RS.course.registerUnit({
       number: 5,
       title: 'Data structures',
       summary: 'Arrays (up to two dimensions) and records; selecting and justifying data structures.',
+      // The Topic 5 slides only print "Spec 5.1"; these entries and their wording are inferred from the lesson objectives.
+      spec: [
+        { code: '5.1.1', lessons: [1], text: 'Describe what a data structure is and why data structures are used.' },
+        { code: '5.1.2', lessons: [1, 2], text: 'Describe, interpret and manipulate one-dimensional arrays: traverse, read, update, insert, delete and search.' },
+        { code: '5.1.3', lessons: [1, 2], text: 'Describe, interpret and process two-dimensional arrays, using row and column indices and nested loops.' },
+        { code: '5.1.4', lessons: [1, 2], text: 'Describe records, fields and primary keys, and read, update and search an array of records.' },
+        { code: '5.1.5', lessons: [1, 2], text: 'Select and justify an appropriate data structure for a given situation.' }
+      ],
       lessons: [
         {
           number: 1,
@@ -298,6 +312,19 @@ RS.course.registerUnit({
       number: 6,
       title: 'Organisation of data',
       summary: 'Files, records and fields; master and transaction files; serial, sequential, indexed sequential and direct access; file security and archiving; validation and verification.',
+      // The Topic 6 slides only print "Spec 6", so these codes and wordings are inferred from the lesson objectives,
+      // following the same topic.row.statement numbering as the other topics.
+      spec: [
+        { code: '6.1.1', lessons: [1], text: 'Describe the purpose of files in data processing, and define a file in terms of records, fields and a key field.' },
+        { code: '6.1.2', lessons: [1], text: 'Explain the difference between fixed and variable length records, with examples of data suited to each.' },
+        { code: '6.1.3', lessons: [1, 3], text: 'Design files and records for a given application.' },
+        { code: '6.1.4', lessons: [1], text: 'Describe serial, sequential, indexed sequential and direct (random) access file organisation.' },
+        { code: '6.1.5', lessons: [2], text: 'Describe master and transaction files, the process of updating a master file and adding a record to a sequential file.' },
+        { code: '6.1.6', lessons: [2], text: 'Describe batch processing for file updates.' },
+        { code: '6.1.7', lessons: [2], text: 'Describe methods of file security to prevent accidental data loss, including backups, generations of files and transaction logs, and the need for archiving.' },
+        { code: '6.1.8', lessons: [3], text: 'Describe direct access files in terms of hashing algorithms, collisions, overflow areas and the need to reorganise files.' },
+        { code: '6.1.9', lessons: [3], text: 'Describe validation checks and verification methods, and distinguish between validation and verification.' }
+      ],
       resources: [
         { file: 'Topic 6 - Organisation of data.docx', title: 'Topic 6 notes', type: 'notes' }
       ],
@@ -306,6 +333,7 @@ RS.course.registerUnit({
           number: 1,
           title: 'Files: design and organisation',
           subtitle: 'The purpose of files · Records, fields and key fields · Fixed and variable length · Serial, sequential, indexed sequential and direct access',
+          spec: '6.1.1 · 6.1.2 · 6.1.3 · 6.1.4',
           resources: [
             { file: 'T6L1_Starter_Topic5_Recall_u1.html', title: 'Starter: Topic 5 recall', type: 'starter' },
             { file: 'T6L1_Files_Interactive_u1.html', title: 'Files: design and organisation', type: 'interactive' },
@@ -321,6 +349,7 @@ RS.course.registerUnit({
           number: 2,
           title: 'Master files, transaction files and file security',
           subtitle: 'Master and transaction files · The update process · Batch processing · Backups, generations, transaction logs and archiving',
+          spec: '6.1.5 · 6.1.6 · 6.1.7',
           resources: [
             { file: 'T6L2_Starter_Lesson1_Recall_u1.html', title: 'Starter: Lesson 1 recall', type: 'starter' },
             { file: 'T6L2_Master_Transaction_Interactive_u1.html', title: 'Master files, transaction files and file security', type: 'interactive' },
@@ -336,6 +365,7 @@ RS.course.registerUnit({
           number: 3,
           title: 'Direct access, validation and verification',
           subtitle: 'Hashing and direct access · Collisions and overflow · Validation checks · Validation vs verification · Topics 5 and 6 review',
+          spec: '6.1.3 · 6.1.8 · 6.1.9',
           resources: [
             { file: 'T6L3_Starter_Lesson2_Recall_u1.html', title: 'Starter: Lesson 2 recall', type: 'starter' },
             { file: 'T6L3_Hashing_Validation_Interactive_u1.html', title: 'Direct access, validation and verification', type: 'interactive' },
@@ -357,6 +387,12 @@ RS.course.registerUnit({
       number: 7,
       title: 'Database systems',
       summary: 'Relational databases; primary and foreign keys, indexes and links; entity relationship modelling; different users’ views of data.',
+      spec: [
+        { code: '7.1.1', lessons: [2], text: 'Describe and discuss the benefits and drawbacks of relational database systems and other contemporary database systems.' },
+        { code: '7.1.2', lessons: [1], text: 'Describe the use of primary and foreign keys, indexes and links.' },
+        { code: '7.1.3', lessons: [1], text: 'Explain and apply entity relationship modelling and use it to analyse simple problems.' },
+        { code: '7.1.4', lessons: [2], text: 'Describe the advantages of different users having different views of the data in a database.' }
+      ],
       resources: [
         { file: 'Topic 7 - Database Systems.docx', title: 'Topic 7 notes', type: 'notes' }
       ],
@@ -397,6 +433,13 @@ RS.course.registerUnit({
       number: 8,
       title: 'The operating system',
       summary: 'Managing resources; providing an interface; managing backing store; utility software; modes of operation; human–computer interaction.',
+      // The slides give only the codes; the statements below are taken from the Topic 8 notes, which print the specification wording.
+      spec: [
+        { code: '8.1.1', lessons: [1], text: 'Describe the need for and the role of the operating system kernel in managing resources, including peripherals, processes, memory protection and backing store.' },
+        { code: '8.2.1', lessons: [1], text: 'Describe the need for and the role of the operating system in providing an interface between the user and the hardware.' },
+        { code: '8.3.1', lessons: [2], text: 'Explain the hierarchical structure of a directory and describe file attributes.' },
+        { code: '8.4.1', lessons: [2], text: 'Explain the need for and use of a range of utility software.' }
+      ],
       resources: [
         { file: 'Topic 8 - The operating system.docx', title: 'Topic 8 notes', type: 'notes' }
       ],
