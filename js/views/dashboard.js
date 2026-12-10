@@ -1,4 +1,4 @@
-/* Revision dashboard: performance by topic and skill, history, and progress export/import. */
+/* Revision dashboard: performance per unit (by topic and skill), history, and progress export/import. */
 (function (root) {
   'use strict';
   var RS = (root.RS = root.RS || {});
@@ -9,22 +9,68 @@
     return h('div', { class: 'card stat' }, h('p', { class: 'stat-value' }, value), h('p', { class: 'stat-label' }, label), detail ? h('p', { class: 'stat-detail' }, detail) : null);
   }
 
-  function render(app) {
+  /** The unit to show: the one in the URL if the student studies it, otherwise their first unit. */
+  function pickUnit(query, units) {
+    var asked = Number(query && query.unit);
+    return units.indexOf(asked) !== -1 ? asked : units[0];
+  }
+
+  function unitName(n) {
+    var u = RS.course.unit(n);
+    return 'Unit ' + n + (u ? ': ' + u.title + ' (' + u.level + ')' : '');
+  }
+
+  /** Checkboxes for the units the student is sitting; progress is only shown for these. */
+  function unitChooser(state) {
+    var all = RS.progress.revisionUnits();
+    var mine = RS.progress.myUnits(state);
+    var boxes = [];
+    var fs = h('fieldset', { class: 'unit-chooser' }, h('legend', null, 'Units I’m studying'));
+    all.forEach(function (n) {
+      var id = 'my-unit-' + n;
+      var cb = h('input', { type: 'checkbox', id: id, value: String(n), checked: mine.indexOf(n) !== -1 });
+      cb.addEventListener('change', function () {
+        var picked = boxes.filter(function (b) { return b.checked; }).map(function (b) { return Number(b.value); });
+        if (!picked.length) { cb.checked = true; return; } // at least one unit
+        RS.store.setUnits(picked.length === all.length ? [] : picked);
+        RS.app.refresh();
+      });
+      boxes.push(cb);
+      fs.appendChild(h('div', { class: 'check' }, cb, h('label', { for: id }, unitName(n))));
+    });
+    return h('section', { class: 'card' }, fs,
+      h('p', { class: 'muted small' }, 'Progress is worked out separately for each unit. Untick a unit you are not sitting to hide it here, on the home page and in quizzes.'));
+  }
+
+  function render(app, params) {
     var state = RS.store.state;
-    var o = RS.progress.overall(state);
+    var units = RS.progress.myUnits(state);
 
     app.appendChild(h('h1', null, 'Revision dashboard'));
-    app.appendChild(h('p', { class: 'lead' }, 'Your performance on this device. Use it to decide what to revise next.'));
+    app.appendChild(h('p', { class: 'lead' }, 'Your performance on this device, unit by unit. Use it to decide what to revise next.'));
+    if (RS.progress.revisionUnits().length > 1) app.appendChild(unitChooser(state));
+    if (!units.length) return;
 
+    var unit = pickUnit(params && params.query, units);
+    if (units.length > 1) {
+      var tabs = h('nav', { class: 'tabs unit-tabs', 'aria-label': 'Units' });
+      units.forEach(function (n) {
+        tabs.appendChild(h('a', { href: '#/dashboard?unit=' + n, class: 'tab' + (n === unit ? ' is-active' : ''), 'aria-current': n === unit ? 'page' : null }, 'Unit ' + n));
+      });
+      app.appendChild(tabs);
+    }
+    app.appendChild(h('h2', { class: 'section-title', id: 'unit-heading' }, unitName(unit)));
+
+    var o = RS.progress.overall(state, unit);
     app.appendChild(h('div', { class: 'stat-grid' },
-      stat('Overall mastery', o.mastery + '%', o.masteredItems + ' of ' + o.totalItems + ' items'),
+      stat('Unit ' + unit + ' mastery', o.mastery + '%', o.masteredItems + ' of ' + o.totalItems + ' items'),
       stat('Question accuracy', o.accuracy === null ? '—' : o.accuracy + '%', o.correct + ' correct from ' + RS.utils.plural(o.attempts, 'attempt')),
       stat('Flashcards known', o.known + ' / ' + o.flashcards),
       stat('Exam-style marks', o.examMarks ? o.examScore + ' / ' + o.examMarks : '—', 'self-assessed'),
       stat('Quizzes completed', String(o.quizzes))));
 
     // Focus suggestions
-    var sugg = RS.progress.suggestions(state, 3);
+    var sugg = RS.progress.suggestions(state, 3, unit);
     if (sugg.length) {
       app.appendChild(h('section', { class: 'card' },
         h('h2', null, 'Suggested next steps'),
@@ -36,18 +82,18 @@
 
     // Per-topic table
     var table = h('table', { class: 'data-table dash-table' },
-      h('caption', null, 'Performance by topic'),
+      h('caption', null, 'Unit ' + unit + ' performance by topic'),
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, 'Topic'), h('th', { scope: 'col' }, 'Mastery'), h('th', { scope: 'col' }, 'Question accuracy'),
         h('th', { scope: 'col' }, 'Questions tried'), h('th', { scope: 'col' }, 'Flashcards known'), h('th', { scope: 'col' }, 'Exam-style marks'),
         h('th', { scope: 'col' }, 'Traces complete'), h('th', { scope: 'col' }, 'Last activity'))));
     var tb = h('tbody');
-    RS.progress.allTopicStats(state).forEach(function (s) {
+    RS.progress.allTopicStats(state, unit).forEach(function (s) {
       var t = RS.content.topic(s.id);
       var acc = s.accuracy === null ? h('span', { class: 'muted' }, '—') :
         h('span', { class: 'acc acc-' + (s.accuracy >= 70 ? 'good' : s.accuracy >= 40 ? 'mid' : 'low') }, s.accuracy + '%');
       tb.appendChild(h('tr', null,
-        h('th', { scope: 'row' }, h('a', { href: '#/topic/' + t.id }, t.title)),
+        h('th', { scope: 'row' }, h('a', { href: '#/topic/' + t.id }, 'Topic ' + t.topic + ': ' + t.title)),
         h('td', { 'data-label': 'Mastery' }, h('div', { class: 'cell-bar' }, ui.progressBar(s.mastery, t.title + ' mastery'), h('span', null, s.mastery + '%'))),
         h('td', { 'data-label': 'Question accuracy' }, acc),
         h('td', { 'data-label': 'Questions tried' }, s.attempted + ' / ' + s.questions),
@@ -60,7 +106,7 @@
     app.appendChild(h('div', { class: 'card table-scroll' }, table));
 
     // Skill-type breakdown
-    var sk = RS.progress.skillStats(state);
+    var sk = RS.progress.skillStats(state, unit);
     app.appendChild(h('section', { class: 'card' },
       h('h2', null, 'Accuracy by skill'),
       h('p', { class: 'muted small' }, 'Recall questions test what you know; application questions ask you to use it in a new situation; exam-technique questions focus on how to answer well.'),
@@ -73,13 +119,14 @@
       }))));
 
     // Quiz history
-    var hist = state.quizHistory.slice(0, 10);
-    var histSec = h('section', { class: 'card' }, h('h2', null, 'Recent quizzes'));
+    var hist = RS.progress.quizzesFor(state, unit).slice(0, 10);
+    var histSec = h('section', { class: 'card' }, h('h2', null, 'Recent quizzes with Unit ' + unit + ' topics'));
     if (!hist.length) histSec.appendChild(h('p', { class: 'muted' }, 'No quizzes completed yet. ', h('a', { href: '#/quiz' }, 'Start one now'), '.'));
     else {
       histSec.appendChild(h('ul', { class: 'history' }, hist.map(function (r) {
-        var names = r.topics.length === RS.content.topics().length ? 'All topics' :
-          r.topics.map(function (id) { var t = RS.content.topic(id); return t ? t.title : id; }).join(', ');
+        var unitIds = RS.progress.topicsIn(unit).map(function (t) { return t.id; });
+        var names = unitIds.every(function (id) { return r.topics.indexOf(id) !== -1; }) && r.topics.length === unitIds.length ? 'All Unit ' + unit + ' topics' :
+          r.topics.map(function (id) { var t = RS.content.topic(id); return t ? t.title + (t.unit !== unit ? ' (Unit ' + t.unit + ')' : '') : id; }).join(', ');
         return h('li', null,
           h('span', { class: 'history-score' }, r.correct + '/' + r.total),
           h('span', null, names || 'Selected questions'),

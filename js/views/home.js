@@ -1,4 +1,4 @@
-/* Home page: introduction, overall progress and topic cards. */
+/* Home page: introduction, progress for each unit and topic cards grouped by unit. */
 (function (root) {
   'use strict';
   var RS = (root.RS = root.RS || {});
@@ -6,7 +6,7 @@
 
   function render(app) {
     var state = RS.store.state;
-    var overall = RS.progress.overall(state);
+    var units = RS.progress.myUnits(state);
     var active = RS.store.getActiveQuiz();
 
     var hero = h('section', { class: 'hero' },
@@ -16,12 +16,15 @@
         h('div', { class: 'hero-actions' },
           h('a', { class: 'btn btn-primary', href: '#/quiz' }, 'Start a quiz'),
           h('a', { class: 'btn', href: '#/dashboard' }, 'View your dashboard'))),
-      h('div', { class: 'hero-stats card' },
-        RS.ui.progressRing(overall.mastery, 'Overall mastery'),
-        h('div', null,
-          h('p', { class: 'stat-label' }, 'Overall mastery'),
-          h('p', { class: 'stat-detail' }, overall.masteredItems + ' of ' + overall.totalItems + ' items'),
-          h('p', { class: 'stat-detail' }, overall.accuracy === null ? 'No questions answered yet' : 'Question accuracy: ' + overall.accuracy + '%'))));
+      h('div', { class: 'hero-stats card' + (units.length > 1 ? ' hero-stats-units' : '') }, units.map(function (n) {
+        var o = RS.progress.overall(state, n);
+        return h('a', { class: 'unit-progress', href: '#/dashboard?unit=' + n },
+          RS.ui.progressRing(o.mastery, 'Unit ' + n + ' mastery'),
+          h('div', null,
+            h('p', { class: 'stat-label' }, 'Unit ' + n + ' mastery'),
+            h('p', { class: 'stat-detail' }, o.masteredItems + ' of ' + o.totalItems + ' items'),
+            h('p', { class: 'stat-detail' }, o.accuracy === null ? 'No questions answered yet' : 'Question accuracy: ' + o.accuracy + '%')));
+      })));
     app.appendChild(hero);
 
     if (active && RS.quiz.isValidSession(active) && !active.finished) {
@@ -35,22 +38,29 @@
 
     app.appendChild(h('h2', { class: 'section-title' }, 'Revision by topic'));
     app.appendChild(h('p', { class: 'muted' }, 'Notes, flashcards, practice questions, exam-style questions and tracing exercises, written from the lessons. More topics are added as lessons are taught.'));
-    var grid = h('ul', { class: 'topic-grid', role: 'list' });
-    RS.content.topics().forEach(function (t) {
-      var s = RS.progress.topicStats(t, state);
-      grid.appendChild(h('li', null,
-        h('a', { class: 'card topic-card', href: '#/topic/' + t.id },
-          h('div', { class: 'topic-card-head' },
-            RS.ui.topicIcon(t),
-            h('div', null, h('p', { class: 'unit-kicker' }, 'Unit ' + t.unit + ' · Topic ' + t.topic), h('h3', null, t.title))),
-          h('p', { class: 'topic-summary' }, t.summary),
-          h('div', { class: 'topic-card-foot' },
-            h('div', { class: 'topic-progress-label' },
-              h('span', null, s.mastery + '% mastered'),
-              h('span', { class: 'muted' }, s.accuracy === null ? 'Not started' : s.accuracy + '% accuracy')),
-            RS.ui.progressBar(s.mastery, t.title + ' mastery')))));
+    // Revision topics grouped by unit: the units the student is studying first.
+    var order = units.concat(RS.progress.revisionUnits().filter(function (n) { return units.indexOf(n) === -1; }));
+    order.forEach(function (n) {
+      var u = RS.course.unit(n);
+      app.appendChild(h('h3', { class: 'unit-group-title' }, 'Unit ' + n + (u ? ': ' + u.title : ''),
+        units.indexOf(n) === -1 ? h('span', { class: 'muted small' }, ' · not in your units') : null));
+      var grid = h('ul', { class: 'topic-grid', role: 'list' });
+      RS.progress.topicsIn(n).forEach(function (t) {
+        var s = RS.progress.topicStats(t, state);
+        grid.appendChild(h('li', null,
+          h('a', { class: 'card topic-card', href: '#/topic/' + t.id },
+            h('div', { class: 'topic-card-head' },
+              RS.ui.topicIcon(t),
+              h('div', null, h('p', { class: 'unit-kicker' }, 'Unit ' + t.unit + ' · Topic ' + t.topic), h('h3', null, t.title))),
+            h('p', { class: 'topic-summary' }, t.summary),
+            h('div', { class: 'topic-card-foot' },
+              h('div', { class: 'topic-progress-label' },
+                h('span', null, s.mastery + '% mastered'),
+                h('span', { class: 'muted' }, s.accuracy === null ? 'Not started' : s.accuracy + '% accuracy')),
+              RS.ui.progressBar(s.mastery, t.title + ' mastery')))));
+      });
+      app.appendChild(grid);
     });
-    app.appendChild(grid);
 
     app.appendChild(h('section', { class: 'card info-card' },
       h('h2', null, 'How to use this site'),

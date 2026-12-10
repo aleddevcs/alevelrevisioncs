@@ -208,6 +208,38 @@ test('progress statistics and mastery are calculated correctly', () => {
   assert.ok(sugg.every((x) => RS.content.topic(x.id)));
 });
 
+test('progress is worked out separately for each unit', () => {
+  const { RS } = loadSite();
+  const u1 = RS.content.topic('u1-t1');
+  RS.store.recordQuestion(u1.questions[0].id, true);
+  RS.store.addQuizResult({ topics: ['u1-t1'], total: 1, correct: 1, incorrect: 0, unanswered: 0 });
+
+  assert.deepEqual(plain(RS.progress.revisionUnits()), [1, 3]);
+  const one = RS.progress.overall(RS.store.state, 1);
+  const three = RS.progress.overall(RS.store.state, 3);
+  const all = RS.progress.overall(RS.store.state);
+  assert.equal(one.attempts, 1);
+  assert.equal(three.attempts, 0);
+  assert.equal(one.totalItems + three.totalItems, all.totalItems);
+  assert.equal(one.quizzes, 1);
+  assert.equal(three.quizzes, 0);
+  assert.ok(RS.progress.allTopicStats(RS.store.state, 3).every((s) => RS.content.topic(s.id).unit === 3));
+  assert.ok(RS.progress.suggestions(RS.store.state, 5, 3).every((x) => RS.content.topic(x.id).unit === 3));
+  const skills3 = RS.progress.skillStats(RS.store.state, 3);
+  assert.equal(Object.values(skills3).reduce((n, k) => n + k.attempts, 0), 0);
+});
+
+test('the units a student is studying are saved and validated', () => {
+  const { RS } = loadSite();
+  assert.deepEqual(plain(RS.progress.myUnits(RS.store.state)), [1, 3], 'all revision units until the student chooses');
+  RS.store.setUnits([3]);
+  assert.deepEqual(plain(RS.progress.myUnits(RS.store.state)), [3]);
+  RS.store.setUnits([3, 3, 9, 'x', 1]);
+  assert.deepEqual(plain(RS.store.state.units), [1, 3], 'duplicates and invalid units are dropped');
+  const saved = loadSite({ storage: { 'alrcs.progress.v1': JSON.stringify({ units: [3] }) } }).RS;
+  assert.deepEqual(plain(saved.progress.myUnits(saved.store.state)), [3]);
+});
+
 test('search finds topics, notes and questions and requires every word', () => {
   const { RS } = loadSite();
   const results = RS.search.search('von neumann');

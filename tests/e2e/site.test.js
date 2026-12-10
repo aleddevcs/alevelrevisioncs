@@ -266,6 +266,44 @@ test('dashboard export downloads progress and reset clears it', async () => {
   await page.context().close();
 });
 
+test('progress is shown per unit and students can choose their units', async () => {
+  const page = await openPage();
+  await go(page, '#/question/u1t1-123-q1');
+  await page.fill('.text-input', '10');
+  await page.click('button:has-text("Check answer")');
+
+  // Home: one mastery summary per unit, and topics grouped by unit.
+  await go(page, '#/');
+  assert.equal(await page.locator('.unit-progress').count(), 2);
+  assert.match(await page.textContent('.unit-progress >> nth=0'), /Unit 1 mastery[\s\S]*accuracy: 100%/);
+  assert.match(await page.textContent('.unit-progress >> nth=1'), /Unit 3 mastery[\s\S]*No questions answered yet/);
+
+  // Dashboard: each unit has its own figures.
+  await go(page, '#/dashboard?unit=3');
+  assert.match(await page.textContent('#unit-heading'), /Unit 3/);
+  assert.match(await page.textContent('.stat-grid'), /—\s*Question accuracy/);
+  assert.ok((await page.$$eval('.dash-table tbody th', (els) => els.map((e) => e.textContent))).every((t) => !/Hardware/.test(t)));
+  await page.click('.unit-tabs a:has-text("Unit 1")');
+  await page.waitForSelector('#unit-heading:has-text("Unit 1")');
+  assert.match(await page.textContent('.stat-grid'), /100%\s*Question accuracy/);
+
+  // A student sitting only Unit 3 sees only Unit 3, and quizzes start with only its topics ticked.
+  await page.uncheck('#my-unit-1');
+  await page.waitForFunction(() => window.RS.store.state.units.join() === '3');
+  assert.equal(await page.locator('.unit-tabs').count(), 0);
+  assert.match(await page.textContent('#unit-heading'), /Unit 3/);
+  await go(page, '#/');
+  assert.equal(await page.locator('.unit-progress').count(), 1);
+  await go(page, '#/quiz');
+  assert.equal(await page.isChecked('#qt-u1-t1'), false);
+  assert.equal(await page.isChecked('#qt-u3-t1'), true);
+  await page.click('button:has-text("Only Unit 1")');
+  assert.equal(await page.isChecked('#qt-u1-t1'), true);
+  assert.equal(await page.isChecked('#qt-u3-t1'), false);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
 test('theme toggle switches to dark mode and is remembered', async () => {
   const page = await openPage({ colorScheme: 'light' });
   await go(page, '#/');

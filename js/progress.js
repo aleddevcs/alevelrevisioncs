@@ -6,6 +6,9 @@
  *   - flashcards marked "I know this"
  *   - exam-style questions self-assessed at half marks or more
  *   - trace tables completed with every cell correct
+ *
+ * Students may not sit every unit, so summaries are worked out one unit at a time: functions that
+ * take an optional `unit` count only that unit's revision topics.
  */
 (function (root) {
   'use strict';
@@ -55,14 +58,33 @@
     return s;
   }
 
-  function allTopicStats(state) {
-    return RS.content.topics().map(function (t) { return topicStats(t, state); });
+  /** Revision topics, optionally only those in one unit. */
+  function topicsIn(unit) {
+    return RS.content.topics().filter(function (t) { return !unit || t.unit === Number(unit); });
   }
 
-  function overall(state) {
-    var stats = allTopicStats(state);
+  /** Unit numbers that have revision content, in order. */
+  function revisionUnits() {
+    var seen = [];
+    RS.content.topics().forEach(function (t) { if (seen.indexOf(t.unit) === -1) seen.push(t.unit); });
+    return seen.sort(function (a, b) { return a - b; });
+  }
+
+  /** The revision units to show progress for: the ones the student chose, or all of them. */
+  function myUnits(state) {
+    var all = revisionUnits();
+    var chosen = (state.units || []).filter(function (u) { return all.indexOf(u) !== -1; });
+    return chosen.length ? chosen : all;
+  }
+
+  function allTopicStats(state, unit) {
+    return topicsIn(unit).map(function (t) { return topicStats(t, state); });
+  }
+
+  function overall(state, unit) {
+    var stats = allTopicStats(state, unit);
     var o = { attempted: 0, attempts: 0, correct: 0, known: 0, flashcards: 0, masteredItems: 0, totalItems: 0,
-      examScore: 0, examMarks: 0, quizzes: state.quizHistory.length };
+      examScore: 0, examMarks: 0, quizzes: quizzesFor(state, unit).length };
     stats.forEach(function (s) {
       o.attempted += s.attempted; o.attempts += s.attempts; o.correct += s.correct;
       o.known += s.known; o.flashcards += s.flashcards;
@@ -74,11 +96,20 @@
     return o;
   }
 
+  /** Completed quizzes, optionally only those that included a topic from one unit. */
+  function quizzesFor(state, unit) {
+    if (!unit) return state.quizHistory;
+    var ids = topicsIn(unit).map(function (t) { return t.id; });
+    return state.quizHistory.filter(function (r) { return r.topics.some(function (id) { return ids.indexOf(id) !== -1; }); });
+  }
+
   /** Accuracy split by question skill type (recall, application, exam technique). */
-  function skillStats(state) {
+  function skillStats(state, unit) {
     var out = {};
     Object.keys(RS.content.SKILLS).forEach(function (k) { out[k] = { attempts: 0, correct: 0, questions: 0 }; });
-    RS.content.allQuestions().forEach(function (q) {
+    var questions = [];
+    topicsIn(unit).forEach(function (t) { questions = questions.concat(t.questions); });
+    questions.forEach(function (q) {
       var bucket = out[q.skill];
       if (!bucket) return;
       bucket.questions++;
@@ -92,8 +123,8 @@
   }
 
   /** Up to `limit` topics to focus on next: weakest started topics first, then unstarted ones. */
-  function suggestions(state, limit) {
-    var stats = allTopicStats(state);
+  function suggestions(state, limit, unit) {
+    var stats = allTopicStats(state, unit);
     var weak = stats.filter(function (s) { return s.accuracy !== null && s.accuracy < 70; })
       .sort(function (a, b) { return a.accuracy - b.accuracy; })
       .map(function (s) { return { id: s.id, reason: 'Question accuracy is ' + s.accuracy + '%.' }; });
@@ -107,6 +138,10 @@
 
   RS.progress = {
     topicStats: topicStats,
+    topicsIn: topicsIn,
+    revisionUnits: revisionUnits,
+    myUnits: myUnits,
+    quizzesFor: quizzesFor,
     allTopicStats: allTopicStats,
     overall: overall,
     skillStats: skillStats,

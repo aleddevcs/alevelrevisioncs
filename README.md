@@ -16,7 +16,7 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Exam-style questions with indicative points and self-assessment | Topic → **Exam-style** |
 | Trace-table exercises (algorithms, registers, SQL results, truth tables) | Topic → **Tracing** |
 | Configurable quiz (topics, skill type, length) with final score, per-topic breakdown and a review of incorrect and unanswered questions | `#/quiz` |
-| Revision dashboard: mastery and accuracy by topic and by skill, suggestions, quiz history, export/import/reset | `#/dashboard` |
+| Revision dashboard, one unit at a time: mastery and accuracy by topic and by skill, suggestions, quiz history, export/import/reset | `#/dashboard?unit=N` |
 | Search across notes, flashcards and questions | Header search box |
 | Light and dark themes, responsive layout, keyboard and screen-reader support | Everywhere |
 
@@ -223,6 +223,11 @@ workflow that runs `npm ci && npm run check` can be added later.
 
 ## Progress and privacy
 
+- Progress is worked out **separately for each unit**, because not every student sits every unit. The home page
+  shows a mastery summary per unit, and the dashboard has a tab per unit. Under **Units I’m studying** on the
+  dashboard, students untick the units they are not sitting: those units are then left out of the home page
+  summary and the dashboard, and their topics start unticked in quizzes. Until a student chooses, every unit
+  with revision content is shown.
 - Progress (answers, flashcard status, self-assessed marks, quiz history, an unfinished quiz and exam answer
   drafts) is saved in the browser’s `localStorage` on that device only.
 - It **does not synchronise between devices or browsers**, and clearing browsing data deletes it. Students can
