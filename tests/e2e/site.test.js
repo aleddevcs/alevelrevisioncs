@@ -343,9 +343,9 @@ test('course units, topics and lessons link to working resources', async () => {
   await page.waitForSelector('.course-header h1');
   assert.equal(await page.locator('.course-row').count(), 17, 'Unit 1 has 17 topics');
 
-  await go(page, '#/unit/1/topic/4');
-  assert.equal(await page.locator('a.course-row').count(), 3);
-  assert.equal(await page.locator('.course-row.is-planned').count(), 1, 'lesson 4 shows as coming soon');
+  await go(page, '#/unit/1/topic/8');
+  assert.equal(await page.locator('a.course-row').count(), 2);
+  assert.equal(await page.locator('.course-row.is-planned').count(), 1, 'lesson 3 shows as coming soon');
   await go(page, '#/unit/3/topic/5');
   assert.match(await page.textContent('.empty-state'), /coming soon/);
 

@@ -52,8 +52,8 @@ lesson page shows its resources in four groups:
 - **Practice and assessment** (practice sheets, quizzes, assessments): downloads.
 - **Teacher resources** (mark schemes, lesson plans, Forms quiz questions, Gimkit sets, results trackers): downloads.
 
-Lessons uploaded so far: Unit 1 Topics 1–4 and Unit 3 Topics 1–4 (Data structures: 3 lessons; Logical
-operations: 3; Algorithms and programs: 11, including the topic assessment; Principles of programming: 3).
+Lessons uploaded so far: Unit 1 Topics 1–8 (Topic 3 Lesson 3 and Topic 8 Lesson 3 still to come) and Unit 3
+Topics 1–4.
 
 Every topic page links to the matching revision content (notes, flashcards and questions), and every
 revision topic links back to the course topics it supports. Topics without lessons yet show “coming soon”;

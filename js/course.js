@@ -24,6 +24,7 @@
     'lesson-plan': { label: 'Lesson plan', group: 'teacher' },
     'forms-quiz': { label: 'Microsoft Forms quiz (questions)', group: 'teacher' },
     gimkit: { label: 'Gimkit question set', group: 'teacher' },
+    blooket: { label: 'Blooket question set', group: 'teacher' },
     tracker: { label: 'Results tracker', group: 'teacher' }
   };
 
@@ -36,7 +37,7 @@
 
   var FORMATS = {
     html: 'Interactive web page', pptx: 'PowerPoint', ppt: 'PowerPoint', docx: 'Word document', doc: 'Word document',
-    pdf: 'PDF', md: 'Text document', csv: 'CSV spreadsheet', xlsx: 'Excel spreadsheet', png: 'Image', jpg: 'Image', mp4: 'Video'
+    pdf: 'PDF', md: 'Text document', txt: 'Text document', csv: 'CSV spreadsheet', xlsx: 'Excel spreadsheet', png: 'Image', jpg: 'Image', mp4: 'Video'
   };
 
   var units = [];
