@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolbench</title>
+<style>
+/* Layout idea: a navy header with three round tabs, one working panel below, a copyable step-log at the foot of each round. */
+:root {
+  --bg: #f2f7f6;
+  --surface: #ffffff;
+  --ink: #1b2438;
+  --muted: #566077;
+  --line: #cfdcda;
+  --navy: #10303a;
+  --accent: #2bb39a;
+  --accent-ink: #062a25;
+  --good: #1d7451;
+  --good-bg: #e3f4ec;
+  --bad: #a93428;
+  --bad-bg: #fbe8e5;
+  --code-bg: #e8f0ef;
+  --focus: #2f55a0;
+  --font-head: Cambria, "Iowan Old Style", Georgia, serif;
+  --font-body: Calibri, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1a1d; --surface: #15282c; --ink: #e8ecf6; --muted: #a2adc4; --line: #2a4247;
+    --navy: #08181d; --good: #5cc99b; --good-bg: #12352a; --bad: #ff9187; --bad-bg: #3b1d1b;
+    --code-bg: #0e2024; --focus: #8fb0f0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1a1d; --surface: #15282c; --ink: #e8ecf6; --muted: #a2adc4; --line: #2a4247;
+  --navy: #08181d; --good: #5cc99b; --good-bg: #12352a; --bad: #ff9187; --bad-bg: #3b1d1b;
+  --code-bg: #0e2024; --focus: #8fb0f0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+header { background: var(--navy); color: #fff; padding: 14px 16px 0; }
+.bar { max-width: 860px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.brand { display: flex; flex-direction: column; flex: 1 1 220px; }
+.brand h1 { font-size: 1.5rem; }
+.brand span { font-size: 0.85rem; color: #c9d2e6; }
+.theme-btn { background: transparent; border: 1px solid #5d6b8d; color: #fff; border-radius: 8px; padding: 6px 12px; }
+.theme-btn:hover { border-color: var(--accent); }
+nav { max-width: 860px; margin: 12px auto 0; display: flex; gap: 4px; }
+nav a { flex: 1 1 0; min-width: 0; text-align: center; text-decoration: none; color: #c9d2e6; padding: 10px 8px; border-radius: 10px 10px 0 0; font-weight: 600; font-size: 0.95rem; border: 1px solid transparent; border-bottom: 0; }
+nav a small { display: block; font-weight: 400; font-size: 0.78rem; }
+nav a[aria-current="page"] { background: var(--bg); color: var(--ink); }
+nav a.done::after { content: " (done)"; font-weight: 400; font-size: 0.78rem; }
+
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+.round { display: none; flex-direction: column; gap: 16px; }
+.round.active { display: flex; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.card.locked { opacity: 0.55; }
+.intro h2 { font-size: 1.35rem; margin-bottom: 6px; }
+.intro p { margin: 4px 0; }
+.tag { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 0.8rem; padding: 2px 10px; border-radius: 99px; margin-right: 6px; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.step-no { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; display: grid; place-items: center; }
+.step-head h3 { font-size: 1.1rem; }
+.scorebar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); background: transparent; }
+.dot.cur { border-color: var(--accent); }
+.dot.ok { background: var(--good); border-color: var(--good); }
+.dot.retry { background: var(--bad); border-color: var(--bad); }
+
+.q-text { font-weight: 600; margin: 0 0 10px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .letter { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--code-bg); font-weight: 700; display: grid; place-items: center; font-size: 0.9rem; }
+.opt.right { border-color: var(--good); background: var(--good-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt:disabled { cursor: default; }
+.fb { margin: 6px 0 0 36px; font-size: 0.95rem; }
+.fb.right { color: var(--good); }
+.fb.wrong { color: var(--bad); }
+.fb strong { font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.btn { background: var(--navy); color: #fff; border: 1px solid var(--navy); border-radius: 8px; padding: 8px 16px; font-weight: 600; }
+.btn:hover:not(:disabled) { background: var(--focus); border-color: var(--focus); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.alt { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.sim { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sim .pane { background: var(--code-bg); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.sim .pane h4 { margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.sim .event { grid-column: 1 / -1; }
+.when { display: inline-block; font-family: var(--font-mono); background: var(--navy); color: #fff; padding: 1px 8px; border-radius: 6px; font-size: 0.85rem; margin-right: 6px; }
+.code { font-family: var(--font-mono); font-size: 0.9rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .hl { background: rgba(43,179,154,0.3); border-radius: 3px; }
+.code .lost { background: var(--bad-bg); color: var(--bad); border-radius: 3px; }
+.hist { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px; }
+.hist li { display: flex; gap: 8px; align-items: baseline; }
+.hist .v { font-family: var(--font-mono); font-weight: 700; flex: none; min-width: 2.6em; }
+.verdict { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--code-bg); }
+
+.picks { display: flex; flex-direction: column; gap: 8px; }
+.pick { text-align: left; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; width: 100%; }
+.pick .box { flex: none; width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: 5px; margin-top: 2px; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; }
+.pick[aria-pressed="true"] { border-color: var(--accent); }
+.pick[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pick[aria-pressed="true"] .box::after { content: "\2713"; }
+.pick.right { border-color: var(--good); background: var(--good-bg); }
+.pick.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.pick.missed { border-style: dashed; }
+.pick:disabled { cursor: default; }
+.pick .fb { margin: 4px 0 0; }
+
+.log textarea { width: 100%; min-height: 150px; font-family: var(--font-mono); font-size: 0.85rem; background: var(--code-bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
+.copied { color: var(--good); font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 16px 24px; }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .sim { grid-template-columns: 1fr; }
+  nav a small { display: none; }
+  .fb { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.opts.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.fbarea { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.fbarea .fb { margin: 0; }
+.ide { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ide .ln { display: flex; align-items: stretch; font-family: var(--font-mono); font-size: 0.92rem; }
+.ide .ln.cur { background: rgba(43,179,154,0.28); }
+.ide .gut { flex: none; width: 34px; border: 0; background: transparent; position: relative; padding: 0; border-right: 1px solid var(--line); }
+.ide .gut::before { content: ""; position: absolute; left: 10px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid transparent; }
+.ide .gut:hover::before { border-color: var(--muted); }
+.ide .gut.bp::before { background: var(--bad); border-color: var(--bad); }
+.ide .no { flex: none; width: 28px; text-align: right; color: var(--muted); padding: 2px 6px 2px 0; }
+.ide .tx { padding: 2px 0 2px 8px; white-space: pre; overflow-x: auto; min-width: 0; }
+.dbg { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+.watch table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.9rem; }
+.watch td, .watch th { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.watch th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--font-body); }
+@media (max-width: 560px) { .dbg { grid-template-columns: 1fr; } .opts.grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><h1>Toolbench</h1><span>Unit 3 · Topic 7 · Software tools (7.1.1 and 7.1.2)</span></div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  </div>
+  <nav aria-label="Rounds">
+    <a href="#round1" id="nav1">Round 1<small>Which tool finds it?</small></a>
+    <a href="#round2" id="nav2">Round 2<small>Tool on the ladder</small></a>
+  </nav>
+</header>
+
+<main>
+  <section class="round" id="round1" aria-labelledby="r1h">
+    <div class="card intro">
+      <h2 id="r1h"><span class="tag">Round 1</span>Which tool finds it?</h2>
+      <p>A developer at Larkspur Apps (a <strong>fictional</strong> company) is writing a short program that totals a shopping basket. Something goes wrong when it is typed, and something else goes wrong when it runs. Say what the tool did for you. The tool's name appears after you answer. Work in pairs.</p>
+      <p class="note">First try counts for your score. A wrong answer tells you why, then you try again.</p>
+    </div>
+    <div class="card">
+      <div class="step-head"><span class="step-no">1</span><h3>Typing the program</h3></div>
+      <p>The developer types lines 3 to 8 of the program below. Four things happen in the editor. For each, choose what the editor did for you.</p>
+      <div id="r1prog"></div>
+      <div id="r1type" style="margin-top:12px"></div>
+    </div>
+    <div class="card locked" id="r1s2">
+      <div class="step-head"><span class="step-no">2</span><h3>Running the program</h3></div>
+      <p>The program prints <strong>40</strong>. The basket holds four prices (12, 8, 20, 15), so the total is 55 and, with the 10% discount, the right answer is <strong>49.5</strong>. Find the fault.</p>
+      <p><strong>Task 1.</strong> Click in the grey margin next to line 3 to put a red marker there, then press <em>Run</em>.<br><strong>Task 2.</strong> Press <em>Step</em> until the program finishes. Watch the values panel.</p>
+      <div id="r1dbg"></div>
+    </div>
+    <div class="card locked" id="r1s3">
+      <div class="step-head"><span class="step-no">3</span><h3>What did you use?</h3></div>
+      <div id="r1run"></div>
+    </div>
+    <div class="card log" id="r1log"></div>
+  </section>
+
+  <section class="round" id="round2" aria-labelledby="r2h">
+    <div class="card intro">
+      <h2 id="r2h"><span class="tag">Round 2</span>Tool on the ladder</h2>
+      <p>Place each tool on the six-phase ladder: requirements, design, implementation, testing, changeover, maintenance. Some tools are used across the whole lifecycle, so there is an <em>All stages</em> button too.</p>
+      <p class="note">Some cards fit two answers. Both are accepted, with feedback. Where a tool is mostly used is a teaching device: only the Upper CASE and all-stages links come from mark schemes. First try counts.</p>
+    </div>
+    <div class="card"><div id="r2quiz"></div></div>
+    <div class="card log" id="r2log"></div>
+  </section>
+</main>
+<footer>Larkspur Apps is a fictional company. Feature wording follows the 2017 Q12 and 2018 Q5(a) mark schemes.</footer>
+
+<script>
+(function () {
+  "use strict";
+  var LETTERS = ["A", "B", "C", "D", "E", "F", "G"];
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    if (attrs) { for (var k in attrs) { if (k === "class") n.className = attrs[k]; else if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); } }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function $(id) { return document.getElementById(id); }
+
+  /* theme */
+  var themeBtn = $("themeBtn");
+  function currentTheme() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t) return t;
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  function paintTheme() { themeBtn.textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode"; }
+  try { var saved = localStorage.getItem("tb-theme"); if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved); } catch (e) {}
+  themeBtn.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("tb-theme", next); } catch (e) {}
+    paintTheme();
+  });
+  paintTheme();
+
+  /* step-log */
+  function makeLog(container, buildText) {
+    var ta = el("textarea", { id: container.id + "-text", readonly: "readonly", "aria-label": "Step-log text" });
+    var status = el("span", { class: "note", role: "status" });
+    var btn = el("button", { class: "btn", type: "button", id: container.id + "-copy" }, "Copy step-log");
+    btn.addEventListener("click", function () {
+      ta.focus(); ta.select();
+      var done = function () { status.className = "copied"; status.textContent = "Copied. Paste it into your notes."; };
+      var fail = function () { status.className = "note"; status.textContent = "Select the text above and copy it with Ctrl+C."; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(done, function () { try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); } }); }
+        else { document.execCommand("copy") ? done() : fail(); }
+      } catch (e) { fail(); }
+    });
+    clear(container);
+    container.appendChild(el("h3", { text: "Your step-log", style: "font-size:1.1rem;margin-bottom:6px" }));
+    container.appendChild(el("p", { class: "note", text: "It builds as you answer. Copy it into your notes when you finish." }));
+    container.appendChild(ta);
+    container.appendChild(el("div", { class: "row" }, btn, status));
+    return function refresh() { ta.value = buildText(); };
+  }
+
+  /* quiz engine */
+  function Quiz(root, questions, opts) {
+    opts = opts || {};
+    var state = { i: 0, first: [], solved: [] };
+    questions.forEach(function (_, k) { state.first[k] = null; state.solved[k] = false; });
+    function score() { return state.first.filter(function (x) { return x === true; }).length; }
+    function dotsFill(dots) {
+      clear(dots);
+      questions.forEach(function (_, k) {
+        var cls = "dot";
+        if (state.solved[k]) cls += state.first[k] ? " ok" : " retry";
+        if (k === state.i) cls += " cur";
+        dots.appendChild(el("span", { class: cls }));
+      });
+    }
+    function render() {
+      clear(root);
+      var total = questions.length;
+      var dots = el("div", { class: "dots", "aria-hidden": "true" }); dotsFill(dots);
+      root.appendChild(el("div", { class: "scorebar" },
+        el("span", { class: "note" }, "Question " + Math.min(state.i + 1, total) + " of " + total),
+        dots,
+        el("strong", { id: root.id + "-score" }, "First try: " + score() + "/" + total)));
+      if (state.i >= total) {
+        root.appendChild(el("div", { class: "verdict", id: root.id + "-done" }, "All " + total + " answered. First-try score: " + score() + "/" + total + ". Copy your step-log below."));
+        var rb = el("button", { class: "btn alt", type: "button", id: root.id + "-reset" }, "Start again");
+        rb.addEventListener("click", reset);
+        root.appendChild(el("div", { class: "row" }, rb));
+        return;
+      }
+      var q = questions[state.i];
+      if (q.code) root.appendChild(el("pre", { class: "code", style: "margin-top:10px;padding:8px 10px;background:var(--code-bg);border-radius:8px" }, q.code));
+      root.appendChild(el("p", { class: "q-text", id: root.id + "-q", style: "margin-top:12px" }, q.q));
+      var list = el("div", { class: "opts" + (opts.grid ? " grid" : "") });
+      var area = opts.grid ? el("div", { class: "fbarea" }) : null;
+      q.opts.forEach(function (o, k) {
+        var b = el("button", { class: "opt", type: "button", id: root.id + "-o" + k, "data-ok": o.ok ? "1" : "0" },
+          el("span", { class: "letter" }, LETTERS[k]), el("span", {}, o.t));
+        b.addEventListener("click", function () { choose(k, b, list, area, dots); });
+        list.appendChild(el("div", {}, b));
+      });
+      root.appendChild(list);
+      if (area) root.appendChild(area);
+      root.appendChild(el("div", { class: "row", id: root.id + "-nextrow" }));
+    }
+    function choose(k, btn, list, area, dots) {
+      var q = questions[state.i];
+      if (state.solved[state.i]) return;
+      var o = q.opts[k];
+      var holder = area || btn.parentNode;
+      if (o.ok) {
+        if (state.first[state.i] === null) state.first[state.i] = true;
+        state.solved[state.i] = true;
+        btn.classList.add("right");
+        holder.appendChild(el("p", { class: "fb right" }, el("strong", {}, "Correct. "), o.fb || ""));
+        Array.prototype.forEach.call(list.querySelectorAll("button"), function (x) { x.disabled = true; });
+        var last = state.i === questions.length - 1;
+        var nb = el("button", { class: "btn go", type: "button", id: root.id + "-next" }, last ? "Finish" : "Next question");
+        nb.addEventListener("click", function () { state.i++; render(); update(); if (opts.onAdvance) opts.onAdvance(state); });
+        $(root.id + "-nextrow").appendChild(nb); nb.focus();
+      } else {
+        state.first[state.i] = false;
+        btn.classList.add("wrong"); btn.disabled = true;
+        holder.appendChild(el("p", { class: "fb wrong" }, el("strong", {}, "Not quite. "), o.fb || ""));
+      }
+      dotsFill(dots);
+      $(root.id + "-score").textContent = "First try: " + score() + "/" + questions.length;
+      update();
+    }
+    function reset() { state.i = 0; questions.forEach(function (_, k) { state.first[k] = null; state.solved[k] = false; }); render(); update(); }
+    function update() { if (opts.onChange) opts.onChange(state, score()); }
+    render();
+    return { state: state, score: score, total: questions.length };
+  }
+
+  /* ---------- ROUND 1 ---------- */
+  var PROG = [
+    "total ← 0",
+    "FOR i ← 1 TO 3 DO",
+    "    total ← total + price[i]",
+    "END FOR",
+    "IF total > 50 THEN",
+    "    total ← total * 0.9",
+    "END IF",
+    "OUTPUT total"
+  ];
+  var progBox = el("div", { class: "ide", id: "r1progbox", "aria-label": "Program listing" });
+  PROG.forEach(function (t, k) { progBox.appendChild(el("div", { class: "ln" }, el("span", { class: "gut", style: "pointer-events:none" }), el("span", { class: "no" }, String(k + 1)), el("span", { class: "tx" }, t))); });
+  $("r1prog").appendChild(progBox);
+  $("r1prog").appendChild(el("p", { class: "note", style: "margin-top:6px" }, "Pseudo-code. price holds 12, 8, 20, 15."));
+
+  var T_AUTO = "Offered to finish the word I had started typing";
+  var T_BRK = "Spotted that an opening bracket has no closing bracket";
+  var T_SYN = "Underlined something that is not valid in the language";
+  var T_FMT = "Lined up my code and coloured the keywords";
+  function oq(q, code, order, correct, fbs, reveal, log) {
+    return { q: q, code: code, opts: order.map(function (t, k) { return { t: t, ok: k === correct, fb: k === correct ? reveal : fbs[k] }; }), log: log };
+  }
+  var typeQs = [
+    oq("Line 3. You type to and a small list appears offering total. What did the editor do?",
+      "    to",
+      [T_SYN, T_AUTO, T_FMT, T_BRK], 1,
+      ["Nothing was wrong with what you typed, because to is just the start of a name. No error was marked.", null, "Your layout and colours did not change. A list of suggestions appeared.", "You had not typed any brackets yet."],
+      "This is auto completion (code completion): it suggests or completes the function or variable being typed.",
+      "Auto completion (code completion) suggests or completes the function or variable being typed."),
+    oq("Line 3 again. You type the line below and press Enter. The editor marks the first ( as having no partner. What did it do?",
+      "    total ← (total + price[i]",
+      [T_FMT, T_AUTO, T_SYN, T_BRK], 3,
+      ["Your layout and colours did not change. The editor pointed at one bracket.", "No suggestions appeared. The editor pointed at a bracket.", "The editor did mark a mistake, but look at what it pointed at: one opening bracket with no partner. That is more specific than a general error underline.", null],
+      "This is bracket matching: useful where blocks of code are in brackets; it detects a missing bracket.",
+      "Bracket matching is useful where blocks of code are in brackets; it detects a missing bracket."),
+    oq("Line 8. You type the line below. A red wavy line appears under the first word before you run anything. What did the editor do?",
+      "OUTPT total",
+      [T_SYN, T_BRK, T_FMT, T_AUTO], 0,
+      [null, "There are no brackets on this line.", "The colours and indents did not change. A mistake was underlined.", "No suggestion list appeared. The editor marked your typing as wrong."],
+      "These are syntax checks: they recognise and highlight errors in syntax as the code is typed.",
+      "Syntax checks recognise and highlight errors in syntax as the code is typed."),
+    oq("Line 2. You press Enter after the FOR line. The next line is indented for you, and the words FOR, IF and OUTPUT change colour. What did the editor do?",
+      "FOR i ← 1 TO 3 DO",
+      [T_AUTO, T_BRK, T_FMT, T_SYN], 2,
+      ["The editor did not suggest any words.", "There is no bracket checking to see here. The change is to layout and colour.", null, "Nothing was marked as wrong. Everything you typed was valid."],
+      "This is formatting: it indents the code and colour-codes keywords, literals and variables.",
+      "Formatting indents the code and colour-codes keywords, literals and variables.")
+  ];
+
+  var r1 = { type: null, bp: { tries: 0, wrongTry: false, done: false }, dbgDone: false, run: null };
+  var r1Refresh = makeLog($("r1log"), function () {
+    var lines = ["Toolbench, Round 1: Which tool finds it? (Larkspur Apps is fictional)"];
+    if (r1.type) typeQs.forEach(function (q, k) { if (r1.type.state.solved[k]) lines.push(q.log + (r1.type.state.first[k] ? " (first try)" : " (after a retry)")); });
+    if (r1.bp.done) lines.push("A break point is a marker that pauses the code at a preset position. While paused, the programmer inspects the registers, memory and files." + (r1.bp.wrongTry ? " (after a retry)" : " (first try)"));
+    if (r1.run) runQs.forEach(function (q, k) { if (r1.run.state.solved[k]) lines.push(q.log + (r1.run.state.first[k] ? " (first try)" : " (after a retry)")); });
+    if (r1.type || r1.run) {
+      var sc = (r1.type ? r1.type.score() : 0) + (r1.bp.done && !r1.bp.wrongTry ? 1 : 0) + (r1.run ? r1.run.score() : 0);
+      lines.push("First-try score: " + sc + "/" + (typeQs.length + 1 + 4));
+    }
+    return lines.join("\n");
+  });
+
+  /* debugger */
+  var TRACE = [
+    { line: 3, i: "1", total: "0", out: "" },
+    { line: 4, i: "1", total: "12", out: "" },
+    { line: 2, i: "2", total: "12", out: "" },
+    { line: 3, i: "2", total: "12", out: "" },
+    { line: 4, i: "2", total: "20", out: "" },
+    { line: 2, i: "3", total: "20", out: "" },
+    { line: 3, i: "3", total: "20", out: "" },
+    { line: 4, i: "3", total: "40", out: "" },
+    { line: 5, i: "3", total: "40", out: "" },
+    { line: 8, i: "3", total: "40", out: "40" }
+  ];
+  var dbg = { bp: null, started: false, step: 0, done: false };
+  function buildDbg() {
+    var root = $("r1dbg"); clear(root);
+    var ide = el("div", { class: "ide", id: "dbg-ide" });
+    PROG.forEach(function (t, k) {
+      var n = k + 1;
+      var cur = dbg.started && TRACE[dbg.step].line === n;
+      var g = el("button", { class: "gut" + (dbg.bp === n ? " bp" : ""), type: "button", id: "dbg-g" + n, "aria-label": "Toggle break point on line " + n, "aria-pressed": dbg.bp === n ? "true" : "false" });
+      if (dbg.started) g.disabled = true;
+      g.addEventListener("click", function () { dbg.bp = dbg.bp === n ? null : n; buildDbg(); });
+      ide.appendChild(el("div", { class: "ln" + (cur ? " cur" : "") }, g, el("span", { class: "no" }, String(n)), el("span", { class: "tx" }, t)));
+    });
+    var cur = dbg.started ? TRACE[dbg.step] : null;
+    var watch = el("div", { class: "pane watch" }, el("h4", {}, "Values panel"),
+      el("table", {}, el("tr", {}, el("th", {}, "Name"), el("th", {}, "Value")),
+        el("tr", {}, el("td", {}, "i"), el("td", { id: "w-i" }, cur ? cur.i : "-")),
+        el("tr", {}, el("td", {}, "total"), el("td", { id: "w-total" }, cur ? cur.total : "-")),
+        el("tr", {}, el("td", {}, "price"), el("td", {}, "[12, 8, 20, 15]")),
+        el("tr", {}, el("td", {}, "output"), el("td", { id: "w-out" }, cur && cur.out ? cur.out : "-"))));
+    root.appendChild(el("div", { class: "dbg" }, ide, watch));
+    var row = el("div", { class: "row" });
+    var run = el("button", { class: "btn go", type: "button", id: "dbg-run" }, "Run");
+    run.disabled = dbg.started;
+    run.addEventListener("click", function () {
+      if (dbg.bp === null) { setMsg("Put a red marker on a line first: click in the grey margin next to it.", "wrong"); return; }
+      r1.bp.tries++;
+      if (dbg.bp !== 3) {
+        r1.bp.wrongTry = true;
+        setMsg("The program paused at line " + dbg.bp + ", but that is not the line that adds each price to the total. Clear the marker and put it on line 3.", "wrong");
+        dbg.bp = null; buildDbg(); return;
+      }
+      dbg.started = true; dbg.step = 0; r1.bp.done = true;
+      buildDbg(); setMsg("Run: the program paused at line 3, before it was executed. Press Step to move one line at a time.", "right"); r1Refresh();
+    });
+    var step = el("button", { class: "btn", type: "button", id: "dbg-step" }, "Step");
+    step.disabled = !dbg.started || dbg.done;
+    step.addEventListener("click", function () {
+      if (dbg.step < TRACE.length - 1) dbg.step++;
+      if (dbg.step === TRACE.length - 1) {
+        dbg.done = true; buildDbg();
+        setMsg("The program finished and printed 40. The loop ran for i = 1, 2 and 3 only. Now say what you used.", "right");
+        $("r1s3").classList.remove("locked");
+        if (!r1.run) r1.run = Quiz($("r1run"), runQs, { onChange: function () { r1Refresh(); markDone(); } });
+        r1Refresh();
+      } else { buildDbg(); setMsg("Step: line " + TRACE[dbg.step].line + " is next to run. Look at the values panel.", "note"); }
+    });
+    row.appendChild(run); row.appendChild(step);
+    var rs = el("button", { class: "btn alt", type: "button", id: "dbg-restart" }, "Restart run");
+    rs.disabled = !dbg.started || dbg.done;
+    rs.addEventListener("click", function () { dbg.started = false; dbg.step = 0; dbg.bp = null; r1.bp.done = false; buildDbg(); setMsg("Restarted. Put a marker on line 3 and press Run.", "note"); r1Refresh(); });
+    row.appendChild(rs);
+    root.appendChild(row);
+    root.appendChild(el("p", { class: "fb " + (lastMsg.k === "wrong" ? "wrong" : lastMsg.k === "right" ? "right" : ""), id: "dbg-msg", style: "margin:8px 0 0", role: "status" }, lastMsg.t));
+    if (dbg.done) root.appendChild(el("div", { class: "verdict", id: "dbg-final" }, "Finished: output 40. Expected 49.5."));
+  }
+  var lastMsg = { t: "", k: "note" };
+  function setMsg(t, k) { lastMsg = { t: t, k: k }; var m = $("dbg-msg"); if (m) { m.textContent = t; m.className = "fb " + (k === "wrong" ? "wrong" : k === "right" ? "right" : ""); } }
+
+  function sq(q, order, correct, fbs, reveal, log) { return oq(q, null, order, correct, fbs, reveal, log); }
+  var runQs = [
+    sq("You have watched the values change. What is the fault?",
+      ["The IF test on line 5 is wrong, because 40 is less than 50", "The price list holds the wrong values", "The loop stops at 3, so the fourth price (15) is never added", "OUTPUT runs before the loop starts"], 2,
+      ["The test on line 5 is correct. The total was 40 only because the fourth price was missing: 55 would have passed the test.", "The prices are right: 12, 8, 20 and 15. The values panel shows the first three being added.", null, "OUTPUT is on line 8, after the loop. The panel shows the total reaching 40 before it printed."],
+      "The loop ran to 3 but the basket has four prices, so the final price was never added. It should be FOR i ← 1 TO 4.",
+      "The fault was found by stepping through: the loop ran to 3, so the fourth price was never added to the total."),
+    sq("In Task 1 the program stopped at line 3 because of your red marker. What did the marker do?",
+      ["Paused the program at a place I chose, so I could look inside it", "Ran the code one line at a time", "Showed the values of variables as they changed", "Underlined an error as I typed"], 0,
+      [null, "That is what the Step button did, after the program had paused.", "That is what the values panel did.", "Nothing was typed or marked as an error. The program was running."],
+      "This is a break point: a marker that pauses the code at a preset position. While paused, the programmer inspects the registers, memory and files.",
+      "A break point pauses the code at a preset position, so that the programmer can inspect the test environment (registers, memory, files) while it is paused."),
+    sq("You pressed Step and the program moved from line 3 to line 4. What did that do for you?",
+      ["Showed the values of variables as the program ran", "Paused the program at a marker I had placed", "Marked a syntax error", "Ran the code one line at a time, so I could examine each line on its own"], 3,
+      ["That is the values panel. Step is the button that moved the program on.", "The marker paused the program at line 3. Step moved it on from there.", "No errors were marked: the program was valid and running."],
+      "This is stepping: running the code one line at a time and examining each line in isolation, to check it behaves as intended.",
+      "Stepping runs the code one line at a time so that each line can be examined in isolation, to check that it behaves as intended."),
+    sq("The panel showed total change from 0 to 12 to 20 to 40 as you stepped. What was that?",
+      ["Ran the code one line at a time", "Showed the values of the variables as the code ran, updating as I stepped", "Paused the program at a marker", "Offered to finish the word I was typing"], 1,
+      ["That is stepping. The panel just displayed the numbers.", null, "That is the break point. The panel showed values after the pause, and kept updating.", "Nothing was being typed."],
+      "This is a variable watch: it shows the values of global and local variables as the code runs, and can update continually as the code is stepped.",
+      "A variable watch shows the values of global and local variables as the code runs, and can update continually as the code is stepped.")
+  ];
+  var typeDone = false;
+  r1.type = Quiz($("r1type"), typeQs, { onChange: function (st) {
+    if (st.solved.every(function (x) { return x; }) && !typeDone) { typeDone = true; $("r1s2").classList.remove("locked"); buildDbg(); }
+    r1Refresh(); markDone();
+  } });
+  buildDbg();
+  r1Refresh();
+
+  /* ---------- ROUND 2 ---------- */
+  var STAGES = ["Requirements", "Design", "Implementation", "Testing", "Changeover", "Maintenance", "All stages"];
+  var BLURB = {
+    "Requirements": "Requirements is where you find out and record what the system must do.",
+    "Design": "Design is where the structure, screens and data are planned before anything is coded.",
+    "Implementation": "Implementation is where the code is written.",
+    "Testing": "Testing is where the finished code is checked against the specification.",
+    "Changeover": "Changeover is the move from the old system to the new one. Nothing in your notes or the mark schemes names a software tool for it.",
+    "Maintenance": "Maintenance is fixing and improving the system once it is in use.",
+    "All stages": "All stages is for tools used throughout the lifecycle, such as version management and documentation tools."
+  };
+  function card(q, ok, why, hint, log) {
+    return {
+      q: q, log: log,
+      opts: STAGES.map(function (s) {
+        var good = ok.indexOf(s) >= 0;
+        var fb = good ? why + (ok.length > 1 ? " Also accepted: " + ok.filter(function (x) { return x !== s; }).join(", ") + "." : "")
+                      : BLURB[s] + " " + hint;
+        return { t: s, ok: good, fb: fb };
+      })
+    };
+  }
+  var cards = [
+    card("Analysis software that records and monitors the requirements of the system.", ["Requirements"],
+      "Analysis software tools are used to record and monitor requirements.", "This tool records what the system must do, which is the first phase.",
+      "Analysis software tools are used to record and monitor requirements."),
+    card("A flowchart or UML tool, used to plan the structure of the system with visual diagrams.", ["Requirements", "Design"],
+      "Flowchart and UML tools plan the system structure through visual diagrams, in analysis and in design.", "This tool draws plans of the system before it is built.",
+      "Flowchart and UML tools allow the system structure to be planned using visual diagrams."),
+    card("A CASE tool with ready-made templates, so that design documents are consistent and standardised.", ["Design"],
+      "CASE tools provide frameworks and templates for consistent, standardised design documents. Upper CASE tools support planning, analysis and design.", "This tool produces design documents from templates.",
+      "CASE tools provide frameworks and templates to create consistent, standardised design documents."),
+    card("A drag-and-drop tool for building a user interface, with previews on different screen sizes.", ["Design", "Implementation"],
+      "GUI design tools support prototyping in design, and GUI creation is also an IDE feature when the program is built.", "This tool is about building the screens users will see.",
+      "GUI design tools let developers drag and drop controls to build an interface, and preview it on different screen sizes."),
+    card("A code editor with auto completion and bracket matching.", ["Implementation"],
+      "Code editor tools assist with writing and editing code, which is the implementation phase.", "This tool helps with typing code.",
+      "Code editor tools such as auto completion and bracket matching help with writing and editing code."),
+    card("A debugger with break points, stepping and a variable watch.", ["Implementation", "Testing"],
+      "Debugging tools find and fix errors while the code is written and when it is tested.", "This tool is used to find the cause of errors when the code runs.",
+      "Debugging tools (stepping, break points, variable watch) help to locate and fix errors, during implementation and testing."),
+    card("A package that creates, manages and runs test cases, to check that the specification is met.", ["Testing"],
+      "Packages help create, manage and run test cases, so that all the specifications are met.", "This tool checks the finished code against the specification.",
+      "Software packages help to create, manage and run test cases, to ensure all the specifications are met."),
+    card("A requirements traceability tool, which links each requirement to the design, the code and the tests.", ["Requirements", "Design"],
+      "Requirement analysis tools allow traceability: each requirement is linked to the design, and later to the code and tests.", "This tool is about linking what the system must do to how it is planned.",
+      "Requirement analysis tools allow traceability, linking each requirement to the design and later to the code and tests."),
+    card("A documentation tool that generates documents at every stage, so they stay consistent and up to date.", ["All stages"],
+      "CASE tools generate documentation at every stage of the project.", "This tool is not tied to one phase. It produces documents throughout.",
+      "CASE tools generate documentation at every stage so that it stays consistent and aligned with the design."),
+    card("A repository that stores every version of the program and tracks each change as the project goes on.", ["All stages"],
+      "Version management runs throughout the life cycle of the program.", "This tool is not tied to one phase. It keeps a history from start to finish.",
+      "Version management stores all versions and tracks changes throughout the life cycle of the program."),
+    card("Rolling back to the last stable version after a new feature introduced errors.", ["Maintenance", "All stages"],
+      "Roll back is used when a change causes faults, which is typical of maintenance. Version management itself runs throughout.", "This tool is used after the system is working and something has gone wrong.",
+      "Version management allows a roll back to a previous, stable version if the software becomes corrupt or a new feature introduces errors.")
+  ];
+  var lastQ = {
+    q: "Which of the six phases has no software tool taught in this topic?", log: "Changeover: no software tool is taught for this phase, as no mark scheme names one.",
+    opts: [
+      { t: "Requirements", ok: false, fb: "Requirements and analysis tools record and monitor requirements." },
+      { t: "Design", ok: false, fb: "CASE and UML tools are design tools." },
+      { t: "Implementation", ok: false, fb: "The IDE's editor tools and debugging tools sit here." },
+      { t: "Testing", ok: false, fb: "Packages create, manage and run test cases." },
+      { t: "Changeover", ok: true, fb: "No software tool is taught for changeover, because no mark scheme names one. Do not invent one in an exam answer." },
+      { t: "Maintenance", ok: false, fb: "Version history and roll back help to trace and fix faults." }
+    ]
+  };
+  var r2Qs = cards.concat([lastQ]);
+  var r2 = null;
+  var r2Refresh = makeLog($("r2log"), function () {
+    var lines = ["Toolbench, Round 2: Tool on the ladder (Larkspur Apps is fictional)"];
+    if (!r2) return lines.join("\n");
+    r2Qs.forEach(function (q, k) {
+      if (r2.state.solved[k]) {
+        var oks = q.opts.filter(function (o) { return o.ok; }).map(function (o) { return o.t; }).join(" / ");
+        lines.push((k < cards.length ? oks + ": " : "") + q.log + (r2.state.first[k] ? " (first try)" : " (after a retry)"));
+      }
+    });
+    lines.push("First-try score: " + r2.score() + "/" + r2Qs.length);
+    return lines.join("\n");
+  });
+  r2 = Quiz($("r2quiz"), r2Qs, { grid: true, onChange: function () { r2Refresh(); markDone(); } });
+  r2Refresh();
+
+  function markDone() {
+    var d1 = r1.run && r1.run.state.solved.every(function (x) { return x; });
+    var d2 = r2 && r2.state.i >= r2Qs.length;
+    $("nav1").classList.toggle("done", !!d1); $("nav2").classList.toggle("done", !!d2);
+  }
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    if (h !== "round2") h = "round1";
+    ["round1", "round2"].forEach(function (id, k) {
+      $(id).classList.toggle("active", id === h);
+      var a = $("nav" + (k + 1));
+      if (id === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
