@@ -283,7 +283,8 @@ RS.course.registerUnit({
         { code: '4.1.1', lessons: [1], text: 'Describe the nature and relative advantages of programming paradigms – procedural, event-driven, object-oriented, functional, logic, mark-up and visual – and where each may be used.' },
         { code: '4.1.2', lessons: [2], text: 'Describe the role of an object-oriented approach to programming, including the relationship between object, class and method.' },
         { code: '4.1.3', lessons: [3], text: 'Explain the need for, and the advantages of, standardisation of computer languages, and the difficulties of agreeing and implementing standards.' },
-        { code: '4.1.4', lessons: [3], text: 'Identify ambiguities in natural language, including spoken input, and explain why computer languages need an unambiguous syntax.' }
+        { code: '4.1.4', lessons: [3], text: 'Identify ambiguities in natural language, including spoken input, and explain why computer languages need an unambiguous syntax.' },
+        { code: '4.1.5', lessons: [4], text: 'Interpret and use syntax diagrams and Backus-Naur form (not EBNF).' }
       ],
       lessons: [
         {
@@ -330,13 +331,164 @@ RS.course.registerUnit({
             { file: 'U3T4_L3_Forms_Quiz_Quick_Import.docx', title: 'Standardisation and ambiguity Forms quiz', type: 'forms-quiz' },
             { file: 'U3T4_L3_Forms_Quiz_Answer_Key.docx', title: 'Standardisation and ambiguity quiz answer key', type: 'mark-scheme' }
           ]
+        },
+        {
+          number: 4,
+          title: 'Syntax diagrams and Backus-Naur form',
+          subtitle: 'Reading and writing BNF rules, testing strings against them and drawing syntax diagrams',
+          spec: '4.1.5',
+          resources: [
+            { file: 'Starter_ Ambiguity and standards recap_u3.html', title: 'Starter: ambiguity and standards recap', type: 'starter' },
+            { file: 'Rule Detective_u3.html', title: 'Rule detective', type: 'interactive' },
+            { file: 'BNF Workbench_u3.html', title: 'BNF workbench', type: 'interactive' },
+            { file: 'U3T4_L4_Syntax_Diagrams_and_BNF.pptx', title: 'Syntax diagrams and Backus-Naur form', type: 'slides' },
+            { file: 'U3T4_L4_BNF_Reference_Card.pdf', title: 'BNF and syntax diagrams reference card', type: 'cheat-sheet' },
+            { file: 'U3T4_L4_BNF_Reference_Card.docx', title: 'BNF and syntax diagrams reference card (editable)', type: 'cheat-sheet' },
+            { file: 'Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'U3T4_L4_Forms_Quiz_Quick_Import.docx', title: 'Syntax diagrams and BNF Forms quiz', type: 'forms-quiz' },
+            { file: 'U3T4_L4_Forms_Quiz_Answer_Key.docx', title: 'Syntax diagrams and BNF quiz answer key', type: 'mark-scheme' }
+          ]
         }
       ]
     },
-    { number: 5, title: 'Systems analysis', summary: 'Approaches to analysis and design, including Waterfall and Agile; documentation at each stage.' },
-    { number: 6, title: 'System design', summary: 'Human–computer interaction and natural language interfaces; design validation; design evaluation.' },
-    { number: 7, title: 'Software engineering', summary: 'Software tools for analysis, specification, design and testing; program version management.' },
-    { number: 8, title: 'Program construction', summary: 'Compilers, interpreters and assemblers; translation and execution errors.' },
-    { number: 9, title: 'Economic, moral, legal, ethical and cultural issues relating to computer science', summary: 'The role of codes of conduct in promoting professional behaviour.' }
+    {
+      number: 5,
+      title: 'Systems analysis',
+      summary: 'Approaches to analysis and design, including Waterfall and Agile; documentation at each stage.',
+      // The slides give the codes; the wording is taken from the lesson objectives.
+      spec: [
+        { code: '5.1.1', lessons: [1], text: 'Describe and compare approaches to analysis and design, including the Waterfall and Agile approaches, and choose a suitable approach for a given situation.' },
+        { code: '5.2.1', lessons: [1], text: 'Describe the documentation produced at each stage of the development process, and how it is used again at maintenance.' }
+      ],
+      lessons: [
+        {
+          number: 1,
+          title: 'Waterfall, Agile and documentation by stage',
+          subtitle: 'How projects are organised, and which documents are produced at each stage of development',
+          spec: '5.1.1 · 5.2.1',
+          resources: [
+            { file: 'Starter recap · Topic 4_ syntax diagrams and BNF.html', title: 'Starter: syntax diagrams and BNF recap', type: 'starter' },
+            { file: 'Change Request Lab · Unit 3 Topic 5.html', title: 'Change request lab', type: 'interactive' },
+            { file: 'Document Desk · Unit 3 Topic 5.html', title: 'Document desk', type: 'interactive' },
+            { file: 'band-checker_topic 5 unit3.html', title: 'Band checker: marking a banded answer', type: 'interactive' },
+            { file: 'Topic 5 Lesson 1.pptx', title: 'Waterfall, Agile and documentation by stage', type: 'slides' },
+            { file: 'Post (2).docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'Topic 5 L1 Forms quiz (Quick Import).docx', title: 'Waterfall, Agile and documentation Forms quiz', type: 'forms-quiz' },
+            { file: 'Topic 5 L1 Forms quiz (answer key).docx', title: 'Waterfall, Agile and documentation quiz answer key', type: 'mark-scheme' }
+          ]
+        }
+      ]
+    },
+    {
+      number: 6,
+      title: 'System design',
+      summary: 'Human–computer interaction and natural language interfaces; design validation; design evaluation.',
+      // The slides and quiz give the codes; the wording is taken from the lesson objectives.
+      spec: [
+        { code: '6.1.1', lessons: [1], text: 'Discuss natural, immersive and experiential interfaces, with their benefits and drawbacks.' },
+        { code: '6.1.2', lessons: [1], text: 'Describe what a natural language interface is, spoken or typed, and the potential it offers.' },
+        { code: '6.1.3', lessons: [1], text: 'Describe the problems of ambiguity that come with spoken input.' },
+        { code: '6.2.1', lessons: [1], text: 'Explain the tasks of a design review.' },
+        { code: '6.3.1', lessons: [1], text: 'Describe criteria for evaluating a solution.' }
+      ],
+      lessons: [
+        {
+          number: 1,
+          title: 'HCI, natural language interfaces and design review',
+          subtitle: 'Natural, immersive and spoken interfaces, ambiguity in spoken input, and checking and judging a design',
+          spec: '6.1.1 · 6.1.2 · 6.1.3 · 6.2.1 · 6.3.1',
+          resources: [
+            { file: 'topic6lesson1starter.html', title: 'Starter: Waterfall, Agile and documentation recap', type: 'starter' },
+            { file: 'Voice Command Lab · Unit 3 Topic 6_u3.html', title: 'Voice command lab', type: 'interactive' },
+            { file: 'Interface Lab · Unit 3 Topic 6_u3.html', title: 'Interface lab', type: 'interactive' },
+            { file: 'Review Board · Unit 3 Topic 6_u3.html', title: 'Review board', type: 'interactive' },
+            { file: 'Band Checker · Unit 3 Topic 6 · 2024 Q13 [12]_u3.html', title: 'Band checker: marking a banded answer', type: 'interactive' },
+            { file: 'Unit3_Topic6_L1_slides.pptx', title: 'HCI, natural language interfaces and design review', type: 'slides' },
+            { file: 'Topic 6 L1 Teams Post.md', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'Topic 6 L1 Forms quiz (Quick Import).docx', title: 'System design Forms quiz', type: 'forms-quiz' },
+            { file: 'Topic 6 L1 Forms quiz (answer key).docx', title: 'System design quiz answer key', type: 'mark-scheme' }
+          ]
+        }
+      ]
+    },
+    {
+      number: 7,
+      title: 'Software engineering',
+      summary: 'Software tools for analysis, specification, design and testing; program version management.',
+      // The slides give the codes; the wording is taken from the lesson objectives. Taught together with Topic 9.
+      spec: [
+        { code: '7.1.1', lessons: [1], text: 'Describe the tools in an integrated development environment (IDE) that help write and debug code, including stepping, break points and variable watch.' },
+        { code: '7.1.2', lessons: [1], text: 'Explain the role of software packages, including CASE tools, at each stage of development.' },
+        { code: '7.1.3', lessons: [1], text: 'Explain program version management: repository, commit, branch, merge and roll back.' }
+      ],
+      lessons: [
+        {
+          number: 1,
+          title: 'Software tools and version management',
+          subtitle: 'IDE and CASE tools, and program version management (taught with Topic 9: codes of conduct)',
+          spec: '7.1.1 · 7.1.2 · 7.1.3',
+          resources: [
+            { file: 'Starter recap_ Topic 6_u3.html', title: 'Starter: Topic 6 recap', type: 'starter' },
+            { file: 'Version Vault_ program version management_u3_t7.html', title: 'Version vault', type: 'interactive' },
+            { file: 'Toolbench_ IDE, CASE and software tools_t6_u3.html', title: 'Toolbench: IDE, CASE and software tools', type: 'interactive' },
+            { file: 'Band Checker_ 2025 Q5 CASE tools (banded answers)_u3.html', title: 'Band checker: CASE tools banded answer', type: 'interactive' },
+            { file: 'unit3-wk19-l2-t7-t9-deck.pptx', title: 'Software tools, version management and codes of conduct', type: 'slides' },
+            { file: 'Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'Topic 7 and 9 Forms quiz (Quick Import).docx', title: 'Topics 7 and 9 Forms quiz', type: 'forms-quiz' },
+            { file: 'Topic 7 and 9 Forms quiz (answer key).docx', title: 'Topics 7 and 9 quiz answer key', type: 'mark-scheme' }
+          ]
+        }
+      ]
+    },
+    {
+      number: 8,
+      title: 'Program construction',
+      summary: 'Compilers, interpreters and assemblers; translation and execution errors.',
+      // The slides give the codes; the wording is taken from the lesson objectives.
+      spec: [
+        { code: '8.1.1', lessons: [1], text: 'Describe what a translator does to make source code executable.' },
+        { code: '8.1.2', lessons: [1], text: 'Describe the purpose of compilers, interpreters and assemblers, with examples, and how they differ, including the stages of compilation.' },
+        { code: '8.1.3', lessons: [1], text: 'Distinguish between translation errors and execution errors.' }
+      ],
+      lessons: [
+        {
+          number: 1,
+          title: 'Translators and errors',
+          subtitle: 'Compilers, interpreters and assemblers, the stages of compilation, and translation and execution errors',
+          spec: '8.1.1 · 8.1.2 · 8.1.3',
+          resources: [
+            { file: 'Starter Recap.html', title: 'Starter recap', type: 'starter' },
+            { file: 'Translator Lab.html', title: 'Translator lab', type: 'interactive' },
+            { file: 'Compile Pipeline.html', title: 'Compile pipeline', type: 'interactive' },
+            { file: 'Fault Sorter.html', title: 'Fault sorter', type: 'interactive' },
+            { file: 'Band Checker.html', title: 'Band checker: marking a banded answer', type: 'interactive' },
+            { file: 'Unit3_Topic8_Program_construction.pptx', title: 'Program construction', type: 'slides' },
+            { file: 'Post.docx', title: 'Lesson summary (Teams post)', type: 'notes' },
+            { file: 'Unit3 T8 wk20 L1 Forms quiz Quick Import.docx', title: 'Program construction Forms quiz', type: 'forms-quiz' },
+            { file: 'Unit3 T8 wk20 L1 Forms quiz Answer key.docx', title: 'Program construction quiz answer key', type: 'mark-scheme' }
+          ]
+        }
+      ]
+    },
+    {
+      number: 9,
+      title: 'Economic, moral, legal, ethical and cultural issues relating to computer science',
+      summary: 'The role of codes of conduct in promoting professional behaviour.',
+      // The slides give the code; the wording is taken from the lesson objectives. Taught together with Topic 7.
+      spec: [
+        { code: '9.1.1', lessons: [1], text: 'Explain what a code of conduct is and its role in promoting professional behaviour, including the BCS principles, monitoring and how breaches are handled.' }
+      ],
+      lessons: [
+        {
+          number: 1,
+          title: 'Codes of conduct',
+          subtitle: 'Taught with Topic 7: the slides, quiz and lesson summary are in Topic 7 Lesson 1',
+          spec: '9.1.1',
+          resources: [
+            { file: 'Conduct Desk_ codes of conduct (Unit 3 Topic 9).html', title: 'Conduct desk: codes of conduct', type: 'interactive' }
+          ]
+        }
+      ]
+    }
   ]
 });

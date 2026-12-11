@@ -326,6 +326,7 @@ legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
 .note h2 { font-size: 1.15rem; }
 .note ul { padding-left: 1.2em; margin: 0; }
 .note li { margin-bottom: 6px; }
+.note li table { display: block; max-width: 100%; overflow-x: auto; font-size: 0.95rem; }
 .note-html table, .data-table, .question-text table, .trace-card .question-text table { width: 100%; font-size: 0.95rem; }
 .question-text table, .trace-card .question-text table { width: auto; margin: 8px 0; font-weight: 400; }
 .question-text th, .question-text td,

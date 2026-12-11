@@ -1,7 +1,7 @@
 /*
  * Revision: Unit 3, Topic 4 – Principles of programming.
- * Written only from the Topic 4 lesson resources (resources/unit3/topic4), Lessons 1–3: the slides,
- * Teams posts and Forms quizzes. Items are in specification order; every item has `spec` and `lesson`.
+ * Written only from the Topic 4 lesson resources (resources/unit3/topic4), Lessons 1–4: the slides,
+ * Teams posts, Forms quizzes and (Lesson 4) the BNF reference card. Items are in specification order; every item has `spec` and `lesson`.
  * Exam-style questions are original practice questions, not past-paper questions.
  */
 RS.content.registerTopic({
@@ -11,12 +11,13 @@ RS.content.registerTopic({
   title: 'Principles of programming',
   icon: 'code',
   colour: 'rose',
-  summary: 'Programming paradigms and where each is used; object-oriented programming – class, object, method, encapsulation, inheritance and polymorphism; the need for standardised languages; ambiguity and why code needs an unambiguous syntax.',
-  keywords: ['paradigm', 'imperative', 'declarative', 'procedural', 'event-driven', 'object-oriented', 'OOP', 'functional', 'logic', 'mark-up', 'visual', 'scripting', '4GL', 'multi-paradigm', 'side effect', 'mutable state', 'class', 'object', 'method', 'attribute', 'instance', 'instantiation', 'state', 'encapsulation', 'inheritance', 'superclass', 'subclass', 'polymorphism', 'abstraction', 'class diagram', 'standardisation', 'standard', 'portability', 'interoperability', 'standard library', 'ambiguity', 'syntax', 'precedence', 'natural language', 'spoken input'],
+  summary: 'Programming paradigms and where each is used; object-oriented programming – class, object, method, encapsulation, inheritance and polymorphism; the need for standardised languages; ambiguity and why code needs an unambiguous syntax; syntax diagrams and Backus-Naur form (BNF).',
+  keywords: ['paradigm', 'imperative', 'declarative', 'procedural', 'event-driven', 'object-oriented', 'OOP', 'functional', 'logic', 'mark-up', 'visual', 'scripting', '4GL', 'multi-paradigm', 'side effect', 'mutable state', 'class', 'object', 'method', 'attribute', 'instance', 'instantiation', 'state', 'encapsulation', 'inheritance', 'superclass', 'subclass', 'polymorphism', 'abstraction', 'class diagram', 'standardisation', 'standard', 'portability', 'interoperability', 'standard library', 'ambiguity', 'syntax', 'precedence', 'natural language', 'spoken input', 'BNF', 'Backus-Naur form', 'syntax diagram', 'terminal', 'non-terminal', 'recursion', 'EBNF', 'Null', 'skip path', 'loop back'],
   specRefs: [
     'Lesson 1 – 4.1.1 programming paradigms',
     'Lesson 2 – 4.1.2 object-oriented programming',
-    'Lesson 3 – 4.1.3 standardisation of computer languages; 4.1.4 ambiguity and unambiguous syntax'
+    'Lesson 3 – 4.1.3 standardisation of computer languages; 4.1.4 ambiguity and unambiguous syntax',
+    'Lesson 4 – 4.1.5 syntax diagrams and Backus-Naur form (not EBNF)'
   ],
 
   /* =================================================================== NOTES */
@@ -245,6 +246,87 @@ RS.content.registerTopic({
         '<strong>Set or compare?</strong> <code>set x = 5</code> assigns; <code>if x = 5 then</code> compares. In Python, <code>=</code> assigns and <code>==</code> compares.',
         '<strong>Loops:</strong> “Move forward and turn left twice” can be read two ways; <code>for i = 1 to 2 … next i</code> says exactly what repeats.'
       ]
+    },
+    /* ---------- 4.1.5 ---------- */
+    {
+      spec: '4.1.5', lesson: 4,
+      heading: 'Why formal rules: BNF and syntax diagrams',
+      points: [
+        'A language needs an unambiguous syntax (Lesson 3). A person can decide whether a string fits a rule, but a <strong>compiler</strong> has to check every possible string, so the rule must be written in a form with only one meaning that a program can follow exactly.',
+        '<strong>Backus-Naur form (BNF)</strong> and <strong>syntax diagrams</strong> are two formal ways of writing the same rules down precisely.',
+        'Every format you will meet is built from four patterns: <strong>sequence</strong> (one thing after another), <strong>choice</strong> (this OR that), <strong>repetition</strong> (as many as you like) and <strong>optional</strong> (may or may not be there).',
+        'The specification says <strong>not EBNF</strong> (extended BNF): repetition and optional parts must be written with plain BNF.'
+      ]
+    },
+    {
+      spec: '4.1.5', lesson: 4,
+      heading: 'BNF notation',
+      points: [
+        '<code>::=</code> means <strong>“is defined as”</strong>.',
+        '<code>&lt; &gt;</code> around a name show a <strong>non-terminal</strong>: the name of another rule, defined somewhere else, e.g. <code>&lt;digit&gt;</code>.',
+        '<code>|</code> means <strong>“or”</strong>: it separates the choices.',
+        'A <strong>terminal</strong> is an actual character or string that appears in the result, e.g. <code>A</code>, <code>7</code> or <code>978</code>.',
+        'Put a literal that would otherwise be unclear in quotes – a space is written <code>" "</code>. <strong>Null</strong> means “nothing”, which is not the same as a space.',
+        'Every rule has one name on the left, <code>::=</code> in the middle and the definition on the right.'
+      ],
+      code: '<digit>  ::= 0|1|2|3|4|5|6|7|8|9\n<prefix> ::= 978|979\n<gap>    ::= " "|-'
+    },
+    {
+      spec: '4.1.5', lesson: 4,
+      heading: 'Sequence and choice: building up from small rules',
+      points: [
+        '<strong>Choice:</strong> one character (or string) from a list, separated by <code>|</code>.',
+        '<strong>Sequence:</strong> rules written next to each other, in order.',
+        '<strong>Choice of sequences:</strong> e.g. one digit OR two digits.',
+        'Define the characters first (<code>&lt;digit&gt;</code>, <code>&lt;upper&gt;</code>), build small rules, then combine them into the full definition.',
+        '<strong>BNF checks the format, not the value:</strong> <code>&lt;two digit&gt;</code> accepts 00 and 99 because any two digits match.'
+      ],
+      code: '<two digit>        ::= <digit><digit>\n<one or two digit> ::= <digit>|<digit><digit>\n\n<two digit>:        58 ✓   05 ✓   5 ✗   580 ✗\n<one or two digit>: 5 ✓    58 ✓   580 ✗'
+    },
+    {
+      spec: '4.1.5', lesson: 4,
+      heading: 'Repetition: BNF uses recursion',
+      points: [
+        'BNF has no “repeat” symbol. A rule repeats by <strong>using its own name</strong> in one of its choices – recursion.',
+        'There must also be a <strong>stopping choice</strong> (e.g. <code>&lt;digit&gt;</code> on its own); without one the rule can never end.',
+        'The mark scheme gives a mark for recursion: the <strong>same item on the left and the right</strong> of <code>::=</code>.',
+        'Right recursion (<code>&lt;digit&gt;&lt;integer&gt;</code>) and left recursion (<code>&lt;number&gt;&lt;digit&gt;</code>) are both accepted; both mean one or more digits.'
+      ],
+      code: '<integer> ::= <digit>|<digit><integer>     right recursion\n<number>  ::= <digit>|<number><digit>      left recursion\n\nHow 603 matches <integer>:\n<integer> → <digit><integer>        6 …\n          → 6 <digit><integer>      60 …\n          → 6 0 <digit>             603 ✓ (stops)'
+    },
+    {
+      spec: '4.1.5', lesson: 4,
+      heading: 'Optional parts: write the choices out',
+      points: [
+        'The safer way is to list <strong>both versions as alternatives</strong>: with the optional part and without it.',
+        'Also accepted: a helper rule with a <strong>Null</strong> choice for “nothing”. Either way, every choice must be correct BNF.',
+        '“Two or three digits” is an optional part too: write the two-digit and three-digit versions as alternatives.'
+      ],
+      code: 'A bay is a letter and a digit, with an optional extra digit: P4, P47\n\n<bay> ::= <upper><digit>\n        | <upper><digit><digit>\n\nor\n<bay> ::= <upper><digit><end>\n<end> ::= Null|<digit>'
+    },
+    {
+      spec: '4.1.5', lesson: 4,
+      heading: 'What NOT to write in BNF',
+      points: [
+        '<strong><code>{ } [ ] + *</code></strong> are EBNF – not to be used. Repeat with recursion; show optional parts as alternatives.',
+        '<strong><code>::-</code>, <code>:=</code> or <code>=</code></strong> in place of <code>::=</code> – the notation is wrong, so no mark.',
+        '<strong>A trailing <code>|</code></strong>, e.g. <code>0|1|…|9|</code>, adds an empty choice.',
+        '<strong>A missing <code>&gt;</code></strong>, e.g. <code>&lt;digit ::=</code>, breaks the rule name.',
+        '<strong>No stopping choice</strong>, e.g. <code>&lt;x&gt; ::= &lt;digit&gt;&lt;x&gt;</code>, can never end.',
+        'Any rule names are fine if they are used consistently, but the notation must be exact.'
+      ]
+    },
+    {
+      spec: '4.1.5', lesson: 4,
+      heading: 'Syntax diagrams',
+      points: [
+        '<strong>Rectangle:</strong> a non-terminal (another rule). <strong>Rounded box:</strong> a terminal (an actual character).',
+        '<strong>Arrows:</strong> follow them left to right, from the entry arrow to the exit arrow. Every path you can follow is a valid string.',
+        '<strong>Branch:</strong> a choice, the diagram version of <code>|</code> – one branch for each option.',
+        '<strong>Skip path</strong> (null arrow) going around a box: the box is optional.',
+        '<strong>Loop back</strong> from after a box to before it: the box can be repeated, one or more times. Recursion in BNF is a loop in the diagram. The loop must have an arrow.',
+        'For a diagram question, check you have: the compulsory parts in order, any choices as branches, a skip path for anything optional and an arrowed loop for anything repeated.'
+      ]
     }
   ],
 
@@ -254,7 +336,10 @@ RS.content.registerTopic({
     { spec: '4.1.1', lesson: 1, wrong: '“It is the easiest kind of programming” describes a paradigm.', right: 'A vague claim earns no mark. Describe a feature, e.g. procedural solves a problem through a sequence of step-by-step instructions.' },
     { spec: '4.1.2', lesson: 2, wrong: 'A class and an object are the same thing.', right: 'A class is the template; an object is an instance of a class, created from that template. Many objects can come from one class.' },
     { spec: '4.1.2', lesson: 2, wrong: 'Calling a method on one object changes every object of that class.', right: 'Each object has its own copy of the attributes. A method acts only on the data of the object it is called on.' },
-    { spec: '4.1.3', lesson: 3, wrong: 'A need for standards and a difficulty agreeing them are the same thing.', right: 'Needs are about compatibility and interoperability. Difficulties agreeing are cost, self-interest, different goals and being broad but specific.' }
+    { spec: '4.1.3', lesson: 3, wrong: 'A need for standards and a difficulty agreeing them are the same thing.', right: 'Needs are about compatibility and interoperability. Difficulties agreeing are cost, self-interest, different goals and being broad but specific.' },
+    { spec: '4.1.5', lesson: 4, wrong: 'Curly or square brackets are a neat way to show repetition and optional parts in BNF.', right: '{ } and [ ] are EBNF, which the specification says is not to be used. Repeat with recursion; write optional parts as alternatives.' },
+    { spec: '4.1.5', lesson: 4, wrong: '<code>&lt;hour&gt; ::= &lt;digit&gt;&lt;digit&gt;</code> only accepts real hours.', right: 'BNF checks the format, not the value: any two digits match, so 00 and 99 are both accepted.' },
+    { spec: '4.1.5', lesson: 4, wrong: 'Null and a space mean the same thing in BNF.', right: 'Null means “nothing”. A space is an actual character, written in quotes as <code>" "</code>.' }
   ],
 
   /* ===================================================== EXAM TECHNIQUE (from the lessons) */
@@ -263,7 +348,10 @@ RS.content.registerTopic({
     { spec: '4.1.1', lesson: 1, text: '“Using examples”: name the paradigm, a specific type of application and a language. Four different paradigms beat two paradigms explained twice.' },
     { spec: '4.1.2', lesson: 2, text: 'One clear sentence per term, and say how they relate: an object is an instance of a class. Use the words “template”, “instance” and “behaviour”.' },
     { spec: '4.1.3', lesson: 3, text: 'The spec says “agreeing and implementing” – be ready to give difficulties of both. In a long answer, link every advantage to an example.' },
-    { spec: '4.1.4', lesson: 3, text: 'For natural language problems: one clear problem per mark, say why it is a problem, and give an example (“two”, “to”, “too”).' }
+    { spec: '4.1.4', lesson: 3, text: 'For natural language problems: one clear problem per mark, say why it is a problem, and give an example (“two”, “to”, “too”).' },
+    { spec: '4.1.5', lesson: 4, text: 'BNF notation must be exact – an answer is not correct if the notation is used incorrectly. Before you finish, check every <code>::=</code>, every <code>&lt; &gt;</code> and every <code>|</code>.' },
+    { spec: '4.1.5', lesson: 4, text: 'Work in order: define the characters first, build small rules, then write the full definition last. Repetition = recursion with a stopping choice (same item left and right); optional = alternatives.' },
+    { spec: '4.1.5', lesson: 4, text: 'Syntax diagram marks go on features: the compulsory part, the optional part with its skip (null) arrow, and the repeated part with a loop that has an arrow.' }
   ],
 
   /* ============================================================== FLASHCARDS */
@@ -297,7 +385,18 @@ RS.content.registerTopic({
     { id: 'u3t4-414-fc1', spec: '4.1.4', lesson: 3, front: 'Four kinds of ambiguity in natural language?', back: 'Word (lexical), sound-alike (homophone), structure, reference (context).' },
     { id: 'u3t4-414-fc2', spec: '4.1.4', lesson: 3, front: 'Problems with spoken input?', back: 'Accents, background noise, sound-alike words, colloquialisms and dialect, illness, proper nouns.' },
     { id: 'u3t4-414-fc3', spec: '4.1.4', lesson: 3, front: 'Why must code have an unambiguous syntax?', back: 'So each statement has only one meaning, can be translated into machine code and always gives the same result.' },
-    { id: 'u3t4-414-fc4', spec: '4.1.4', lesson: 3, front: 'What is syntax?', back: 'The rules for how the statements of a language must be written.' }
+    { id: 'u3t4-414-fc4', spec: '4.1.4', lesson: 3, front: 'What is syntax?', back: 'The rules for how the statements of a language must be written.' },
+    /* 4.1.5 */
+    { id: 'u3t4-415-fc1', spec: '4.1.5', lesson: 4, front: 'BNF: what does <code>::=</code> mean?', back: '“Is defined as”.' },
+    { id: 'u3t4-415-fc2', spec: '4.1.5', lesson: 4, front: 'BNF: what do <code>&lt; &gt;</code> around a name show?', back: 'A non-terminal: the name of another rule, defined somewhere else.' },
+    { id: 'u3t4-415-fc3', spec: '4.1.5', lesson: 4, front: 'BNF: what does <code>|</code> mean?', back: '“Or” – it separates the choices.' },
+    { id: 'u3t4-415-fc4', spec: '4.1.5', lesson: 4, front: 'What is a terminal?', back: 'An actual character or string that appears in the result, e.g. A, 7 or 978.' },
+    { id: 'u3t4-415-fc5', spec: '4.1.5', lesson: 4, front: 'How is repetition written in BNF?', back: 'With recursion: the rule uses its own name (same item left and right of ::=), plus a stopping choice.' },
+    { id: 'u3t4-415-fc6', spec: '4.1.5', lesson: 4, front: 'How is an optional part written in BNF?', back: 'As alternatives – the version with it and the version without it (or a Null choice).' },
+    { id: 'u3t4-415-fc7', spec: '4.1.5', lesson: 4, front: 'How is a space written as a terminal in BNF?', back: 'In quotes: <code>" "</code>.' },
+    { id: 'u3t4-415-fc8', spec: '4.1.5', lesson: 4, front: 'Syntax diagram: rectangle or rounded box?', back: 'Rectangle = non-terminal (another rule). Rounded box = terminal (an actual character).' },
+    { id: 'u3t4-415-fc9', spec: '4.1.5', lesson: 4, front: 'Syntax diagram: how are optional and repeated parts shown?', back: 'Optional: a skip (null) path around the box. Repeated: a loop back with an arrow.' },
+    { id: 'u3t4-415-fc10', spec: '4.1.5', lesson: 4, front: 'Why not use <code>{ }</code> or <code>[ ]</code>?', back: 'They are EBNF, and the specification says EBNF is not to be used.' }
   ],
 
   /* =============================================================== QUESTIONS */
@@ -565,6 +664,117 @@ RS.content.registerTopic({
       answer: 0,
       feedback: ['', 'Too vague – name the problem and why.', 'Not a technical reason.', 'Too vague – name the problem.'],
       explanation: 'One clear problem per mark, saying why it is a problem.'
+    },
+    /* ---------- 4.1.5 ---------- */
+    {
+      id: 'u3t4-415-q1', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'In BNF, what does the symbol <code>|</code> mean?',
+      options: ['“Or” – it separates the choices', '“Is defined as”', 'The end of a rule', 'Repeat the item before it'],
+      answer: 0,
+      feedback: ['', 'That is ::=.', 'A rule simply ends; there is no end symbol.', 'BNF repeats with recursion, not a symbol.'],
+      explanation: '| separates the choices, e.g. <code>&lt;prefix&gt; ::= 978|979</code>.'
+    },
+    {
+      id: 'u3t4-415-q2', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'Using <code>&lt;letter&gt; ::= X|Y|Z</code>, <code>&lt;digit&gt; ::= 0|1|2|3|4|5|6|7|8|9</code> and <code>&lt;badge&gt; ::= &lt;letter&gt;&lt;letter&gt;&lt;digit&gt;</code>, which string is a valid <code>&lt;badge&gt;</code>?',
+      options: ['ZX4', 'XA4', 'Z4X', 'XY45'],
+      answer: 0,
+      feedback: ['', 'A is not one of the allowed letters.', 'The order is wrong: two letters must come before the digit.', 'Only one digit is allowed.'],
+      explanation: 'Z and X are both letters from X–Z, followed by one digit.'
+    },
+    {
+      id: 'u3t4-415-q3', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'Using <code>&lt;code&gt; ::= &lt;digit&gt;|&lt;digit&gt;&lt;code&gt;</code>, which of these is NOT a valid <code>&lt;code&gt;</code>?',
+      options: ['An empty string (no characters)', '7', '4096', '0000'],
+      answer: 0,
+      feedback: ['', 'A single digit matches the stopping choice.', 'The recursive choice repeats until the last digit stops it.', 'Any digits match – BNF checks the format, not the value.'],
+      explanation: 'Both choices start with a digit, so the rule needs at least one digit: it means one or more digits.'
+    },
+    {
+      id: 'u3t4-415-q4', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'Which rule can never finish?',
+      options: ['<code>&lt;run&gt; ::= &lt;digit&gt;&lt;run&gt;</code>', '<code>&lt;run&gt; ::= &lt;digit&gt;|&lt;digit&gt;&lt;run&gt;</code>', '<code>&lt;run&gt; ::= &lt;digit&gt;|&lt;run&gt;&lt;digit&gt;</code>', '<code>&lt;run&gt; ::= &lt;digit&gt;&lt;digit&gt;</code>'],
+      answer: 0,
+      feedback: ['', 'The <code>&lt;digit&gt;</code> choice on its own stops the recursion.', 'Left recursion with a stopping choice is fine.', 'This is not recursive: it is exactly two digits.'],
+      explanation: 'Recursion needs a stopping choice. With only <code>&lt;digit&gt;&lt;run&gt;</code>, every <code>&lt;run&gt;</code> needs another <code>&lt;run&gt;</code>.'
+    },
+    {
+      id: 'u3t4-415-q5', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'application',
+      question: '<code>&lt;score&gt; ::= &lt;digit&gt;|&lt;digit&gt;&lt;digit&gt;</code>. Which statement is true?',
+      options: ['It accepts 0 and 99 but not 100', 'It only accepts 1 to 99', 'It accepts 100', 'It accepts an empty string'],
+      answer: 0,
+      feedback: ['', '0 is one digit, so it matches – BNF checks the format, not the value.', '100 has three digits.', 'Both choices need at least one digit.'],
+      explanation: 'The rule means one digit OR two digits, whatever their values.'
+    },
+    {
+      id: 'u3t4-415-q6', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'Using <code>&lt;item&gt; ::= a|b|c</code> and <code>&lt;list&gt; ::= &lt;item&gt;|&lt;list&gt;,&lt;item&gt;</code>, which string is a valid <code>&lt;list&gt;</code>?',
+      options: ['a,b,c', 'a,,b', ',a', 'a,b,'],
+      answer: 0,
+      feedback: ['', 'Every comma must have an item after it.', 'A list must start with an item.', 'The list cannot end with a comma.'],
+      explanation: 'Left recursion: <code>&lt;list&gt;</code> → <code>&lt;list&gt;,&lt;item&gt;</code> → <code>&lt;list&gt;,&lt;item&gt;,&lt;item&gt;</code> → a,b,c. The comma is a terminal.'
+    },
+    {
+      id: 'u3t4-415-q7', spec: '4.1.5', lesson: 4, type: 'input', skill: 'application',
+      question: 'Using <code>&lt;bit&gt; ::= 0|1</code> and <code>&lt;flags&gt; ::= &lt;bit&gt;&lt;bit&gt;&lt;bit&gt;</code>, how many different strings are valid <code>&lt;flags&gt;</code>?',
+      accept: ['8', 'eight'],
+      explanation: 'Each of the three positions has two choices: 2 × 2 × 2 = 8 (000 to 111).'
+    },
+    {
+      id: 'u3t4-415-q8', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'technique',
+      question: 'Which line would lose the mark because the BNF notation is used incorrectly?',
+      options: ['<code>&lt;sign&gt; := +|-</code>', '<code>&lt;vowel&gt; ::= a|e|i|o|u</code>', '<code>&lt;pair&gt; ::= &lt;vowel&gt;&lt;vowel&gt;</code>', '<code>&lt;gap&gt; ::= " "|-</code>'],
+      answer: 0,
+      feedback: ['', 'This is correct BNF.', 'This is a correct sequence.', 'A space in quotes and a hyphen are both terminals.'],
+      explanation: ':= is not ::=, and an answer is not correct if the notation is used incorrectly.'
+    },
+    {
+      id: 'u3t4-415-q9', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'technique',
+      question: 'A student writes <code>&lt;pin&gt; ::= &lt;digit&gt;[&lt;digit&gt;]</code> for “one digit, optionally followed by a second digit”. What should they write instead?',
+      options: ['<code>&lt;pin&gt; ::= &lt;digit&gt;|&lt;digit&gt;&lt;digit&gt;</code>', '<code>&lt;pin&gt; ::= &lt;digit&gt;{&lt;digit&gt;}</code>', '<code>&lt;pin&gt; ::= &lt;digit&gt;&lt;digit&gt;</code>', '<code>&lt;pin&gt; ::= &lt;digit&gt;+</code>'],
+      answer: 0,
+      feedback: ['', 'Curly brackets are EBNF too.', 'This forces two digits, so the second is no longer optional.', '+ is EBNF, and it would allow any number of digits.'],
+      explanation: 'Square brackets are EBNF. In BNF an optional part is written as alternatives: without it | with it.'
+    },
+    {
+      id: 'u3t4-415-q10', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'technique',
+      question: 'You are asked to write BNF for a format. What should you write first?',
+      options: ['The rules for the characters, such as <code>&lt;digit&gt;</code> and <code>&lt;upper&gt;</code>', 'The full definition', 'An example string', 'A syntax diagram'],
+      answer: 0,
+      feedback: ['', 'The full definition comes last, built from smaller rules.', 'An example helps you think, but earns no BNF marks.', 'The question asks for BNF.'],
+      explanation: 'Define the characters first, build small rules, then combine them into the full definition last.'
+    },
+    {
+      id: 'u3t4-415-q11', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'In a syntax diagram, what does a rectangle show?',
+      options: ['A non-terminal: another rule', 'A terminal: an actual character', 'A choice', 'An optional part'],
+      answer: 0,
+      feedback: ['', 'Terminals are rounded boxes.', 'A choice is shown by branches.', 'An optional part has a skip path around it.'],
+      explanation: 'Rectangles are non-terminals (other rules); rounded boxes are terminals.'
+    },
+    {
+      id: 'u3t4-415-q12', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'Which syntax diagram feature matches recursion in BNF?',
+      options: ['A loop back, with an arrow, from after a box to before it', 'A skip path around a box', 'A rounded box', 'Two branches that rejoin'],
+      answer: 0,
+      feedback: ['', 'A skip path shows an optional part.', 'A rounded box is a terminal.', 'Branches show a choice (|).'],
+      explanation: 'Recursion repeats a part one or more times; in a diagram that is a loop back, which must have an arrow.'
+    },
+    {
+      id: 'u3t4-415-q13', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'In a syntax diagram, how is a choice between two items shown?',
+      options: ['The path branches, with one item on each branch, and the branches rejoin', 'The two items are drawn one after the other', 'A loop back goes around both items', 'The items are written with | between them in one box'],
+      answer: 0,
+      feedback: ['', 'Items one after the other are a sequence.', 'A loop shows repetition.', '| is BNF notation, not part of a diagram.'],
+      explanation: 'Following a diagram, you take one branch – that is the diagram version of |.'
+    },
+    {
+      id: 'u3t4-415-q14', spec: '4.1.5', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'A syntax diagram goes: entry → <strong>Letter</strong> → then either a <strong>Digit</strong> box or a skip path around it → exit. Which strings does it accept?',
+      options: ['K and K7', 'K7 only', 'K, K7 and K77', '7K'],
+      answer: 0,
+      feedback: ['', 'The skip path means the digit is optional, so K alone is valid.', 'There is no loop, so the digit cannot repeat.', 'The path starts with a letter.'],
+      explanation: 'One compulsory letter, then an optional digit: <code>&lt;tag&gt; ::= &lt;letter&gt;|&lt;letter&gt;&lt;digit&gt;</code>.'
     }
   ],
 
@@ -668,6 +878,37 @@ RS.content.registerTopic({
         'The same instructions must always produce the same output (reliability / consistency across programmers and systems).',
         'Code can be read, debugged and maintained because it means only one thing; e.g. precedence makes 2 + 3 * 4 always 14.'
       ]
+    },
+    {
+      id: 'u3t4-415-e1', spec: '4.1.5', lesson: 4, marks: 5,
+      question: 'A leisure centre gives each member an ID: two uppercase letters, a hyphen, then three or four digits, e.g. <code>GY-482</code> or <code>TR-0519</code>. Produce a Backus-Naur form (BNF) definition for a member ID.',
+      markPoints: [
+        'Uppercase letters defined: <code>&lt;upper&gt; ::= A|B|C|…|Y|Z</code>',
+        'Digits defined: <code>&lt;digit&gt; ::= 0|1|2|3|4|5|6|7|8|9</code>',
+        'Three digits and four digits as alternatives, e.g. <code>&lt;number&gt; ::= &lt;digit&gt;&lt;digit&gt;&lt;digit&gt;|&lt;digit&gt;&lt;digit&gt;&lt;digit&gt;&lt;digit&gt;</code>',
+        'The hyphen as a terminal in the correct place in the sequence.',
+        'Full definition with exact notation, e.g. <code>&lt;ID&gt; ::= &lt;upper&gt;&lt;upper&gt;-&lt;number&gt;</code>'
+      ],
+      technique: 'Characters first, small rules next, full definition last. “Three or four” is optional, so write alternatives – never [ ] or { }. Any names are fine if used consistently.'
+    },
+    {
+      id: 'u3t4-415-e2', spec: '4.1.5', lesson: 4, marks: 4,
+      question: 'A username must be a single lowercase letter, or a lowercase letter followed by one or more lowercase letters or digits. Describe the syntax diagram you would draw to define a username, saying what each part shows.',
+      markPoints: [
+        'A compulsory Lowercase letter box at the start.',
+        'A choice (two branches) of Lowercase letter or Digit after it.',
+        'A skip (null) path around that choice, so the username can stop after one letter.',
+        'A loop back (with an arrow) so the letter-or-digit choice can repeat.'
+      ],
+      technique: 'Name each feature the mark scheme looks for: compulsory part, choice, skip arrow, and a loop with an arrow.'
+    },
+    {
+      id: 'u3t4-415-e3', spec: '4.1.5', lesson: 4, marks: 2,
+      question: 'A student says the rule <code>&lt;hour&gt; ::= &lt;digit&gt;&lt;digit&gt;</code> makes sure only the hours 00 to 23 can be entered. Explain why the student is wrong.',
+      markPoints: [
+        'BNF checks the format (structure) of a string, not whether the value is sensible.',
+        'Any two digits match, so values such as 24 or 99 are also accepted.'
+      ]
     }
   ],
 
@@ -689,6 +930,45 @@ RS.content.registerTopic({
       ],
       given: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]],
       explanation: 'A subclass has everything its superclass has, plus its own: an EBook has 3 attributes and 3 methods, but only FileSize and download() are written in the EBook class.'
+    },
+    {
+      id: 'u3t4-415-t1', spec: '4.1.5', lesson: 4,
+      title: 'Testing strings against BNF: bus service codes',
+      intro: '<p>A bus service code is one uppercase letter, then one or two digits, with an optional uppercase letter on the end. For each string, write <strong>valid</strong> or <strong>invalid</strong> for <code>&lt;bus&gt;</code>.</p>',
+      code: '<digit> ::= 0|1|2|3|4|5|6|7|8|9\n<upper> ::= A|B|C|…|Y|Z\n<route> ::= <digit>|<digit><digit>\n<bus>   ::= <upper><route>|<upper><route><upper>',
+      columns: ['String', 'Valid or invalid'],
+      rows: [
+        ['X5', 'valid'],
+        ['X56', 'valid'],
+        ['X567', 'invalid'],
+        ['X56N', 'valid'],
+        ['5X', 'invalid'],
+        ['XN5', 'invalid'],
+        ['X5N', 'valid'],
+        ['x5', 'invalid']
+      ],
+      given: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]],
+      explanation: 'X567 has three digits, and its last character is not a letter, so neither choice fits. 5X and XN5 have the parts in the wrong order. x5 starts with a lowercase letter, which is not in <code>&lt;upper&gt;</code>. X5N is valid: one digit, then the optional letter.'
+    },
+    {
+      id: 'u3t4-415-t2', spec: '4.1.5', lesson: 4,
+      title: 'Recursive rules: integers, signed numbers and decimals',
+      intro: '<p>Test each string against all three rules. Write <strong>yes</strong> if it matches the rule and <strong>no</strong> if it does not. Remember that <code>&lt;int&gt;</code> is recursive: one or more digits.</p>',
+      code: '<digit>  ::= 0|1|2|3|4|5|6|7|8|9\n<sign>   ::= +|-\n<int>    ::= <digit>|<digit><int>\n<signed> ::= <int>|<sign><int>\n<dec>    ::= <signed>|<signed>.<int>',
+      columns: ['String', 'Matches <int>?', 'Matches <signed>?', 'Matches <dec>?'],
+      rows: [
+        ['42', 'yes', 'yes', 'yes'],
+        ['-42', 'no', 'yes', 'yes'],
+        ['+-4', 'no', 'no', 'no'],
+        ['4.5', 'no', 'no', 'yes'],
+        ['-0.25', 'no', 'no', 'yes'],
+        ['.5', 'no', 'no', 'no'],
+        ['7.', 'no', 'no', 'no'],
+        ['007', 'yes', 'yes', 'yes'],
+        ['3.1.4', 'no', 'no', 'no']
+      ],
+      given: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0]],
+      explanation: 'Every <code>&lt;int&gt;</code> is also a <code>&lt;signed&gt;</code>, and every <code>&lt;signed&gt;</code> is also a <code>&lt;dec&gt;</code>. +-4 has two signs; .5 has nothing before the point and 7. nothing after it; 3.1.4 has two points. 007 is valid: BNF checks the format, not the value.'
     }
   ]
 });
