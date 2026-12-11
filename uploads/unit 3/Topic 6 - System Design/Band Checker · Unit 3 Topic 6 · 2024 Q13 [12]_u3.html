@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band Checker · Unit 3 Topic 6</title>
+<style>
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#1f2933;--muted:#5b6770;--head:#003366;--navy:#003366;--amber:#cc9900;--amberink:#003366;
+  --line:#d5dde6;--tint:#eaf0f7;--ok:#1b7a3d;--okbg:#e6f4ea;--bad:#b42318;--badbg:#fdecea;--warn:#8a6d00;--warnbg:#fbf3dc;--seg:#003366;--segink:#ffffff;
+  --head-font:Cambria,"Noto Serif",Georgia,serif;--body-font:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1622;--card:#12263a;--ink:#e8eef5;--muted:#9fb3c8;--head:#9ec5ee;--navy:#9ec5ee;--amber:#e0b02a;--amberink:#0b1622;
+  --line:#2a4057;--tint:#183049;--ok:#6fd99a;--okbg:#123524;--bad:#ff8f84;--badbg:#3a1b1b;--warn:#f0c85a;--warnbg:#3a3112;--seg:#2e6da4;--segink:#ffffff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body-font);font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:var(--head-font);color:var(--head);margin:0 0 .4em;line-height:1.2}
+h1{font-size:1.7rem}h2{font-size:1.35rem}h3{font-size:1.1rem}
+.wrap{max-width:940px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{font-family:var(--head-font);font-weight:700;color:var(--head);font-size:1.15rem}
+.brand small{display:block;font-family:var(--body-font);font-weight:400;color:var(--muted);font-size:.8rem}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--card);font-weight:600;font-size:.95rem}
+nav.tabs a[aria-current="page"]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+:root[data-theme="dark"] nav.tabs a[aria-current="page"]{color:#0b1622}
+button.theme{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.score{background:var(--amber);color:var(--amberink);font-weight:700;border-radius:999px;padding:6px 14px;font-family:var(--head-font)}
+.pill{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid var(--amber);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
+.muted{color:var(--muted)}
+.stepno{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--bg);font-weight:700;margin-right:8px;font-family:var(--head-font)}
+:root[data-theme="dark"] .stepno{color:#0b1622}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt,.choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled),.choice:hover{border-color:var(--amber);background:var(--tint)}
+.choice[aria-pressed="true"]{border-color:var(--amber);background:var(--warnbg);font-weight:600}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.fb{border-radius:10px;padding:10px 14px;margin:8px 0;font-size:.97rem}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+.fb.warn{background:var(--warnbg);border:1px solid var(--amber)}
+.fb b{font-family:var(--head-font)}
+.btn{background:var(--amber);color:var(--amberink);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tl-scroll{overflow-x:auto;padding-bottom:6px}
+.tl{display:flex;gap:3px;min-width:520px}
+.seg{border-radius:6px;padding:6px 4px;text-align:center;background:var(--seg);color:var(--segink);min-width:0;display:flex;flex-direction:column;justify-content:center}
+.seg .sl{font-weight:700;font-size:.85rem}.seg .sw{font-size:.72rem;opacity:.9}
+.seg.redo{background:var(--amber);color:var(--amberink)}
+.seg.waste{background:repeating-linear-gradient(45deg,#8a8f98,#8a8f98 6px,#6c717a 6px,#6c717a 12px);color:#fff}
+.seg.risk{background:var(--bad);color:#fff}
+.seg.added{background:var(--amber);color:var(--amberink)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp th{background:var(--navy);color:var(--bg)}
+:root[data-theme="dark"] table.cmp th{color:#0b1622}
+table.cmp td:first-child{font-weight:700;color:var(--head);background:var(--tint)}
+.table-scroll{overflow-x:auto}
+textarea.log{width:100%;min-height:200px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:10px}
+.scen{font-size:1.05rem}
+.prog{height:8px;background:var(--tint);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.prog>i{display:block;height:100%;background:var(--amber)}
+.marks{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.mk{border-radius:6px;padding:2px 8px;font-size:.85rem;font-weight:700}
+.mk.y{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.mk.n{background:var(--badbg);color:var(--bad);border:1px solid var(--bad)}
+footer{color:var(--muted);font-size:.85rem;margin:20px 0}
+.sr{position:absolute;left:-9999px}
+@media (max-width:560px){body{font-size:16px}.wrap{padding:10px}.card{padding:14px}h1{font-size:1.4rem}}
+.ans{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 16px;margin:10px 0}
+.ans p{margin:.5em 0}
+mark.hit{background:var(--okbg);color:var(--ink);border-bottom:2px solid var(--ok);padding:0 2px;border-radius:3px}
+mark.hit sup{font-size:.68rem;font-weight:700;color:var(--ok);margin-left:2px}
+details.desc{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--tint);margin:10px 0}
+details.desc summary{cursor:pointer;font-weight:700;color:var(--head)}
+details.desc ul{margin:.4em 0 .2em 1.1em;padding:0}
+.grp{margin:12px 0 4px;font-family:var(--head-font);color:var(--head);font-weight:700}
+label.tick{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;background:var(--card);cursor:pointer}
+label.tick input{margin-top:4px;width:18px;height:18px;accent-color:var(--amber)}
+label.tick.on{border-color:var(--amber);background:var(--warnbg)}
+label.tick code{font-weight:700;color:var(--head)}
+.markrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.markrow .choice{width:auto;min-width:48px;text-align:center;font-weight:700}
+table.cmp td.y{color:var(--ok);font-weight:700}
+table.cmp td.n{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Band Checker<small>WJEC A Level CS · Unit 3 · Topic 6 · Self-marking 2024 Q13 [12]</small></div>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  </header>
+  <nav class="tabs" aria-label="Rounds" id="tabs"></nav>
+  <main id="app" aria-live="polite"></main>
+  <footer>The three answers were written for this lesson and are not real student scripts. Bands and marks are one marker's judgement against the 2024 mark scheme. The point list is the mark scheme's indicative content, grouped by me; the band guide in Round 2 is a guide, not the mark scheme. Brand and product names are not needed for any mark.</footer>
+</div>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+function h(tag, attrs){
+  var e=document.createElement(tag);
+  if(attrs){ Object.keys(attrs).forEach(function(k){
+    var v=attrs[k];
+    if(v===false||v==null) return;
+    if(k==="class") e.className=v;
+    else if(k.indexOf("on")===0) e.addEventListener(k.slice(2),v);
+    else if(v===true) e.setAttribute(k,"");
+    else e.setAttribute(k,v);
+  });}
+  for(var i=2;i<arguments.length;i++){ add(e,arguments[i]); }
+  return e;
+}
+function add(e,k){
+  if(k==null||k===false) return;
+  if(Array.isArray(k)){ k.forEach(function(x){add(e,x);}); return; }
+  e.append(k.nodeType?k:document.createTextNode(k));
+}
+function clearEl(e){ while(e.firstChild) e.removeChild(e.firstChild); }
+function makeQ(prompt, options, explain){
+  return {prompt:prompt, options:options, explain:explain, st:{tried:[], done:false, first:false}};
+}
+function O(t, ok, why){ return {t:t, ok:!!ok, why:why||""}; }
+function renderQ(q, redraw){
+  var st=q.st, box=h("div",{class:"q"});
+  box.append(h("p",{class:"qp"},h("b",null,q.prompt)));
+  var list=h("div",{class:"opts",role:"group","aria-label":"Answer options"});
+  q.options.forEach(function(o,i){
+    var tried=st.tried.indexOf(i)>=0;
+    var cls="opt"+(tried?(o.ok?" ok":" bad"):"")+(st.done&&o.ok?" ok":"");
+    list.append(h("button",{class:cls,type:"button",disabled:(st.done||tried),onclick:function(){
+      if(st.done||st.tried.indexOf(i)>=0) return;
+      if(st.tried.length===0&&o.ok) st.first=true;
+      st.tried.push(i); if(o.ok) st.done=true; redraw();
+    }},o.t));
+  });
+  box.append(list);
+  st.tried.forEach(function(i){
+    var o=q.options[i];
+    if(!o.ok) box.append(h("div",{class:"fb bad"},h("b",null,"Not that one. "),o.why));
+  });
+  if(st.done){
+    box.append(h("div",{class:"fb ok"},h("b",null,st.first?"Correct, first try. ":"Correct, but not first try (no mark). "),q.explain||""));
+  }
+  return box;
+}
+function copyBox(text){
+  var ta=h("textarea",{class:"log",readonly:true,"aria-label":"Text to copy"}); ta.value=text;
+  var msg=h("span",{class:"muted"});
+  var btn=h("button",{class:"btn",type:"button",onclick:function(){
+    ta.focus(); ta.select();
+    var done=function(ok){ msg.textContent= ok?"Copied.":"Select the text and copy it (Ctrl+C)."; };
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);}); } else done(false); }catch(e){ done(false); }
+  }},"Copy");
+  return h("div",null,ta,h("div",{class:"btnrow"},btn,msg));
+}
+
+
+/* =====================================================================
+   MARK SCHEME POINTS (2024 Q13, indicative content, grouped for this tool)
+   ===================================================================== */
+var GROUPS=[
+ {k:"P",title:"Potential: what NLIs can offer",need:4,pts:[
+  ["P1","more intuitive and user-friendly","They allow communication with computers in a more intuitive, user-friendly way."],
+  ["P2","helps people with disabilities","They can help people with disabilities, such as motor or visual impairments."],
+  ["P3","less training and expertise","They reduce the need for training and technical expertise, so technology is more accessible to the public."],
+  ["P4","simplifies complex tasks","They simplify complex tasks, such as data analysis or programming, because users state what they want in natural language."],
+  ["P5","more efficient, less input","They make interaction more efficient by reducing the input needed."],
+  ["P6","personalisation","They allow users to state preferences and constraints, which personalises the system."],
+  ["P7","efficient in healthcare and similar","They support efficient communication in industries such as healthcare, where time and accuracy matter."],
+  ["P8","better information retrieval","They improve the accuracy of information retrieval because users ask in natural language, not set keywords."],
+  ["P9","natural communication in VR and AR","They make communication in virtual and augmented reality more natural and engaging."],
+  ["P10","voice and text channels together","They join voice and text channels, for example in smart speakers and phones."]]},
+ {k:"L",title:"Problems: ambiguity and language variety",need:3,pts:[
+  ["L1","words with several meanings","Words can have more than one meaning (a bat can be an animal or sports equipment)."],
+  ["L2","meaning depends on context","A phrase can be read different ways depending on context (a bank can be money or a river)."],
+  ["L3","different ways to say the same thing","Different people say the same idea in different ways, with synonyms or different phrases."],
+  ["L4","idioms and colloquialisms","Idioms and colloquialisms."],
+  ["L5","sarcasm and irony","Sarcasm and irony are hard to detect because they rely on tone or context."],
+  ["L6","accents and dialects","Accents and dialects: different pronunciation reduces recognition accuracy."],
+  ["L7","homophones","Homophones (words that sound the same, such as there, their and they're) cause confusion."],
+  ["L8","cultural references and jokes","Cultural references and jokes need cultural knowledge."],
+  ["L9","new words and slang","New words and slang keep appearing and are hard to keep up with."]]},
+ {k:"F",title:"Advances: how the problems are being tackled",need:1,pts:[
+  ["F1","machine learning on large datasets","Machine learning: training models on large datasets to predict language patterns."],
+  ["F2","models that use context","Contextual models that take context into account to interpret language more accurately."],
+  ["F3","continuous learning","Continuous learning: systems that adapt over time to new words and usage."],
+  ["F4","multimodal input","Multimodal input: combining text with voice tone, facial expression or body language to read intent."]]}
+];
+var QUAL=[
+ ["Q1","It reads as a line of reasoning: each point says what it means for communicating with computers, not a list."],
+ ["Q2","It is balanced: it weighs the potential against the problems, with examples."],
+ ["Q3","It draws on other areas of the course (for example ambiguity in written language, accessibility, AI and machine learning)."],
+ ["Q4","The terminology is accurate and there is little repetition or irrelevant material."]
+];
+var PT={}; GROUPS.forEach(function(g){ g.pts.forEach(function(p){ PT[p[0]]={g:g.k,s:p[1],t:p[2]}; }); });
+function labelOf(id){ return PT[id].s; }
+
+/* band and mark guide (a guide built from the mark scheme wording, not the mark scheme itself).
+   Calibrated to an extended answer of 1 to 2 pages of an answer booklet: a point that is only named
+   is touched on; it counts as developed when it is explained or has an example. */
+function calc(found, dev, qs){
+  var cnt={P:0,L:0,F:0}, dcnt={P:0,L:0,F:0};
+  found.forEach(function(id){ cnt[PT[id].g]++; if(dev[id]) dcnt[PT[id].g]++; });
+  var T=cnt.P+cnt.L+cnt.F, D=dcnt.P+dcnt.L+dcnt.F, q4=qs.Q1&&qs.Q2&&qs.Q3&&qs.Q4, band, mark;
+  var b3=(dcnt.P>=3&&dcnt.L>=3&&cnt.F>=1&&D>=8&&T>=10&&qs.Q1&&qs.Q2);
+  var b2=(D>=3&&dcnt.P>=1&&T>=6);
+  if(b3){ band=3; mark=9+(D>=10?1:0)+((D>=12&&q4)?1:0)+((D>=14&&q4)?1:0); }
+  else if(b2){ band=2; mark=Math.min(8,5+Math.floor((D-3)/2)); }
+  else if(T>0){ band=1; mark=T<=3?1:(T<=6?2:(T<=9?3:4)); }
+  else { band=0; mark=0; }
+  return {cnt:cnt,dcnt:dcnt,T:T,D:D,band:band,mark:mark,b3:b3,b2:b2,q4:q4};
+}
+var RANGE={0:[0,0],1:[1,4],2:[5,8],3:[9,12]};
+var BANDNAME={0:"Band 0 (0 marks)",1:"Band 1 (1 to 4 marks)",2:"Band 2 (5 to 8 marks)",3:"Band 3 (9 to 12 marks)"};
+
+/* =====================================================================
+   THE THREE EXAMPLE ANSWERS (written for this lesson, not real scripts)
+   Segment = [text, pointId, "d"]; "d" marks a point that is developed (explained or given an example).
+   ===================================================================== */
+function newExamples(){
+ return [
+ { name:"Answer 1", band:1, mark:2, length:"about a third of a page",
+   paras:[
+    [["A natural language interface lets you use a computer by speaking or typing normally, so it is ",""],["more intuitive and easier than learning commands",'P1'],[". ",""],["People who cannot use a keyboard or a mouse can still use a computer",'P2'],[". ",""],["It also means people need much less training",'P3'],[".",""]],
+    [["Companies could also ",""],["search for information by asking a normal question",'P8'],[". ",""],["The problem is that words can mean different things",'L1'],[", and ",""],["people with accents may not be understood",'L6'],[". So it is useful, but it does not always work.",""]]
+   ],
+   whyBand:{2:"Band 2 needs satisfactory knowledge with some points developed and at least some examples. This answer names six points but explains none of them and gives no example, and it never links back to the question.",
+            3:"Band 3 needs a sustained line of reasoning and clear knowledge of an extensive amount of the indicative content. This is a short list of statements."},
+   verdict:"Band 1, 2 marks. Every point is a one-line statement: nothing is explained, no example is given, nothing is weighed up, and there is no mention of how the problems are tackled. That is superficial knowledge with limited reasoning, so it is Band 1, and at about a third of a page it is also far shorter than the one to two pages the question expects. Six names are not six marks: on a banded question the points only count when they are developed."},
+ { name:"Answer 2", band:2, mark:6, length:"about two thirds of a page",
+   paras:[
+    [["A natural language interface lets people use a computer by speaking or typing in everyday language. ",""],["This is more intuitive than learning commands: a user who just wants a train time can simply ask for it, which is quicker and easier",'P1','d'],[". ",""],["It also reduces the training people need",'P3'],[". ",""],["It helps people with disabilities: someone with a motor impairment who cannot use a mouse can speak their instructions instead, and someone with a visual impairment can listen to the replies and does not have to read a screen",'P2','d'],[". ",""],["Complex jobs such as analysing data can be described in plain language instead of writing code, which saves time",'P4','d'],[". ",""],["Searching is also more accurate",'P8'],[".",""]],
+    [["However, spoken language is ambiguous. ",""],["A word can have more than one meaning, for example bat can be the animal or a cricket bat, so the computer may pick the wrong one",'L1','d'],[". ",""],["Accents and dialects also cause problems because the same word is pronounced differently, so the system may mishear it, for example a strong regional accent",'L6','d'],[". ",""],["Machine learning is helping",'F1'],[". Overall natural language interfaces have great potential but they are not perfect yet.",""]]
+   ],
+   whyBand:{1:"Band 1 is for superficial answers with limited points and limited reasoning. This answer explains several points with a reason or an example, so it is above Band 1.",
+            3:"Band 3 needs a sustained line of reasoning, an extensive amount of the indicative content and a balanced, justified discussion. Here only two problems are explained, the advances are a three-word mention, and the conclusion repeats the question without justification."},
+   verdict:"Band 2, 6 marks. A satisfactory answer: five points are explained or exemplified (intuitive, disabilities, complex tasks, word meaning, accents) and the structure is sensible, with potential first and problems second. It stays at the lower end of Band 2 because three points are only named (training, search, machine learning), the problems and advances are thin, there is no link to other areas of the course, and the conclusion is a statement, not a judgement. At two thirds of a page it is also short for a 12-mark question."},
+ { name:"Answer 3", band:3, mark:10, length:"about one and a half pages",
+   paras:[
+    [["Natural language interfaces tackle the problem that computers are hard to communicate with, because people have to learn commands. ",""],["Users can say what they want in everyday language, which is more intuitive",'P1','d'],[", and ",""],["this reduces the training and technical skill needed, so technology is more accessible to the public",'P3','d'],[". ",""],["It can help people with motor or visual impairments who cannot use a keyboard or screen",'P2','d'],[". ",""],["Complex jobs such as analysing data or even writing a program can be described in plain language",'P4','d'],[", and ",""],["a user can state preferences, such as a vegetarian menu with a budget, so the system is personalised to them",'P6','d'],[". ",""],["In a hospital, speaking notes hands-free is quicker, and time and accuracy matter",'P7','d'],[". ",""],["Search is also more accurate because the query is a full question, not keywords",'P8','d'],[".",""]],
+    [["However, human language is ambiguous, which is the same problem we met in written language. ",""],["A word such as bat has several meanings",'L1','d'],[", so the system must work out which is meant, and ",""],["bank means something different depending on context",'L2','d'],[". ",""],["Idioms such as 'it's raining cats and dogs' do not mean what they say, so a literal reading gives nonsense",'L4','d'],[". ",""],["Sarcasm depends on tone",'L5'],[", ",""],["accents and dialects lower the accuracy of speech recognition",'L6'],[" and ",""],["homophones such as there and their sound identical",'L7'],[".",""]],
+    [["These problems are being reduced. ",""],["Machine learning on very large datasets lets systems predict language patterns",'F1'],[", ",""],["models that use the surrounding context choose the right meaning of bank",'F2'],[", and ",""],["multimodal systems that read tone of voice or facial expression can spot sarcasm",'F4'],[". Overall, the potential is large for accessibility and efficiency, but until ambiguity is better handled the interface will need correcting by the user, so it will complement other interfaces rather than replace them.",""]]
+   ],
+   whyBand:{1:"Band 1 is for superficial knowledge and limited reasoning. This answer explains many points across potential, problems and advances.",
+            2:"Band 2 is satisfactory knowledge with limited examples. This answer has a coherent argument that addresses the question, a wide range of explained points with examples, and a balanced judgement, so it reaches Band 3."},
+   verdict:"Band 3, 10 marks. It opens by tackling the question's 'problem of communicating with computers', explains ten points with reasons or examples across potential and problems, covers advances, links to ambiguity in written language from an earlier topic, and ends with a balanced judgement. It is 10, not 12, because the last problems and advances are named and not developed, and there is no developed example for the advances, so it is not an extensive and fully justified answer throughout."}
+ ];
+}
+function tagsOf(ex){ var out=[]; ex.paras.forEach(function(p){ p.forEach(function(s){ if(s[1]&&out.indexOf(s[1])<0) out.push(s[1]); }); }); return out; }
+function devOf(ex){ var out=[]; ex.paras.forEach(function(p){ p.forEach(function(s){ if(s[1]&&s[2]==="d"&&out.indexOf(s[1])<0) out.push(s[1]); }); }); return out; }
+function ansEl(ex, reveal){
+  var box=h("div",{class:"ans",role:"region","aria-label":ex.name+" text"});
+  ex.paras.forEach(function(p){
+    var pe=h("p");
+    p.forEach(function(s){
+      if(reveal&&s[1]) pe.append(h("mark",{class:"hit"},s[0],h("sup",null,s[1]+(s[2]==="d"?" ✓":""))));
+      else pe.append(s[0]);
+    });
+    box.append(pe);
+  });
+  return box;
+}
+
+/* =====================================================================
+   ROUND 1: CALIBRATE
+   ===================================================================== */
+var R1;
+function newR1(){
+  var ex=newExamples();
+  ex.forEach(function(e){
+    var opts=[1,2,3].map(function(b){ return O(BANDNAME[b], b===e.band, e.whyBand[b]||""); });
+    e.q=makeQ("Which band does this answer reach?", opts, "Band "+e.band+".");
+    e.pick=null;
+  });
+  return {idx:0, ex:ex};
+}
+R1=newR1();
+function r1Score(){
+  var s=0; R1.ex.forEach(function(e){ if(e.q.st.first) s++; if(e.pick!==null&&Math.abs(e.pick-e.mark)<=1) s++; });
+  return s;
+}
+function descriptors(){
+  return h("details",{class:"desc",open:true},
+    h("summary",null,"Band descriptors for 2024 Q13 [12] (condensed from the mark scheme)"),
+    h("ul",null,
+      h("li",null,h("b",null,"Band 3 (9 to 12): "),"an extended response with a sustained, coherent, logically structured line of reasoning. Clear knowledge of an extensive amount of the indicative content. Minimal repetition and no irrelevant material, a balanced discussion justified with examples, knowledge drawn together from all relevant areas of the course, and confident, accurate terminology."),
+      h("li",null,h("b",null,"Band 2 (5 to 8): "),"an adequate line of reasoning. Satisfactory knowledge: relevant points of the indicative content. A discussion with limited examples, knowledge drawn from a number of areas of the course, and appropriate terminology."),
+      h("li",null,h("b",null,"Band 1 (1 to 4): "),"lacks sufficient reasoning and structure. A discussion that is not well developed, with superficial knowledge (limited relevant points) and limited terminology."),
+      h("li",null,h("b",null,"Band 0: "),"not credit worthy or not attempted.")),
+    h("p",{class:"muted"},"The question says 'draw on your knowledge from a number of areas across your computer science course', so linking to other topics is part of Band 3. Your mark scheme prints the band table with 'Q12' and a GCSE footer: both are typing slips, the question is Q13 on the A Level paper."));
+}
+function renderR1(){
+  var app=document.getElementById("app"); clearEl(app);
+  var s=R1;
+  var intro=h("div",{class:"card"},
+    h("div",{class:"hero"},h("h1",null,"Round 1 · Mark three answers"),h("span",{class:"score"},"Score "+r1Score()+" / 6")),
+    h("p",null,"Three answers to 2024 Q13 [12]: ",h("i",null,"Discuss the potential use of natural language interfaces in human-computer communication to address the problem of communicating with computers.")),
+    h("p",null,"A 12-mark banded question expects an extended answer of 1 to 2 pages in an answer booklet. Length alone does not earn a band: what counts is how many points are explained or given an example, and how well they are reasoned. Each answer below says roughly how long it would be."),h("p",{class:"muted"},"For each answer: pick the band, then pick the mark you would give. A mark within one of mine counts. Then the points that earned credit are highlighted. The answers were written for this lesson; they are not real student scripts."),
+    descriptors());
+  app.append(intro);
+  if(s.idx>=s.ex.length){ renderR1End(app); return; }
+  var e=s.ex[s.idx], st=e.q.st;
+  var prog=h("div",{class:"prog"},h("i",{style:"width:"+Math.round(100*s.idx/s.ex.length)+"%"}));
+  var card=h("div",{class:"card"},
+    h("div",{class:"hero"},h("h2",null,e.name+" of "+s.ex.length),h("span",{class:"pill"},"Length: "+e.length)),prog,
+    ansEl(e, e.pick!==null),
+    renderQ(e.q, renderR1));
+  if(st.done){
+    var r=RANGE[e.band];
+    card.append(h("p",null,h("b",null,"Now pick the mark you would give within Band "+e.band+".")));
+    var row=h("div",{class:"markrow",role:"group","aria-label":"Mark choices"});
+    for(var m=r[0];m<=r[1];m++){ (function(m){
+      row.append(h("button",{class:"choice",type:"button","aria-pressed":e.pick===m?"true":"false",disabled:e.pick!==null,onclick:function(){ e.pick=m; renderR1(); }},String(m)));
+    })(m); }
+    card.append(row);
+  }
+  if(e.pick!==null){
+    var d=Math.abs(e.pick-e.mark);
+    var msg=d===0?"You gave "+e.pick+", the same as mine. ":(d===1?"You gave "+e.pick+" and I gave "+e.mark+". Within one mark, which counts. ":"You gave "+e.pick+" and I gave "+e.mark+". More than one mark apart (no mark): compare the highlighted points with the descriptor. ");
+    card.append(h("div",{class:d<=1?"fb ok":"fb warn"},h("b",null,msg),e.verdict));
+    var found=tagsOf(e), dv=devOf(e);
+    card.append(h("p",null,h("b",null,"Points made ("+found.length+"), of which developed ("+dv.length+"): "),found.map(function(id){ return labelOf(id)+(dv.indexOf(id)>=0?" (developed)":" (named only)"); }).join("; ")+"."));
+    card.append(h("p",{class:"muted"},"A ✓ in the answer marks a point that is explained or has an example. Bare names carry little weight on a banded question."));
+    var miss=Object.keys(PT).filter(function(id){return found.indexOf(id)<0;});
+    card.append(h("p",{class:"muted"},h("b",null,"Points available but not made: "),miss.map(labelOf).join("; ")+"."));
+    card.append(h("div",{class:"btnrow"},h("button",{class:"btn",type:"button",onclick:function(){ s.idx++; renderR1(); window.scrollTo(0,0); }},s.idx<s.ex.length-1?"Next answer":"See my results")));
+  }
+  app.append(card);
+}
+function renderR1End(app){
+  var s=R1, sc=r1Score();
+  var rows=s.ex.map(function(e){
+    var bandOk=e.q.st.first, d=e.pick===null?9:Math.abs(e.pick-e.mark);
+    return h("tr",null,h("td",null,e.name),h("td",null,"Band "+e.band+", "+e.mark+" marks"),h("td",{class:bandOk?"y":"n"},bandOk?"Right first try":"Not first try"),h("td",{class:d<=1?"y":"n"},e.pick===null?"-":(e.pick+(d===0?" (same)":(d===1?" (within 1)":" (more than 1 apart)")))));
+  });
+  app.append(h("div",{class:"card"},
+    h("h2",null,"Your results: "+sc+" out of 6"),
+    h("div",{class:"table-scroll"},h("table",{class:"cmp"},h("thead",null,h("tr",null,h("th",null,"Answer"),h("th",null,"My band and mark"),h("th",null,"Your band"),h("th",null,"Your mark"))),h("tbody",null,rows))),
+    h("div",{class:"fb "+(sc>=5?"ok":"warn")},h("b",null,sc>=5?"You are marking close to the mark scheme. ":"Check the points before you mark your own. "),sc>=5?"You are ready to mark your own answer in Round 2.":"Go back over the highlighted points: most differences come from marking an answer up for length, or for naming a product instead of making a point."),
+    h("div",{class:"btnrow"},h("a",{class:"btn",href:"#round2",style:"text-decoration:none"},"Mark my own answer (Round 2)"),h("button",{class:"btn ghost",type:"button",onclick:function(){ R1=newR1(); renderR1(); window.scrollTo(0,0); }},"Try again"))));
+}
+
+/* =====================================================================
+   ROUND 2: MARK MY OWN
+   ===================================================================== */
+var R2={tick:{},dev:{},qual:{},shown:false,mark:null};
+function resetR2(){ R2={tick:{},dev:{},qual:{},shown:false,mark:null}; }
+function foundList(){ return Object.keys(R2.tick).filter(function(k){return R2.tick[k];}); }
+function qualEl(id,text){
+  var on=!!R2.qual[id];
+  var inp=h("input",{type:"checkbox",checked:on,disabled:R2.shown,onchange:function(ev){ R2.qual[id]=ev.target.checked; renderR2(true); }});
+  return h("label",{class:"tick"+(on?" on":"")},inp,h("span",null,h("code",null,id+" "),text));
+}
+function pointEl(id,text){
+  var on=!!R2.tick[id], d=!!R2.dev[id];
+  var inp=h("input",{type:"checkbox",checked:on,disabled:R2.shown,onchange:function(ev){ R2.tick[id]=ev.target.checked; if(!ev.target.checked) R2.dev[id]=false; renderR2(true); }});
+  var box=h("div",null,h("label",{class:"tick"+(on?" on":"")},inp,h("span",null,h("code",null,id+" "),text)));
+  if(on){
+    var di=h("input",{type:"checkbox",checked:d,disabled:R2.shown,onchange:function(ev){ R2.dev[id]=ev.target.checked; renderR2(true); }});
+    box.append(h("label",{class:"tick"+(d?" on":""),style:"margin-left:28px"},di,h("span",null,"I explained it or gave an example (not just named it)")));
+  }
+  return box;
+}
+function renderR2(keepScroll){
+  var app=document.getElementById("app"); var y=window.scrollY; clearEl(app);
+  app.append(h("div",{class:"card"},
+    h("h1",null,"Round 2 · Mark my own answer"),
+    h("p",null,"Open your answer to 2024 Q13 [12]. Tick each point you wrote. You need the idea, not the exact words. Then, for each point you ticked, say whether you explained it or gave an example. A point you only named counts for very little on a banded question."),
+    h("p",null,"Be honest: your teacher will moderate a sample, so be ready to point to the sentence that earned each tick."),
+    h("p",{class:"muted"},"The band and mark below are a guide built from the mark scheme's indicative content and the descriptors, calibrated to an extended answer of 1 to 2 pages. The real mark scheme is holistic, so if the descriptors tell you something different, go with the descriptors and be ready to explain why."),
+    descriptors()));
+  var card=h("div",{class:"card"},h("h2",null,"1. Which points are in my answer?"));
+  GROUPS.forEach(function(g){
+    var n=g.pts.filter(function(p){return R2.tick[p[0]];}).length, nd=g.pts.filter(function(p){return R2.tick[p[0]]&&R2.dev[p[0]];}).length;
+    card.append(h("div",{class:"grp"},g.title+" ("+n+" ticked, "+nd+" developed)"));
+    g.pts.forEach(function(p){ card.append(pointEl(p[0],p[2])); });
+  });
+  card.append(h("h2",{style:"margin-top:16px"},"2. How is it written?"));
+  QUAL.forEach(function(q){ card.append(qualEl(q[0],q[1])); });
+  var btns=h("div",{class:"btnrow"});
+  btns.append(h("button",{class:"btn",type:"button",onclick:function(){ R2.shown=true; var c=calc(foundList(),R2.dev,R2.qual); R2.mark=c.mark; renderR2(); window.scrollTo(0,document.getElementById("res")?document.getElementById("res").offsetTop-10:0); }},"Show my band"));
+  btns.append(h("button",{class:"btn ghost",type:"button",onclick:function(){ resetR2(); renderR2(); window.scrollTo(0,0); }},"Start again"));
+  card.append(btns);
+  app.append(card);
+  if(R2.shown) app.append(resultCard());
+  if(keepScroll) window.scrollTo(0,y);
+}
+function resultCard(){
+  var f=foundList(), c=calc(f,R2.dev,R2.qual);
+  var card=h("div",{class:"card",id:"res"},h("h2",null,"My band: "+BANDNAME[c.band]),
+    h("p",null,"Suggested mark: ",h("b",null,c.mark+" out of 12"),". Points made: "+c.cnt.P+" potential, "+c.cnt.L+" problems, "+c.cnt.F+" advances ("+c.T+" in all). Developed (explained or with an example): "+c.D+"."));
+  function row(txt,ok){ return h("tr",null,h("td",null,txt),h("td",{class:ok?"y":"n"},ok?"Yes":"Not yet")); }
+  card.append(h("div",{class:"table-scroll"},h("table",{class:"cmp"},
+    h("thead",null,h("tr",null,h("th",null,"Guide for reaching Band 3 (my target, not a stated rule)"),h("th",null,"Met?"))),
+    h("tbody",null,
+      row("At least 3 potential points developed",c.dcnt.P>=3),
+      row("At least 3 problem points developed",c.dcnt.L>=3),
+      row("At least 1 advance mentioned",c.cnt.F>=1),
+      row("8 or more points developed, 10 or more made",c.D>=8&&c.T>=10),
+      row("Written as an argument, and balanced",!!(R2.qual.Q1&&R2.qual.Q2))))));
+  card.append(h("p",{class:"muted"},"Band 2 needs at least 3 points developed (one of them on potential) and 6 points made. An answer that mostly names points, however many, stays in Band 1. The top marks in Band 3 also need all four 'how it is written' ticks and 12 or more points developed."));
+  var tips=[], miss={};
+  GROUPS.forEach(function(g){ miss[g.k]=g.pts.filter(function(p){return !R2.tick[p[0]];}).map(function(p){return p[1];}); });
+  if(c.T>0&&c.D<c.T/2) tips.push("Develop the points you have: for each one, add a reason (why it helps or hinders communication) or an example, before adding more points.");
+  if(c.cnt.P<4) tips.push("Add potential points, for example: "+miss.P.slice(0,3).join("; ")+".");
+  if(c.cnt.L<3) tips.push("Add problems of ambiguity and variety, for example: "+miss.L.slice(0,3).join("; ")+".");
+  if(c.cnt.F<1) tips.push("Say how the problems are being tackled: "+miss.F.slice(0,3).join("; ")+".");
+  if(!R2.qual.Q1) tips.push("Write it as an argument: say what each point means for communicating with computers.");
+  if(!R2.qual.Q2) tips.push("Weigh the potential against the problems and give examples, then finish with a judgement.");
+  if(!R2.qual.Q3) tips.push("Link to other parts of the course, such as ambiguity in written language, accessibility or machine learning.");
+  if(!R2.qual.Q4) tips.push("Check your terminology and cut any repetition or irrelevant material.");
+  if(tips.length){ card.append(h("div",{class:"fb warn"},h("b",null,"To move up: "),h("ul",{style:"margin:.3em 0 0 1.1em;padding:0"},tips.map(function(t){return h("li",null,t);})))); }
+  else card.append(h("div",{class:"fb ok"},h("b",null,"Nothing obvious to add. "),"Check that every tick has a sentence you can point to."));
+  card.append(h("p",null,h("b",null,"The mark I will record:")));
+  var row2=h("div",{class:"markrow",role:"group","aria-label":"Mark to record"});
+  for(var m=0;m<=12;m++){ (function(m){ row2.append(h("button",{class:"choice",type:"button","aria-pressed":R2.mark===m?"true":"false",onclick:function(){ R2.mark=m; renderR2(true); }},String(m))); })(m); }
+  card.append(row2);
+  var lines=[];
+  lines.push("Exam check: 2024 Q13 [12], the potential use of natural language interfaces");
+  lines.push("Band suggested by the tool: "+BANDNAME[c.band]+" (suggested mark "+c.mark+")");
+  lines.push("Mark I am recording: "+R2.mark+" out of 12");
+  lines.push("Points made: "+c.T+". Points developed (explained or with an example): "+c.D+".");
+  GROUPS.forEach(function(g){
+    var got=g.pts.filter(function(p){return R2.tick[p[0]];}).map(function(p){return p[1]+(R2.dev[p[0]]?" (developed)":" (named only)");});
+    lines.push(g.title.split(":")[0]+" points ("+got.length+"): "+(got.length?got.join("; "):"none"));
+  });
+  lines.push("Written as an argument: "+(R2.qual.Q1?"yes":"no")+". Balanced with examples: "+(R2.qual.Q2?"yes":"no")+". Draws on other areas of the course: "+(R2.qual.Q3?"yes":"no")+". Accurate terminology: "+(R2.qual.Q4?"yes":"no")+".");
+  lines.push("Next time I will: "+(tips.length?tips[0]:"check every point has a sentence I can point to."));
+  card.append(h("h3",{style:"margin-top:14px"},"Step-log: copy this for your records"));
+  card.append(copyBox(lines.join("\n")));
+  return card;
+}
+
+/* =====================================================================
+   ROUTER, THEME
+   ===================================================================== */
+var ROUTES={round1:{t:"Round 1 · Mark three answers",f:renderR1},round2:{t:"Round 2 · Mark my own",f:renderR2}};
+function current(){ var k=(location.hash||"").replace("#",""); return ROUTES[k]?k:"round1"; }
+function draw(){
+  var k=current(), tabs=document.getElementById("tabs"); clearEl(tabs);
+  Object.keys(ROUTES).forEach(function(r){ tabs.append(h("a",{href:"#"+r,"aria-current":r===k?"page":false},ROUTES[r].t)); });
+  ROUTES[k].f();
+  document.title=ROUTES[k].t+" · Band Checker";
+}
+window.addEventListener("hashchange",function(){draw();window.scrollTo(0,0);});
+(function theme(){
+  var root=document.documentElement, btn=document.getElementById("themeBtn");
+  var dark=false; try{ dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches; }catch(e){}
+  function apply(){ root.setAttribute("data-theme",dark?"dark":"light"); btn.textContent=dark?"Light mode":"Dark mode"; }
+  btn.addEventListener("click",function(){dark=!dark;apply();});
+  apply();
+})();
+draw();
+
+</script>
+</body>
+</html>

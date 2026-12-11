@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Board · Unit 3 Topic 6</title>
+<style>
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#1f2933;--muted:#5b6770;--head:#003366;--navy:#003366;--amber:#cc9900;--amberink:#003366;
+  --line:#d5dde6;--tint:#eaf0f7;--ok:#1b7a3d;--okbg:#e6f4ea;--bad:#b42318;--badbg:#fdecea;--warn:#8a6d00;--warnbg:#fbf3dc;
+  --head-font:Cambria,"Noto Serif",Georgia,serif;--body-font:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1622;--card:#12263a;--ink:#e8eef5;--muted:#9fb3c8;--head:#9ec5ee;--navy:#9ec5ee;--amber:#e0b02a;--amberink:#0b1622;
+  --line:#2a4057;--tint:#183049;--ok:#6fd99a;--okbg:#123524;--bad:#ff8f84;--badbg:#3a1b1b;--warn:#f0c85a;--warnbg:#3a3112;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body-font);font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:var(--head-font);color:var(--head);margin:0 0 .4em;line-height:1.2}
+h2{font-size:1.35rem}h3{font-size:1.1rem}
+.wrap{max-width:940px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{font-family:var(--head-font);font-weight:700;color:var(--head);font-size:1.15rem}
+.brand small{display:block;font-family:var(--body-font);font-weight:400;color:var(--muted);font-size:.8rem}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--card);font-weight:600;font-size:.95rem}
+nav.tabs a[aria-current="page"]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+:root[data-theme="dark"] nav.tabs a[aria-current="page"]{color:#0b1622}
+button.theme{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.score{background:var(--amber);color:var(--amberink);font-weight:700;border-radius:999px;padding:6px 14px;font-family:var(--head-font)}
+.pill{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid var(--amber);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
+.chip{display:inline-block;background:var(--tint);color:var(--head);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700;margin-right:6px}
+.muted{color:var(--muted)}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--amber);background:var(--tint)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.fb{border-radius:10px;padding:10px 14px;margin:8px 0;font-size:.97rem}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+.fb.warn{background:var(--warnbg);border:1px solid var(--amber)}
+.fb b{font-family:var(--head-font)}
+.btn{background:var(--amber);color:var(--amberink);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+textarea.log,textarea.say{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:10px}
+textarea.log{min-height:220px}
+textarea.say{min-height:84px}
+select.sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.prog{height:8px;background:var(--tint);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.prog>i{display:block;height:100%;background:var(--amber)}
+.bubble{border-radius:14px;padding:12px 16px;margin:8px 0;max-width:640px}
+.bubble.you{background:var(--tint);border:1px solid var(--line);font-style:italic}
+.bubble.bcn{background:var(--warnbg);border:1px solid var(--amber)}
+.tag{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block;margin-bottom:2px}
+.mono{font-family:Consolas,"Courier New",monospace}
+.step{font-family:var(--head-font);font-weight:700;color:var(--head);margin:14px 0 4px}
+footer{color:var(--muted);font-size:.85rem;margin:20px 0}
+@media (max-width:560px){body{font-size:16px}.wrap{padding:10px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Review Board<small>WJEC A Level CS · Unit 3 · Topic 6 · Companies in the scenarios are fictional</small></div>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  </header>
+  <nav class="tabs" aria-label="Rounds" id="tabs"></nav>
+  <main id="app" aria-live="polite"></main>
+  <footer>Pennant Print and the other companies are fictional. The design review tasks follow the wording of the WJEC mark scheme for 2017 Q10, and the evaluation criteria follow 2018 Q2(a) and 2024 Q6, with robustness and cost from the course notes. Your answers stay on this page and are not sent anywhere: use the copy button to keep your step-log.</footer>
+</div>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+function h(tag, attrs){
+  var e=document.createElement(tag);
+  if(attrs){ Object.keys(attrs).forEach(function(k){
+    var v=attrs[k];
+    if(v===false||v==null) return;
+    if(k==="class") e.className=v;
+    else if(k.indexOf("on")===0) e.addEventListener(k.slice(2),v);
+    else if(v===true) e.setAttribute(k,"");
+    else e.setAttribute(k,v);
+  });}
+  for(var i=2;i<arguments.length;i++){ add(e,arguments[i]); }
+  return e;
+}
+function add(e,k){
+  if(k==null||k===false) return;
+  if(Array.isArray(k)){ k.forEach(function(x){add(e,x);}); return; }
+  e.append(k.nodeType?k:document.createTextNode(k));
+}
+function clearEl(e){ while(e.firstChild) e.removeChild(e.firstChild); }
+function O(t, ok, why){ return {t:t, ok:!!ok, why:why||""}; }
+function makeQ(prompt, options, explain){
+  return {prompt:prompt, options:options, explain:explain||"", st:{tried:[], done:false, first:false}};
+}
+function renderQ(q, redraw, okLead){
+  var st=q.st, box=h("div",{class:"q"});
+  box.append(h("p",null,h("b",null,q.prompt)));
+  var list=h("div",{class:"opts",role:"group","aria-label":"Answer options"});
+  q.options.forEach(function(o,i){
+    var tried=st.tried.indexOf(i)>=0;
+    var cls="opt"+(tried?(o.ok?" ok":" bad"):"")+(st.done&&o.ok?" ok":"");
+    list.append(h("button",{class:cls,type:"button",disabled:(st.done||tried),onclick:function(){
+      if(st.done||st.tried.indexOf(i)>=0) return;
+      if(st.tried.length===0&&o.ok) st.first=true;
+      st.tried.push(i); if(o.ok) st.done=true; redraw();
+    }},o.t));
+  });
+  box.append(list);
+  st.tried.forEach(function(i){
+    var o=q.options[i];
+    if(!o.ok) box.append(h("div",{class:"fb bad"},h("b",null,"Not that one. "),o.why));
+  });
+  if(st.done){
+    box.append(h("div",{class:"fb ok"},h("b",null,st.first?"Correct, first try. ":"Correct, but not first try (no mark). "),q.explain||""));
+  }
+  return box;
+}
+function copyBox(text){
+  var ta=h("textarea",{class:"log",readonly:true,"aria-label":"Step-log text to copy"}); ta.value=text;
+  var msg=h("span",{class:"muted"});
+  var btn=h("button",{class:"btn",type:"button",onclick:function(){
+    ta.focus(); ta.select();
+    var done=function(ok){ msg.textContent= ok?"Copied.":"Select the text and copy it (Ctrl+C)."; };
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);}); } else done(false); }catch(e){ done(false); }
+  }},"Copy step-log");
+  return h("div",null,ta,h("div",{class:"btnrow"},btn,msg));
+}
+function progress(n,total){ return h("div",{class:"prog",role:"progressbar","aria-valuenow":n,"aria-valuemin":0,"aria-valuemax":total},h("i",{style:"width:"+Math.round(100*n/total)+"%"})); }
+
+/* =====================================================================
+   DATA
+   ===================================================================== */
+var SPEC=[
+ ["S1","Customers upload an image and choose an A3, A2 or A1 poster."],
+ ["S2","Customers pay by card. Card numbers must never be stored by Pennant Print (safety and security)."],
+ ["S3","Staff can search for any order by customer name or order number."],
+ ["S4","An order confirmation email is sent within one minute."],
+ ["S5","Staff can view all orders placed today."],
+ ["S6","The price depends on the poster size."]
+];
+var PROFILE="Customers are mainly older adults using their phones. In the autumn sale the shop expects about 2,000 orders an hour.";
+var CHOICE={
+ N:"It matches the specification. No problem.",
+ B:"It does not do what the specification says",
+ C:"It uses a poor technique for the job",
+ D:"It would be hard for the intended users to use"
+};
+var TASKS={
+ B:"Check the correspondence between the design and its specification, user requirements, objectives and safety issues.",
+ C:"Confirm that the most appropriate techniques have been used.",
+ D:"Confirm that the HCI is appropriate for the application.",
+ N:"No problem found."
+};
+var ITEMS=[
+ {id:"D1",txt:"Upload page: the customer chooses A3 or A2.",a:"B",why:{N:"S1 lists A3, A2 and A1. This design leaves one out.",C:"The technique is not the issue. Something the specification asks for is missing.",D:"Users could manage this page. The problem is a missing size."},model:"S1 asks for A3, A2 and A1, but the design offers only A3 and A2."},
+ {id:"D2",txt:"Staff page: all of today’s orders are listed, newest first.",a:"N",why:{B:"S5 asks for exactly this.",C:"Listing by date is a normal, suitable technique.",D:"Staff can read a simple list easily."},model:"This does what S5 asks and uses a suitable technique. A review should also say when everything is fine."},
+ {id:"D3",txt:"Orders are saved in one text file. To find an order, the program reads the file from the first line to the last. The designer expects about 2,000 orders an hour.",a:"C",why:{N:"Staff can search (S3), but think about how this copes with 2,000 orders an hour.",B:"The design does provide a search, as S3 asks. The problem is how it does it.",D:"Customers and staff would not see how orders are stored. The problem is the method."},model:"The search works, but reading every line is a poor technique for thousands of orders. A database with an index would suit better."},
+ {id:"D4",txt:"Upload page: large buttons, plain labels, and a layout that fits a phone screen.",a:"N",why:{B:"Nothing in the specification is missed here.",C:"Nothing here is a poor technique.",D:"This is designed for older adults on phones, which is who the customers are."},model:"The interface suits the intended users, so the review passes it."},
+ {id:"D5",txt:"Payment page: the full card number is saved in the orders table so repeat customers can pay faster.",a:"B",why:{N:"S2 says card numbers must never be stored.",C:"Saving a number in a table is easy to build. The problem is that S2 forbids it.",D:"Customers might like it, but it breaks a requirement."},model:"The design breaks S2 and creates a safety and security risk."},
+ {id:"D6",txt:"Checkout page: laid out for a desktop mouse, with 9 point pale grey text and very small buttons.",a:"D",why:{N:"The customer profile says mainly older adults on phones. This layout does not suit them.",B:"No specification line sets a text size. Look at who will use the pages.",C:"How the page is built is not the issue. The people using it are."},model:"Small pale text and tiny buttons would be hard for older users on phones, so the HCI is not appropriate."},
+ {id:"D7",txt:"Price is calculated as the poster’s area multiplied by a price per square metre.",a:"N",why:{B:"S6 says the price depends on the size, and it does.",C:"A simple calculation is an appropriate technique.",D:"Customers only see the final price."},model:"This meets S6 with a simple, suitable calculation."},
+ {id:"D8",txt:"Confirmation emails are sent by a member of staff by hand each morning.",a:"B",why:{N:"S4 requires the email within one minute.",C:"This is not about a data structure or algorithm. The design simply fails to meet S4.",D:"Customers would be happy with a fast email. The problem is that this one is slow."},model:"A hand-sent morning email cannot meet the one-minute rule in S4."}
+];
+var NAMEQ=[
+ {g:"B",plain:"Check that the design does what the specification, requirements, objectives and safety issues say"},
+ {g:"C",plain:"Check that the best methods have been chosen for the job"},
+ {g:"D",plain:"Check that the interface suits the users and the application"}
+];
+var NOPT=[
+ {k:"B",t:"Check the correspondence between the design and its specification"},
+ {k:"C",t:"Confirm that the most appropriate techniques have been used"},
+ {k:"D",t:"Confirm that the HCI is appropriate"},
+ {k:"X",t:"Run the finished program with test data to find bugs"}
+];
+var CRIT={
+ func:{n:"Functionality",def:"correct results for a given set of inputs",ex:"A payroll system calculates salaries correctly from hours worked and tax rates.",ask:"Asked in 2018"},
+ perf:{n:"Performance",def:"tasks are completed within an acceptable time frame and memory use",ex:"A website processes orders within seconds.",ask:"Asked in 2018 and 2024"},
+ use:{n:"Usability",def:"the solution is easy to use and understand for the intended users",ex:"A website with clear navigation and an intuitive design.",ask:"Asked in 2024"},
+ scale:{n:"Scalability",def:"the solution adapts to changing usage and can scale up or down",ex:"An online ticket platform copes with a sudden surge in traffic.",ask:"Asked in 2024"},
+ sec:{n:"Security",def:"the solution protects data and is resilient to hacking and other threats",ex:"Online banking uses two-factor authentication.",ask:"Asked in 2024"},
+ rob:{n:"Robustness",def:"the system keeps working reliably, with few bugs or crashes",ex:"A weather app keeps working with saved data when the signal drops.",ask:"Not yet asked in past papers"},
+ cost:{n:"Cost",def:"development and running stay within the budget",ex:"A start-up uses open-source tools to stay within its budget.",ask:"Not yet asked in past papers"}
+};
+var R2=[
+ {txt:"Every payslip from Hollin Payroll (fictional) shows the right pay for the hours and rate entered.",a:"func",o:["func","perf","rob","cost"],clue:"the question is whether the results are correct."},
+ {txt:"On the Pennant Print order page, search results appear in under two seconds.",a:"perf",o:["use","perf","sec","func"],clue:"the question is how quickly the task is done."},
+ {txt:"First-time users complete check-in on a Skyline Airport (fictional) kiosk without any help.",a:"use",o:["scale","use","rob","cost"],clue:"the question is how easy it is for the intended users."},
+ {txt:"Marlow Theatre (fictional) sells tickets for a hit show. The website copes with ten times the normal visitors, then shrinks back.",a:"scale",o:["perf","sec","scale","use"],clue:"the system adapts as the number of users goes up and down."},
+ {txt:"Tidewater Bank (fictional) asks for a second code before showing the balance.",a:"sec",o:["sec","rob","use","func"],clue:"the system protects data from unauthorised access."},
+ {txt:"A weather app keeps working, using saved data, when the phone loses signal.",a:"rob",o:["func","rob","perf","scale"],clue:"the system keeps operating reliably when something goes wrong."},
+ {txt:"A start-up builds its customer database with free open-source software to stay inside a £5,000 budget.",a:"cost",o:["cost","scale","sec","use"],clue:"the question is about staying inside the budget."},
+ {txt:"The new stock system processes the daily sales file in two minutes. The old one took two hours.",a:"perf",o:["func","perf","rob","cost"],clue:"the improvement is in how quickly the task is completed."},
+ {txt:"Customers keep phoning Pennant Print because they cannot find the checkout button.",a:"use",o:["use","func","sec","scale"],clue:"the intended users cannot easily work out how to use it."}
+];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+function mk(prompt,opts,exp){ return makeQ(prompt,opts,exp); }
+var S={ r1:{idx:0,iq:[],nq:[],phase:0}, r2:{idx:0,qs:[]} };
+ITEMS.forEach(function(it){
+  var os=["N","B","C","D"].map(function(k){ return O(CHOICE[k],k===it.a,k===it.a?"":(it.why[k]||"")); });
+  S.r1.iq.push(mk("Does this part of the design have a problem?",os,it.model));
+});
+NAMEQ.forEach(function(n,i){
+  var order=[[0,1,2,3],[1,3,0,2],[3,2,1,0]][i];
+  var os=order.map(function(j){ var o=NOPT[j]; return O(o.t,o.k===n.g,o.k===n.g?"":(o.k==="X"?"Running the finished program is testing. A design review happens before the program is built, on the design documents.":"That task is: "+TASKS[o.k].toLowerCase())); });
+  S.r1.nq.push(mk("“"+n.plain+".” Which design review task is this?",os,TASKS[n.g]));
+});
+R2.forEach(function(s){
+  var os=s.o.map(function(id){ return O(CRIT[id].n,id===s.a,id===s.a?"":CRIT[id].n+" means "+CRIT[id].def+". Here, "+s.clue); });
+  S.r2.qs.push(mk("Which evaluation criterion is this?",os,CRIT[s.a].n+": "+CRIT[s.a].def+". ("+CRIT[s.a].ask+".)"));
+});
+
+/* =====================================================================
+   ROUND 1
+   ===================================================================== */
+function s1(){ var m=0; S.r1.iq.concat(S.r1.nq).forEach(function(q){ if(q.st.first)m++; }); return m; }
+function specCard(){
+  var d=h("details",{open:true,class:"card"},h("summary",null,h("b",null,"Pennant Print specification (fictional online print shop)")));
+  var ul=h("ul",{style:"margin:.5em 0 .2em 1.1em;padding:0"});
+  SPEC.forEach(function(s){ ul.append(h("li",null,h("b",null,s[0]+" "),s[1])); });
+  d.append(ul,h("p",{class:"muted"},h("b",null,"Customers and demand: "),PROFILE));
+  return d;
+}
+function logR1(){
+  var L=["REVIEW BOARD · ROUND 1 · Spot the gap (Pennant Print is fictional)","","Design review findings:"];
+  ITEMS.forEach(function(it,i){ var q=S.r1.iq[i]; if(!q.st.done) return;
+    L.push(it.id+": "+it.txt);
+    L.push("   "+(it.a==="N"?"No problem: ":"Problem: ")+it.model);
+    if(it.a!=="N") L.push("   Review task: "+TASKS[it.a]);
+    L.push("");
+  });
+  L.push("Right first time: "+s1()+"/"+(ITEMS.length+NAMEQ.length));
+  L.push("");
+  L.push("Three tasks of a design review (2017 Q10, 3 marks):");
+  L.push("1. "+TASKS.B); L.push("2. "+TASKS.C); L.push("3. "+TASKS.D);
+  L.push("A design review happens before the build, on the design documents. Testing happens after the build.");
+  return L.join("\n");
+}
+function round1(root){
+  var r=S.r1, nI=ITEMS.length, nN=NAMEQ.length;
+  root.append(h("div",{class:"card hero"},h("div",null,h("h2",null,"Round 1: Spot the gap"),h("span",{class:"muted"},"You are the review board. Compare each part of the design with the specification.")),h("div",{class:"score"},"Score: "+s1()+"/"+(nI+nN))));
+  if(r.phase===0){
+    root.append(specCard(),progress(r.idx,nI));
+    var c=h("div",{class:"card"});
+    c.append(h("h2",null,"Design pack item "+(r.idx+1)+" of "+nI));
+    c.append(h("div",{class:"bubble you",style:"font-style:normal"},h("span",{class:"tag"},"Design says"),ITEMS[r.idx].txt));
+    c.append(renderQ(S.r1.iq[r.idx],draw));
+    if(S.r1.iq[r.idx].st.done){ c.append(h("div",{class:"btnrow"},h("button",{class:"btn",type:"button",onclick:function(){ if(r.idx===nI-1){ r.phase=1; r.idx=0; } else r.idx++; draw(); window.scrollTo(0,0); }},r.idx===nI-1?"Now name the review tasks":"Next item"))); }
+    root.append(c); return;
+  }
+  if(r.phase===1){
+    root.append(progress(r.idx,nN));
+    var c2=h("div",{class:"card"});
+    c2.append(h("h2",null,"Name the review tasks ("+(r.idx+1)+" of "+nN+")"));
+    c2.append(h("p",{class:"muted"},"You have just carried out three kinds of check. Match each one to its mark-scheme wording."));
+    c2.append(renderQ(S.r1.nq[r.idx],draw));
+    if(S.r1.nq[r.idx].st.done){ c2.append(h("div",{class:"btnrow"},h("button",{class:"btn",type:"button",onclick:function(){ if(r.idx===nN-1){ r.phase=2; } else r.idx++; draw(); window.scrollTo(0,0); }},r.idx===nN-1?"Finish":"Next task"))); }
+    root.append(c2); return;
+  }
+  root.append(h("div",{class:"card"},h("h2",null,"Round 1 complete: "+s1()+" out of "+(nI+nN)+" first time"),
+    h("p",null,"A design review checks the design documents before the program is built. It is not the same as testing, which comes after. Copy your step-log into your notes."),
+    copyBox(logR1()),
+    h("div",{class:"btnrow"},h("button",{class:"btn ghost",type:"button",onclick:function(){ r.phase=0; r.idx=0; draw(); }},"Review the items"),h("a",{class:"btn",href:"#round2",style:"text-decoration:none"},"Go to round 2"))));
+}
+
+/* =====================================================================
+   ROUND 2
+   ===================================================================== */
+function s2(){ return S.r2.qs.filter(function(q){return q.st.first;}).length; }
+function logR2(){
+  var L=["REVIEW BOARD · ROUND 2 · Evaluate it","" ];
+  R2.forEach(function(s,i){ var q=S.r2.qs[i]; if(!q.st.done) return;
+    var c=CRIT[s.a];
+    L.push((i+1)+". "+c.n+(q.st.first?" [right first time]":" [not first time]"));
+    L.push("   Situation: "+s.txt);
+    L.push("   Meaning (1): "+c.n+" means "+c.def+".");
+    L.push("   Example (1): "+c.ex);
+    L.push("");
+  });
+  L.push("Right first time: "+s2()+"/"+R2.length);
+  L.push(""); L.push("Exam pattern (2024 Q6, 2 marks each): say what the criterion means (1), then give a suitable example (1). Past papers have asked functionality, performance, usability, scalability and security.");
+  return L.join("\n");
+}
+function round2(root){
+  var r=S.r2, total=R2.length;
+  root.append(h("div",{class:"card hero"},h("div",null,h("h2",null,"Round 2: Evaluate it"),h("span",{class:"muted"},"Match each situation to the criterion it shows. First try counts.")),h("div",{class:"score"},"Score: "+s2()+"/"+total)));
+  if(r.idx>=total){
+    root.append(h("div",{class:"card"},h("h2",null,"Round 2 complete: "+s2()+" out of "+total+" first time"),
+      h("p",null,"Now cover the screen and say what usability, performance, scalability and security each mean, with an example. Copy your step-log into your notes."),
+      copyBox(logR2()),
+      h("div",{class:"btnrow"},h("button",{class:"btn ghost",type:"button",onclick:function(){ r.idx=0; draw(); }},"Review the questions"))));
+    return;
+  }
+  root.append(progress(r.idx,total));
+  var s=R2[r.idx], q=r.qs[r.idx];
+  var c=h("div",{class:"card"});
+  c.append(h("h2",null,"Question "+(r.idx+1)+" of "+total));
+  c.append(h("p",{class:"scen"},s.txt));
+  c.append(renderQ(q,draw));
+  if(q.st.done){ c.append(h("div",{class:"btnrow"},h("button",{class:"btn",type:"button",onclick:function(){ r.idx++; draw(); window.scrollTo(0,0); }},r.idx===total-1?"Finish":"Next question"))); }
+  root.append(c);
+}
+
+/* =====================================================================
+   ROUTER AND THEME
+   ===================================================================== */
+var ROUNDS=[["round1","Round 1: Spot the gap",round1],["round2","Round 2: Evaluate it",round2]];
+function current(){ var k=(location.hash||"").replace("#",""); for(var i=0;i<ROUNDS.length;i++){ if(ROUNDS[i][0]===k) return i; } return 0; }
+function draw(){
+  var i=current(), tabs=document.getElementById("tabs"), app=document.getElementById("app");
+  clearEl(tabs);
+  ROUNDS.forEach(function(r,k){ tabs.append(h("a",{href:"#"+r[0],"aria-current":k===i?"page":false},r[1])); });
+  clearEl(app); ROUNDS[i][2](app);
+}
+window.addEventListener("hashchange",function(){draw();window.scrollTo(0,0);});
+(function(){
+  var root=document.documentElement, btn=document.getElementById("themeBtn");
+  var dark=false; try{ dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches; }catch(e){}
+  function apply(){ if(dark) root.setAttribute("data-theme","dark"); else root.removeAttribute("data-theme"); btn.textContent=dark?"Light mode":"Dark mode"; }
+  btn.addEventListener("click",function(){ dark=!dark; apply(); });
+  apply();
+})();
+draw();
+</script>
+</body>
+</html>
