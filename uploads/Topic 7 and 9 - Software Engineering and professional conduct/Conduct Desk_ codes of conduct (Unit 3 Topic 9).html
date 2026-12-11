@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conduct Desk</title>
+<style>
+/* Layout idea: a navy header with three round tabs, one working panel below, a copyable step-log at the foot of each round. */
+:root {
+  --bg: #f8f3f6;
+  --surface: #ffffff;
+  --ink: #1b2438;
+  --muted: #566077;
+  --line: #e0d3dc;
+  --navy: #2b1a33;
+  --accent: #d4688a;
+  --accent-ink: #2a0f1a;
+  --good: #1d7451;
+  --good-bg: #e3f4ec;
+  --bad: #a93428;
+  --bad-bg: #fbe8e5;
+  --code-bg: #f0e7ee;
+  --focus: #2f55a0;
+  --font-head: Cambria, "Iowan Old Style", Georgia, serif;
+  --font-body: Calibri, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1020; --surface: #261830; --ink: #e8ecf6; --muted: #a2adc4; --line: #43304d;
+    --navy: #150c1a; --good: #5cc99b; --good-bg: #12352a; --bad: #ff9187; --bad-bg: #3b1d1b;
+    --code-bg: #1e1226; --focus: #8fb0f0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1020; --surface: #261830; --ink: #e8ecf6; --muted: #a2adc4; --line: #43304d;
+  --navy: #150c1a; --good: #5cc99b; --good-bg: #12352a; --bad: #ff9187; --bad-bg: #3b1d1b;
+  --code-bg: #1e1226; --focus: #8fb0f0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+header { background: var(--navy); color: #fff; padding: 14px 16px 0; }
+.bar { max-width: 860px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.brand { display: flex; flex-direction: column; flex: 1 1 220px; }
+.brand h1 { font-size: 1.5rem; }
+.brand span { font-size: 0.85rem; color: #c9d2e6; }
+.theme-btn { background: transparent; border: 1px solid #5d6b8d; color: #fff; border-radius: 8px; padding: 6px 12px; }
+.theme-btn:hover { border-color: var(--accent); }
+nav { max-width: 860px; margin: 12px auto 0; display: flex; gap: 4px; }
+nav a { flex: 1 1 0; min-width: 0; text-align: center; text-decoration: none; color: #c9d2e6; padding: 10px 8px; border-radius: 10px 10px 0 0; font-weight: 600; font-size: 0.95rem; border: 1px solid transparent; border-bottom: 0; }
+nav a small { display: block; font-weight: 400; font-size: 0.78rem; }
+nav a[aria-current="page"] { background: var(--bg); color: var(--ink); }
+nav a.done::after { content: " (done)"; font-weight: 400; font-size: 0.78rem; }
+
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+.round { display: none; flex-direction: column; gap: 16px; }
+.round.active { display: flex; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.card.locked { opacity: 0.55; }
+.intro h2 { font-size: 1.35rem; margin-bottom: 6px; }
+.intro p { margin: 4px 0; }
+.tag { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 0.8rem; padding: 2px 10px; border-radius: 99px; margin-right: 6px; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.step-no { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; display: grid; place-items: center; }
+.step-head h3 { font-size: 1.1rem; }
+.scorebar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); background: transparent; }
+.dot.cur { border-color: var(--accent); }
+.dot.ok { background: var(--good); border-color: var(--good); }
+.dot.retry { background: var(--bad); border-color: var(--bad); }
+
+.q-text { font-weight: 600; margin: 0 0 10px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .letter { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--code-bg); font-weight: 700; display: grid; place-items: center; font-size: 0.9rem; }
+.opt.right { border-color: var(--good); background: var(--good-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt:disabled { cursor: default; }
+.fb { margin: 6px 0 0 36px; font-size: 0.95rem; }
+.fb.right { color: var(--good); }
+.fb.wrong { color: var(--bad); }
+.fb strong { font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.btn { background: var(--navy); color: #fff; border: 1px solid var(--navy); border-radius: 8px; padding: 8px 16px; font-weight: 600; }
+.btn:hover:not(:disabled) { background: var(--focus); border-color: var(--focus); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.alt { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.sim { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sim .pane { background: var(--code-bg); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.sim .pane h4 { margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.sim .event { grid-column: 1 / -1; }
+.when { display: inline-block; font-family: var(--font-mono); background: var(--navy); color: #fff; padding: 1px 8px; border-radius: 6px; font-size: 0.85rem; margin-right: 6px; }
+.code { font-family: var(--font-mono); font-size: 0.9rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .hl { background: rgba(212,104,138,0.3); border-radius: 3px; }
+.code .lost { background: var(--bad-bg); color: var(--bad); border-radius: 3px; }
+.hist { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px; }
+.hist li { display: flex; gap: 8px; align-items: baseline; }
+.hist .v { font-family: var(--font-mono); font-weight: 700; flex: none; min-width: 2.6em; }
+.verdict { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--code-bg); }
+
+.picks { display: flex; flex-direction: column; gap: 8px; }
+.pick { text-align: left; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; width: 100%; }
+.pick .box { flex: none; width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: 5px; margin-top: 2px; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; }
+.pick[aria-pressed="true"] { border-color: var(--accent); }
+.pick[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pick[aria-pressed="true"] .box::after { content: "\2713"; }
+.pick.right { border-color: var(--good); background: var(--good-bg); }
+.pick.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.pick.missed { border-style: dashed; }
+.pick:disabled { cursor: default; }
+.pick .fb { margin: 4px 0 0; }
+
+.log textarea { width: 100%; min-height: 150px; font-family: var(--font-mono); font-size: 0.85rem; background: var(--code-bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
+.copied { color: var(--good); font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 16px 24px; }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .sim { grid-template-columns: 1fr; }
+  nav a small { display: none; }
+  .fb { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.opts.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.fbarea { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.fbarea .fb { margin: 0; }
+.ide { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ide .ln { display: flex; align-items: stretch; font-family: var(--font-mono); font-size: 0.92rem; }
+.ide .ln.cur { background: rgba(212,104,138,0.28); }
+.ide .gut { flex: none; width: 34px; border: 0; background: transparent; position: relative; padding: 0; border-right: 1px solid var(--line); }
+.ide .gut::before { content: ""; position: absolute; left: 10px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid transparent; }
+.ide .gut:hover::before { border-color: var(--muted); }
+.ide .gut.bp::before { background: var(--bad); border-color: var(--bad); }
+.ide .no { flex: none; width: 28px; text-align: right; color: var(--muted); padding: 2px 6px 2px 0; }
+.ide .tx { padding: 2px 0 2px 8px; white-space: pre; overflow-x: auto; min-width: 0; }
+.dbg { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+.watch table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.9rem; }
+.watch td, .watch th { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.watch th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--font-body); }
+@media (max-width: 560px) { .dbg { grid-template-columns: 1fr; } .opts.grid { grid-template-columns: 1fr 1fr; } }
+
+.incident { background: var(--code-bg); border-left: 5px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.incident .stagepill { display: inline-block; font-size: 0.78rem; font-weight: 700; background: var(--navy); color: #fff; border-radius: 99px; padding: 1px 10px; margin-bottom: 4px; }
+.incident p { margin: 2px 0 0; }
+.chosen { margin: 8px 0 0; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><h1>Conduct Desk</h1><span>Unit 3 &middot; Topic 9 &middot; Codes of conduct (9.1.1)</span></div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  </div>
+  <nav aria-label="Rounds">
+    <a href="#round1" id="nav1">Round 1<small>Spot the breach</small></a>
+    <a href="#round2" id="nav2">Round 2<small>Monitor it</small></a>
+  </nav>
+</header>
+
+<main>
+  <section class="round" id="round1" aria-labelledby="r1h">
+    <div class="card intro">
+      <h2 id="r1h"><span class="tag">Round 1</span>Spot the breach</h2>
+      <p>Brindle Software is a <strong>fictional</strong> company. Its code of conduct follows the British Computer Society (BCS). Eight things happen at different stages of a project. For each one, first say what standard is broken, then name the principle it belongs to. Work in pairs.</p>
+      <p class="note">If a code of conduct is broken, action can be taken against the employee for breach of contract, using the disciplinary procedure the code lays out. First try counts for your score. A wrong answer tells you why, then you try again.</p>
+    </div>
+    <div class="card"><div id="r1quiz"></div></div>
+    <div class="card log" id="r1log"></div>
+  </section>
+
+  <section class="round" id="round2" aria-labelledby="r2h">
+    <div class="card intro">
+      <h2 id="r2h"><span class="tag">Round 2</span>Monitor it</h2>
+      <p>A code of conduct says staff are monitored, and why. Match each method, and what a code should say about monitoring.</p>
+      <p class="note">First try counts. Read the feedback on every wrong answer.</p>
+    </div>
+    <div class="card"><div id="r2quiz"></div></div>
+    <div class="card log" id="r2log"></div>
+  </section>
+</main>
+<footer>Brindle Software is a fictional company. Standards follow the 2022 Q13 mark scheme and your Topic 9 notes.</footer>
+
+<script>
+(function () {
+  "use strict";
+  var LETTERS = ["A", "B", "C", "D", "E", "F", "G"];
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    if (attrs) { for (var k in attrs) { if (k === "class") n.className = attrs[k]; else if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); } }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function $(id) { return document.getElementById(id); }
+
+  /* theme */
+  var themeBtn = $("themeBtn");
+  function currentTheme() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t) return t;
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  function paintTheme() { themeBtn.textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode"; }
+  try { var saved = localStorage.getItem("cd-theme"); if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved); } catch (e) {}
+  themeBtn.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("cd-theme", next); } catch (e) {}
+    paintTheme();
+  });
+  paintTheme();
+
+  /* step-log */
+  function makeLog(container, buildText) {
+    var ta = el("textarea", { id: container.id + "-text", readonly: "readonly", "aria-label": "Step-log text" });
+    var status = el("span", { class: "note", role: "status" });
+    var btn = el("button", { class: "btn", type: "button", id: container.id + "-copy" }, "Copy step-log");
+    btn.addEventListener("click", function () {
+      ta.focus(); ta.select();
+      var done = function () { status.className = "copied"; status.textContent = "Copied. Paste it into your notes."; };
+      var fail = function () { status.className = "note"; status.textContent = "Select the text above and copy it with Ctrl+C."; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(done, function () { try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); } }); }
+        else { document.execCommand("copy") ? done() : fail(); }
+      } catch (e) { fail(); }
+    });
+    clear(container);
+    container.appendChild(el("h3", { text: "Your step-log", style: "font-size:1.1rem;margin-bottom:6px" }));
+    container.appendChild(el("p", { class: "note", text: "It builds as you answer. Copy it into your notes when you finish." }));
+    container.appendChild(ta);
+    container.appendChild(el("div", { class: "row" }, btn, status));
+    return function refresh() { ta.value = buildText(); };
+  }
+
+  /* quiz engine */
+  function Quiz(root, questions, opts) {
+    opts = opts || {};
+    var state = { i: 0, first: [], solved: [] };
+    questions.forEach(function (_, k) { state.first[k] = null; state.solved[k] = false; });
+    function score() { return state.first.filter(function (x) { return x === true; }).length; }
+    function dotsFill(dots) {
+      clear(dots);
+      questions.forEach(function (_, k) {
+        var cls = "dot";
+        if (state.solved[k]) cls += state.first[k] ? " ok" : " retry";
+        if (k === state.i) cls += " cur";
+        dots.appendChild(el("span", { class: cls }));
+      });
+    }
+    function render() {
+      clear(root);
+      var total = questions.length;
+      var dots = el("div", { class: "dots", "aria-hidden": "true" }); dotsFill(dots);
+      root.appendChild(el("div", { class: "scorebar" },
+        el("span", { class: "note" }, "Question " + Math.min(state.i + 1, total) + " of " + total),
+        dots,
+        el("strong", { id: root.id + "-score" }, "First try: " + score() + "/" + total)));
+      if (state.i >= total) {
+        root.appendChild(el("div", { class: "verdict", id: root.id + "-done" }, "All " + total + " answered. First-try score: " + score() + "/" + total + ". Copy your step-log below."));
+        var rb = el("button", { class: "btn alt", type: "button", id: root.id + "-reset" }, "Start again");
+        rb.addEventListener("click", reset);
+        root.appendChild(el("div", { class: "row" }, rb));
+        return;
+      }
+      var q = questions[state.i];
+      if (q.ctx) root.appendChild(el("div", { class: "incident" }, el("span", { class: "stagepill" }, q.ctx.stage), el("p", {}, q.ctx.text)));
+      if (q.code) root.appendChild(el("pre", { class: "code", style: "margin-top:10px;padding:8px 10px;background:var(--code-bg);border-radius:8px" }, q.code));
+      root.appendChild(el("p", { class: "q-text", id: root.id + "-q", style: "margin-top:12px" }, q.q));
+      var list = el("div", { class: "opts" + (opts.grid ? " grid" : "") });
+      var area = opts.grid ? el("div", { class: "fbarea" }) : null;
+      q.opts.forEach(function (o, k) {
+        var b = el("button", { class: "opt", type: "button", id: root.id + "-o" + k, "data-ok": o.ok ? "1" : "0" },
+          el("span", { class: "letter" }, LETTERS[k]), el("span", {}, o.t));
+        b.addEventListener("click", function () { choose(k, b, list, area, dots); });
+        list.appendChild(el("div", {}, b));
+      });
+      root.appendChild(list);
+      if (area) root.appendChild(area);
+      root.appendChild(el("div", { class: "row", id: root.id + "-nextrow" }));
+    }
+    function choose(k, btn, list, area, dots) {
+      var q = questions[state.i];
+      if (state.solved[state.i]) return;
+      var o = q.opts[k];
+      var holder = area || btn.parentNode;
+      if (o.ok) {
+        if (state.first[state.i] === null) state.first[state.i] = true;
+        state.solved[state.i] = true;
+        btn.classList.add("right");
+        holder.appendChild(el("p", { class: "fb right" }, el("strong", {}, "Correct. "), o.fb || ""));
+        Array.prototype.forEach.call(list.querySelectorAll("button"), function (x) { x.disabled = true; });
+        var last = state.i === questions.length - 1;
+        var nb = el("button", { class: "btn go", type: "button", id: root.id + "-next" }, last ? "Finish" : "Next question");
+        nb.addEventListener("click", function () { state.i++; render(); update(); if (opts.onAdvance) opts.onAdvance(state); });
+        $(root.id + "-nextrow").appendChild(nb); nb.focus();
+      } else {
+        state.first[state.i] = false;
+        btn.classList.add("wrong"); btn.disabled = true;
+        holder.appendChild(el("p", { class: "fb wrong" }, el("strong", {}, "Not quite. "), o.fb || ""));
+      }
+      dotsFill(dots);
+      $(root.id + "-score").textContent = "First try: " + score() + "/" + questions.length;
+      update();
+    }
+    function reset() { state.i = 0; questions.forEach(function (_, k) { state.first[k] = null; state.solved[k] = false; }); render(); update(); }
+    function update() { if (opts.onChange) opts.onChange(state, score()); }
+    render();
+    return { state: state, score: score, total: questions.length };
+  }
+
+  /* ---------- ROUND 1 ---------- */
+  var STD = {
+    due:   { t: "Act with due regard for others, with no discrimination", about: "treating people with due regard and without discrimination" },
+    brib:  { t: "Reject bribery, and never offer it", about: "rejecting bribery and unethical inducements" },
+    comp:  { t: "Only take on work within your competence, and do not overpromise", about: "doing only work you are competent to do, and not claiming skills you lack" },
+    coi:   { t: "Avoid conflicts of interest", about: "avoiding situations where a personal interest conflicts with your employer's" },
+    priv:  { t: "Show due regard for privacy and security", about: "protecting people's privacy and security" },
+    conf:  { t: "Do not disclose confidential information for personal gain", about: "keeping confidential information private and not using it for personal gain" },
+    enc:   { t: "Encourage others in their professional development", about: "helping colleagues to develop their skills" },
+    impr:  { t: "Seek to improve professional standards", about: "keeping up with and improving professional standards" }
+  };
+  var PRIN = {
+    pi:  { t: "Public interest", sum: "due regard for public health, privacy, security, the environment and the wellbeing of others, with no discrimination" },
+    ci:  { t: "Professional competence and integrity", sum: "working within your competence, not claiming skill you do not have, and rejecting bribery" },
+    dra: { t: "Duty to relevant authority", sum: "avoiding conflicts of interest, accepting responsibility for your work, and not disclosing confidential information for personal gain" },
+    dp:  { t: "Duty to the profession", sum: "upholding the reputation of the BCS, encouraging others' professional development, and improving professional standards" }
+  };
+  var COST = " If Brindle's code is broken, action can be taken against the employee for breach of contract, using the disciplinary procedure the code lays out.";
+  var INC = [
+    { stage: "Analysis", text: "In a requirements meeting at a client's office, a Brindle analyst jokes that 'older staff will never cope with computers', and decides not to interview them.", std: "due", others: ["comp", "conf", "enc"], pos: 2, prin: "pi", porder: ["ci", "dra", "pi", "dp"] },
+    { stage: "Analysis", text: "A Brindle manager offers the client's purchasing officer a free holiday if the client chooses Brindle for the contract.", std: "brib", others: ["coi", "due", "impr"], pos: 0, prin: "ci", porder: ["ci", "pi", "dp", "dra"] },
+    { stage: "Analysis and design", text: "Brindle's bid manager promises a client a full booking system in three weeks. Nobody on the team has built one before.", std: "comp", others: ["brib", "impr", "priv"], pos: 3, prin: "ci", porder: ["dp", "dra", "pi", "ci"] },
+    { stage: "Design", text: "A Brindle designer picks a supplier owned by her brother for the project, and tells nobody.", std: "coi", others: ["conf", "brib", "comp"], pos: 1, prin: "dra", porder: ["pi", "dra", "ci", "dp"] },
+    { stage: "Design", text: "To save time, a Brindle designer plans to store customers' passwords as plain text in the database.", std: "priv", others: ["due", "comp", "coi"], pos: 2, prin: "pi", porder: ["dra", "dp", "pi", "ci"] },
+    { stage: "Testing", text: "A Brindle tester copies a client's customer list and offers it to a marketing company for money.", std: "conf", others: ["coi", "brib", "priv"], pos: 0, prin: "dra", porder: ["dra", "ci", "pi", "dp"],
+      extra: " Some mark schemes file confidentiality under integrity. The 2022 mark scheme files it under duty to relevant authority, so name the standard and the principle." },
+    { stage: "Testing", text: "A senior Brindle tester refuses to show juniors how the test tool works, and mocks anyone who asks.", std: "enc", others: ["impr", "due", "comp"], pos: 3, prin: "dp", porder: ["pi", "ci", "dp", "dra"] },
+    { stage: "All stages", text: "Brindle has not updated its working methods for years. When new standards appear in the industry, the team says 'we have always done it this way'.", std: "impr", others: ["enc", "comp", "priv"], pos: 1, prin: "dp", porder: ["dp", "dra", "ci", "pi"] }
+  ];
+  var r1Qs = [];
+  var order = ["A", "B", "C", "D"];
+  INC.forEach(function (inc, n) {
+    var keys = inc.others.slice(); keys.splice(inc.pos, 0, inc.std);
+    r1Qs.push({
+      ctx: { stage: "Incident " + (n + 1) + " of 8 · " + inc.stage + " stage (the setting)", text: inc.text },
+      q: "Step A. What standard has been broken?",
+      log: "Incident " + (n + 1) + " (" + inc.stage + "): the standard broken is \"" + STD[inc.std].t + "\", which belongs to the principle of " + PRIN[inc.prin].t.toLowerCase() + ".",
+      opts: keys.map(function (k) {
+        var good = k === inc.std;
+        return { t: STD[k].t, ok: good, fb: good ? "Yes: this is about " + STD[k].about + "."  : "That standard is about " + STD[k].about + ". Look again at what the person actually did." };
+      })
+    });
+    r1Qs.push({
+      ctx: { stage: "Incident " + (n + 1) + " of 8 · " + inc.stage + " stage (the setting)", text: inc.text },
+      q: "Step B. Which principle of the BCS code does that standard belong to?",
+      log: null,
+      opts: inc.porder.map(function (k) {
+        var good = k === inc.prin;
+        return { t: PRIN[k].t, ok: good, fb: good ? PRIN[k].t + " covers " + PRIN[k].sum + "." + (inc.extra || "") + COST : "Not that one. " + PRIN[k].t + " covers " + PRIN[k].sum + ". The standard in this incident sits under a different principle." };
+      })
+    });
+  });
+  var r1 = null;
+  var r1Refresh = makeLog($("r1log"), function () {
+    var lines = ["Conduct Desk, Round 1: Spot the breach (Brindle Software is fictional)"];
+    if (!r1) return lines.join("\n");
+    INC.forEach(function (inc, n) {
+      var a = 2 * n, b = 2 * n + 1;
+      if (r1.state.solved[a] && r1.state.solved[b]) {
+        lines.push(r1Qs[a].log + (r1.state.first[a] && r1.state.first[b] ? " (first try)" : " (after a retry)"));
+      } else if (r1.state.solved[a]) {
+        lines.push("Incident " + (n + 1) + " (" + inc.stage + "): the standard broken is \"" + STD[inc.std].t + "\".");
+      }
+    });
+    if (r1.state.i >= r1Qs.length) lines.push("If a code of conduct is broken, action can be taken against the employee for breach of contract, using the disciplinary procedure the code lays out.");
+    lines.push("First-try score: " + r1.score() + "/" + r1Qs.length);
+    return lines.join("\n");
+  });
+  r1 = Quiz($("r1quiz"), r1Qs, { onChange: function () { r1Refresh(); markDone(); } });
+  r1Refresh();
+
+  /* ---------- ROUND 2 ---------- */
+  function mq(q, correct, opts, log) {
+    return { q: q, log: log, opts: opts.map(function (o, k) { return { t: o[0], ok: k === correct, fb: o[1] }; }) };
+  }
+  var r2Qs = [
+    mq("Brindle wants to spot unusual activity, such as a sudden jump in the data leaving its network. Which method does that?", 2, [
+      ["Email monitoring", "Email monitoring checks messages for data leaks, phishing and malware. It does not measure the traffic on the network."],
+      ["Application monitoring", "Application monitoring checks software licences and unauthorised installs."],
+      ["Network traffic analysis", "It monitors data packets and bandwidth to detect unusual activity."],
+      ["Web usage monitoring", "Web usage monitoring tracks the websites visited and the downloads."]],
+      "Network traffic analysis monitors data packets and bandwidth to detect unusual activity."),
+    mq("Brindle wants to check for sensitive data leaks, phishing and malware in staff messages.", 0, [
+      ["Email monitoring", "It checks for sensitive data leaks, phishing and malware."],
+      ["Network traffic analysis", "That watches packets and bandwidth, not the content of messages."],
+      ["Web usage monitoring", "That tracks sites visited and downloads, not messages."],
+      ["Application monitoring", "That checks software licensing and installs."]],
+      "Email monitoring checks for sensitive data leaks, phishing and malware."),
+    mq("Brindle wants to track the websites staff visit and the files they download, to prevent misuse.", 3, [
+      ["Application monitoring", "That checks licensing and unauthorised installs, not the websites visited."],
+      ["Email monitoring", "That checks messages for leaks, phishing and malware."],
+      ["Network traffic analysis", "That looks at packets and bandwidth, not which sites were visited."],
+      ["Web usage monitoring", "It tracks the websites visited and downloads to prevent misuse."]],
+      "Web usage monitoring tracks the websites visited and the downloads, to prevent misuse."),
+    mq("Brindle wants to make sure its software is properly licensed and that nobody installs programs without permission.", 1, [
+      ["Web usage monitoring", "That tracks websites visited and downloads."],
+      ["Application monitoring", "It ensures compliance with software licensing and prevents unauthorised installs."],
+      ["Email monitoring", "That checks messages, not installed software."],
+      ["Network traffic analysis", "That watches packets and bandwidth."]],
+      "Application monitoring ensures compliance with software licensing and prevents unauthorised installs."),
+    mq("What should Brindle's code of conduct say about monitoring?", 3, [
+      ["Nothing. Staff should not know they are being monitored.", "Staying silent is the opposite of transparency."],
+      ["That monitoring happens only when an employee breaks the code.", "Monitoring is routine, to check compliance. The code should say that it happens."],
+      ["That monitoring replaces the need for a code of conduct.", "Monitoring checks that the code is followed. It does not replace it."],
+      ["That employees are informed about the monitoring policies and the reasons for them.", "This is transparency: employees are told what is monitored, and why."]],
+      "A code should be transparent: employees are informed about the monitoring policies and the reasons for them."),
+    mq("Why does a code of conduct also include training and awareness?", 2, [
+      ["To replace disciplinary procedures.", "Disciplinary procedures are still laid out in the code. Training does not replace them."],
+      ["To let staff skip the monitoring.", "Training does not remove the monitoring."],
+      ["To educate staff on the responsible use of systems and on security.", "Regular sessions teach staff how to use systems responsibly and keep them secure."],
+      ["To make monitoring unnecessary.", "Monitoring still checks that the code is followed."]],
+      "Training and awareness are regular sessions that educate staff on the responsible use of systems and on security.")
+  ];
+  var r2 = null;
+  var r2Refresh = makeLog($("r2log"), function () {
+    var lines = ["Conduct Desk, Round 2: Monitor it (Brindle Software is fictional)"];
+    if (!r2) return lines.join("\n");
+    r2Qs.forEach(function (q, k) { if (r2.state.solved[k]) lines.push((k + 1) + ". " + q.log + (r2.state.first[k] ? " (first try)" : " (after a retry)")); });
+    lines.push("First-try score: " + r2.score() + "/" + r2Qs.length);
+    return lines.join("\n");
+  });
+  r2 = Quiz($("r2quiz"), r2Qs, { onChange: function () { r2Refresh(); markDone(); } });
+  r2Refresh();
+
+  function markDone() {
+    var d1 = r1 && r1.state.i >= r1Qs.length;
+    var d2 = r2 && r2.state.i >= r2Qs.length;
+    $("nav1").classList.toggle("done", !!d1); $("nav2").classList.toggle("done", !!d2);
+  }
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    if (h !== "round2") h = "round1";
+    ["round1", "round2"].forEach(function (id, k) {
+      $(id).classList.toggle("active", id === h);
+      var a = $("nav" + (k + 1));
+      if (id === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
