@@ -21,14 +21,18 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Light and dark themes, responsive layout, keyboard and screen-reader support | Everywhere |
 
 **Revision content is written only from the lessons** (slides, starters, interactive activities and exit
-tickets), one course topic at a time, and is **ordered by specification entry**. So far, Unit 1 Topics 1–4 and Unit 3 Topics 1–4:
+tickets), one course topic at a time, and is **ordered by specification entry**. So far, Unit 1 Topics 1–8 and Unit 3 Topics 1–4:
 
 | Topic | Lessons | Spec entries | Notes | Flashcards | Questions | Exam-style | Tracing |
 |---|---|---|---|---|---|---|---|
 | Unit 1 · 1 Hardware and communication | 1–4 | 1.1.1–1.8.1 | 35 | 57 | 59 | 15 | 1 |
 | Unit 1 · 2 Logical operations | 1–4 | 2.1.1–2.1.3 | 17 | 25 | 33 | 8 | 2 |
 | Unit 1 · 3 Data transmission | 1–2 | 3.1.1–3.2.3 | 15 | 23 | 23 | 8 | 0 |
-| Unit 1 · 4 Data representation and data types | 1–3 | 4.1.1–4.4.5 | 20 | 27 | 43 | 9 | 3 |
+| Unit 1 · 4 Data representation and data types | 1–4 | 4.1.1–4.4.5 | 26 | 36 | 58 | 12 | 4 |
+| Unit 1 · 5 Data structures | 1–2 | 5.1.1–5.1.5 | 14 | 24 | 40 | 9 | 5 |
+| Unit 1 · 6 Organisation of data | 1–3 | 6.1.1–6.1.9 | 18 | 25 | 34 | 11 | 4 |
+| Unit 1 · 7 Database systems | 1–2 | 7.1.1–7.1.4 | 10 | 15 | 22 | 6 | 3 |
+| Unit 1 · 8 The operating system | 1–2 | 8.1.1–8.4.1 | 14 | 22 | 24 | 6 | 1 |
 | Unit 3 · 1 Data structures | 1–3 | 1.1.1–1.1.4 | 20 | 29 | 35 | 12 | 5 |
 | Unit 3 · 2 Logical operations | 1–3 | 2.1.1–2.1.3 | 14 | 21 | 30 | 10 | 4 |
 | Unit 3 · 3 Algorithms and programs | 1–10 | 3.1.1–3.10.1 | 50 | 64 | 103 | 24 | 9 |
@@ -37,7 +41,7 @@ tickets), one course topic at a time, and is **ordered by specification entry**.
 Flashcards include the Welsh key terms where the slides give them (terms marked as draft or “verify” on the
 slides are left out). Exam-style questions are original practice questions modelled on the lessons' exit
 tickets; past-paper questions are not copied. Students can revise the whole topic, one lesson, or one
-specification entry, and quiz on any of them. Lessons not yet uploaded (Unit 1 Topic 3 Lesson 3, Unit 1 Topic 4 Lesson 4)
+specification entry, and quiz on any of them. Lessons not yet uploaded (Unit 1 Topic 3 Lesson 3, Unit 1 Topic 8 Lesson 3)
 show as “coming soon”, and the A-level preview material in Topic 4 (shifts) is not included.
 
 Other topics show their lessons and resources, with revision marked “coming soon” until it is written.
@@ -277,7 +281,7 @@ If a page still looks out of date, a hard refresh (Ctrl + Shift + R, or Cmd + Sh
   stop). A correct answer written in an unexpected form (for example a different notation) may be marked
   wrong, so explanations always show the accepted answer.
 - Progress is per device and per browser (see above).
-- Revision content has been written for Unit 1 Topics 1–4 and Unit 3 Topics 1–4 so far. Other topics show their lessons and
+- Revision content has been written for Unit 1 Topics 1–8 and Unit 3 Topics 1–4 so far. Other topics show their lessons and
   resources, with revision “coming soon”. The Unit 2 and Unit 5 practical components have no content yet.
 
 ## Still to be tested

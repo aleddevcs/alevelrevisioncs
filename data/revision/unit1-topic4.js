@@ -1,6 +1,6 @@
 /*
  * Revision: Unit 1, Topic 4 – Data representation and data types.
- * Written only from the Topic 4 lesson resources (resources/unit1/topic4), Lessons 1–3: the slides,
+ * Written only from the Topic 4 lesson resources (resources/unit1/topic4), Lessons 1–4: the slides,
  * notes and practice pages. Items are in specification order; every item has `spec` and `lesson`.
  * The A-level preview on shifts is not included (it is not on the AS paper).
  */
@@ -11,12 +11,13 @@ RS.content.registerTopic({
   title: 'Data representation and data types',
   icon: 'binary',
   colour: 'teal',
-  summary: 'Bits, bytes and words; binary and hexadecimal conversions; sign and magnitude and two’s complement; binary addition, subtraction and overflow; truncation and rounding errors; floating point form.',
-  keywords: ['bit', 'byte', 'word', 'nibble', 'binary', 'denary', 'hexadecimal', 'hex', 'place value', 'sign and magnitude', 'two’s complement', 'negative numbers', 'binary addition', 'carry', 'overflow', 'subtraction', 'binary point', 'truncation', 'rounding', 'absolute error', 'relative error', 'floating point', 'mantissa', 'exponent', 'normalised', 'range', 'precision'],
+  summary: 'Bits, bytes and words; binary and hexadecimal conversions; sign and magnitude and two’s complement; binary addition, subtraction and overflow; truncation and rounding errors; floating point form; character sets (ASCII, extended ASCII and Unicode); primitive data types and their storage.',
+  keywords: ['bit', 'byte', 'word', 'nibble', 'binary', 'denary', 'hexadecimal', 'hex', 'place value', 'sign and magnitude', 'two’s complement', 'negative numbers', 'binary addition', 'carry', 'overflow', 'subtraction', 'binary point', 'truncation', 'rounding', 'absolute error', 'relative error', 'floating point', 'mantissa', 'exponent', 'normalised', 'range', 'precision', 'character set', 'ASCII', 'extended ASCII', 'Unicode', 'UTF-8', 'code point', 'data type', 'Boolean', 'character', 'string', 'integer', 'real', 'storage requirements'],
   specRefs: [
     'Lesson 1 – 4.1.1 bit, byte and word; 4.1.2 binary and hexadecimal; 4.4.2 negative numbers',
     'Lesson 2 – 4.4.1 binary arithmetic and overflow; 4.4.5 truncation and rounding',
-    'Lesson 3 – 4.4.3 floating point form; 4.4.4 converting and comparing integer and floating point'
+    'Lesson 3 – 4.4.3 floating point form; 4.4.4 converting and comparing integer and floating point',
+    'Lesson 4 – 4.2.1 and 4.2.2 characters and character sets; 4.3.1 and 4.3.2 primitive data types and their storage'
   ],
 
   /* =================================================================== NOTES */
@@ -63,6 +64,77 @@ RS.content.registerTopic({
         '<strong>Denary → hex:</strong> divide by 16 and write down the remainders; read them from the bottom up. 200 ÷ 16 = 12 r 8 → C8.',
         '<strong>Hex → denary:</strong> multiply the left digit by 16 and add the right digit. 7E = 7 × 16 + 14 = 126.',
         'If you get stuck, go via binary.'
+      ]
+    },
+    /* ---------- 4.2.1 ---------- */
+    {
+      spec: '4.2.1', lesson: 4,
+      heading: 'How characters are stored',
+      points: [
+        'A <strong>character set</strong> maps every character (letter, digit, symbol or control code) to its own unique binary number.',
+        '“Characters are stored in binary” is not enough for the mark – say that <strong>each character is mapped to its own binary code</strong>.',
+        'In ASCII, A = 65 (01000001) and B = 66, so the capital letters follow on in order. Lower case starts at a = 97 (01100001).',
+        'Each lower-case letter is its capital + 32, so only one bit changes between upper and lower case.',
+        'The digits are characters too: “0” = 48 (00110000), up to “9” = 57. A space is 32 (00100000).'
+      ]
+    },
+    {
+      spec: '4.2.1', lesson: 4,
+      heading: 'Characters versus numbers',
+      points: [
+        'The <strong>character</strong> “7” is stored as its ASCII code, 55 = 00110111.',
+        'The <strong>integer</strong> 7 is stored as plain binary, 00000111.',
+        'Strings are joined, not added: “12” + “3” gives “123”. As integers, 12 + 3 = 15.',
+        'So store a value as a number only if you need to do arithmetic with it.'
+      ]
+    },
+    /* ---------- 4.2.2 ---------- */
+    {
+      spec: '4.2.2', lesson: 4,
+      heading: 'Standardised character sets',
+      points: [
+        'Standard character sets mean different computers use the same codes, so text can be shared and read the same way everywhere.',
+        '<strong>ASCII:</strong> 7 bits, 2<sup>7</sup> = 128 characters – English letters, digits, punctuation and control codes. Usually stored in a byte.',
+        '<strong>Extended ASCII:</strong> 8 bits, 256 characters – adds accented letters and symbols. There are several versions and none covers every language.',
+        '<strong>Unicode:</strong> over a million code points, covering every writing system (including Chinese script) and emojis. UTF-8 uses 1 to 4 bytes per character.',
+        'Welsh needs Unicode: ŵ (code point 373) and ŷ (375) are not in ASCII or the common Western extended ASCII set. In UTF-8 each takes 2 bytes, so “Dŵr” takes 4 bytes.'
+      ]
+    },
+    /* ---------- 4.3.1 ---------- */
+    {
+      spec: '4.3.1', lesson: 4,
+      heading: 'The five primitive data types',
+      points: [
+        '<strong>Boolean:</strong> only True or False, e.g. isMember = True.',
+        '<strong>Character:</strong> a single letter, digit or symbol, e.g. ‘B’.',
+        '<strong>String:</strong> a sequence of characters, e.g. “BOB”.',
+        '<strong>Integer:</strong> a whole number, positive or negative, e.g. 42 or −5.',
+        '<strong>Real:</strong> a number with a fractional part, e.g. 3.14.'
+      ]
+    },
+    /* ---------- 4.3.2 ---------- */
+    {
+      spec: '4.3.2', lesson: 4,
+      heading: 'Storage requirements',
+      points: [
+        '<strong>Boolean:</strong> 1 bit. (In practice a program often uses a byte, because memory is addressed in bytes – but write 1 bit in the exam.)',
+        '<strong>Character:</strong> 8 bits (1 byte) in ASCII.',
+        '<strong>String:</strong> 8 bits × the number of characters. “BOB” = 3 × 8 = 24 bits (3 bytes).',
+        '<strong>Integer:</strong> 16 bits for a short integer (32 or 64 bits are also used). A 16-bit two’s complement integer holds −32,768 to 32,767.',
+        '<strong>Real:</strong> 32 or 64 bits, stored in floating point form.',
+        'Using 7-bit ASCII (7 bits per character) is also accepted, as long as you use it consistently.'
+      ]
+    },
+    {
+      spec: '4.3.2', lesson: 4,
+      heading: 'Choosing a data type',
+      points: [
+        'Ask: is it only true or false? Will you do arithmetic with it? Is it whole or fractional? Does it have leading zeros, spaces or symbols?',
+        '<strong>Phone number → string:</strong> it has a leading 0, may contain spaces or +, and you never do arithmetic with it.',
+        '<strong>Age in years → integer:</strong> a whole number used in calculations.',
+        '<strong>Price → real:</strong> it has a fractional part.',
+        '<strong>Is a member? → Boolean:</strong> only True or False.',
+        '<strong>Grade (A to E) → character:</strong> a single character.'
       ]
     },
     /* ---------- 4.4.1 ---------- */
@@ -236,6 +308,8 @@ RS.content.registerTopic({
   /* ===================================================== MISCONCEPTIONS (from the lessons) */
   misconceptions: [
     { spec: '4.1.1', lesson: 1, wrong: 'A word is just a group of bits.', right: 'A word is the number of bits the CPU can manipulate as a single unit – typically 32 or 64 bits.' },
+    { spec: '4.2.1', lesson: 4, wrong: 'The character “7” and the number 7 are stored the same way.', right: 'The character “7” is stored as its ASCII code 55 (00110111); the integer 7 is plain binary 00000111.' },
+    { spec: '4.3.2', lesson: 4, wrong: 'A phone number is a number, so store it as an integer.', right: 'Store it as a string: it has a leading 0, may contain spaces or +, and you never do arithmetic with it.' },
     { spec: '4.4.1', lesson: 2, wrong: 'The carry out of the left-hand bit when subtracting by adding means overflow.', right: 'When subtracting with two’s complement, the carry beyond the word size is normal and is discarded.' },
     { spec: '4.4.2', lesson: 1, wrong: 'To make a negative two’s complement number, just flip the bits.', right: 'Flip every bit and then add 1 (or copy up to and including the first 1 from the right, then flip the rest).' },
     { spec: '4.4.5', lesson: 2, wrong: 'Truncation and rounding give the same answer.', right: 'Truncation just cuts digits off, so the number moves towards zero. Rounding goes to the nearest value, so it is usually more accurate.' }
@@ -244,6 +318,9 @@ RS.content.registerTopic({
   /* ===================================================== EXAM TECHNIQUE (from the lessons) */
   examTips: [
     { spec: '4.1.2', lesson: 1, text: 'Always write all 8 bits, including leading 0s, and show your place-value working.' },
+    { spec: '4.2.2', lesson: 4, text: 'When asked about Unicode, say it is a standard (so text can be transferred and read meaningfully between systems) and that it has a much larger range of characters than ASCII.' },
+    { spec: '4.3.1', lesson: 4, text: 'Give an example for each data type you name, e.g. real: 3.14.' },
+    { spec: '4.3.2', lesson: 4, text: 'Be consistent: use 8 bits per character all the way through (or 7 bits all the way through) and show the multiplication.' },
     { spec: '4.4.1', lesson: 2, text: 'Show a labelled carry row in every binary addition – a correct answer without it can lose a mark.' },
     { spec: '4.4.1', lesson: 2, text: 'If the answer does not fit, say so in full: “an overflow error has occurred”.' },
     { spec: '4.4.4', lesson: 3, text: 'Check the mantissa and exponent sizes in the question before you start – they change from paper to paper.' },
@@ -263,6 +340,15 @@ RS.content.registerTopic({
     { id: 'u1t4-412-fc4', spec: '4.1.2', lesson: 1, front: 'Denary → hex method?', back: 'Divide by 16, write down the remainders, and read them from the bottom up.' },
     { id: 'u1t4-412-fc5', spec: '4.1.2', lesson: 1, front: 'Hex digits A–F in denary?', back: 'A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.' },
     /* 4.4.1 */
+    { id: 'u1t4-421-fc1', spec: '4.2.1', lesson: 4, front: 'What does a character set do?', back: 'It maps every character to its own unique binary number.' },
+    { id: 'u1t4-421-fc2', spec: '4.2.1', lesson: 4, front: 'ASCII codes for A, a, “0” and space?', back: 'A = 65, a = 97, “0” = 48, space = 32.' },
+    { id: 'u1t4-421-fc3', spec: '4.2.1', lesson: 4, front: 'Character “7” vs integer 7?', back: '“7” is ASCII 55 = 00110111. The integer 7 = 00000111.' },
+    { id: 'u1t4-422-fc1', spec: '4.2.2', lesson: 4, front: 'ASCII: bits and characters?', back: '7 bits, 128 characters (English letters, digits, punctuation, control codes).' },
+    { id: 'u1t4-422-fc2', spec: '4.2.2', lesson: 4, front: 'Extended ASCII: bits and characters?', back: '8 bits, 256 characters – adds accented letters and symbols, but several versions exist and none covers every language.' },
+    { id: 'u1t4-422-fc3', spec: '4.2.2', lesson: 4, front: 'Unicode?', back: 'A standard with over a million code points covering every writing system and emojis. UTF-8 uses 1 to 4 bytes per character.' },
+    { id: 'u1t4-431-fc1', spec: '4.3.1', lesson: 4, front: 'The five primitive data types?', back: 'Boolean, character, string, integer, real.' },
+    { id: 'u1t4-432-fc1', spec: '4.3.2', lesson: 4, front: 'Storage of each primitive data type?', back: 'Boolean 1 bit; character 8 bits; string 8 bits × number of characters; integer 16 bits (short); real 32 or 64 bits.' },
+    { id: 'u1t4-432-fc2', spec: '4.3.2', lesson: 4, front: 'Range of a 16-bit (short) integer?', back: '−32,768 to 32,767 in two’s complement.' },
     { id: 'u1t4-441-fc1', spec: '4.4.1', lesson: 2, front: '1 + 1 and 1 + 1 + 1 in binary?', back: '1 + 1 = 0 carry 1. 1 + 1 + 1 = 1 carry 1.' },
     { id: 'u1t4-441-fc2', spec: '4.4.1', lesson: 2, front: 'What is overflow?', back: 'The result is too big for the bits available – e.g. it needs a ninth bit, or in two’s complement two positives give a negative.' },
     { id: 'u1t4-441-fc3', spec: '4.4.1', lesson: 2, front: 'How do you subtract in binary?', back: 'Add the two’s complement of the number being subtracted, and discard the carry beyond the word size.' },
@@ -357,6 +443,119 @@ RS.content.registerTopic({
       answer: 0,
       feedback: ['', 'The computer still stores everything in binary.', 'The value takes the same number of bits either way.', 'The same value is stored whichever way it is written.'],
       explanation: 'One hex digit stands for four bits, so hex is shorter, easier for people to read and convert, and leads to fewer mistakes.'
+    },
+    /* ---------- 4.2.1 ---------- */
+    {
+      id: 'u1t4-421-q1', spec: '4.2.1', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'Which statement best describes how a computer stores text?',
+      options: ['Each character is mapped to its own unique binary code by a character set', 'Each word is converted to hexadecimal', 'Letters are stored as pictures of the characters', 'Each character is stored as its position in the alphabet'],
+      answer: 0,
+      feedback: ['', 'Hexadecimal is only a shorthand for writing binary; text is not stored word by word.', 'Characters are stored as codes, not images.', 'The codes do not start at 1 – in ASCII, A is 65.'],
+      explanation: 'A character set gives every character a unique binary number, and that number is what is stored.'
+    },
+    {
+      id: 'u1t4-421-q2', spec: '4.2.1', lesson: 4, type: 'input', skill: 'application',
+      question: 'In ASCII, “A” is 65. What is the denary code for “K”?',
+      accept: ['75'],
+      explanation: 'K is the 11th letter, 10 places after A: 65 + 10 = 75.'
+    },
+    {
+      id: 'u1t4-421-q3', spec: '4.2.1', lesson: 4, type: 'input', skill: 'application',
+      question: '“K” is 75 in ASCII. What is the denary code for lower-case “k”?',
+      accept: ['107'],
+      explanation: 'Each lower-case letter is its capital + 32: 75 + 32 = 107.'
+    },
+    {
+      id: 'u1t4-421-q4', spec: '4.2.1', lesson: 4, type: 'input', skill: 'application',
+      question: '“0” is 48 in ASCII. Give the 8-bit binary code for the character “4”.',
+      accept: ['00110100'],
+      ignoreSpaces: true,
+      explanation: '“4” = 48 + 4 = 52 = 32 + 16 + 4 = 00110100. Compare the integer 4, which is 00000100.'
+    },
+    {
+      id: 'u1t4-421-q5', spec: '4.2.1', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'A program stores <code>price</code> as the string “4” and <code>tax</code> as the string “2”, then joins them with +. What is the result?',
+      options: ['“42”', '6', '“6”', '42'],
+      answer: 0,
+      feedback: ['', 'That is what you would get if they were integers.', 'Strings are joined, not added.', 'The result is still a string, not the number forty-two.'],
+      explanation: 'Joining the strings “4” and “2” gives the string “42”. Only integers would add to give 6.'
+    },
+    /* ---------- 4.2.2 ---------- */
+    {
+      id: 'u1t4-422-q1', spec: '4.2.2', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'How many different characters can extended ASCII represent?',
+      options: ['256', '128', '255', 'Over a million'],
+      answer: 0,
+      feedback: ['', '128 is standard 7-bit ASCII.', 'There are 256 codes, from 0 to 255.', 'That is Unicode.'],
+      explanation: 'Extended ASCII uses 8 bits, so it has 2<sup>8</sup> = 256 codes.'
+    },
+    {
+      id: 'u1t4-422-q2', spec: '4.2.2', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'A social media app is used in China, Wales and France, and users send emojis. Why should it use Unicode?',
+      options: ['Unicode covers every writing system and emojis, and is a standard every device reads the same way', 'Unicode always uses fewer bytes than ASCII', 'Unicode uses only 7 bits, so it is faster', 'Unicode encrypts the messages'],
+      answer: 0,
+      feedback: ['', 'UTF-8 uses 1 to 4 bytes per character, so some characters take more space.', 'That is ASCII.', 'A character set is not encryption.'],
+      explanation: 'ASCII has only 128 characters (English). Unicode has over a million code points, including Chinese script, Welsh letters such as ŵ and ŷ, and emojis.'
+    },
+    {
+      id: 'u1t4-422-q3', spec: '4.2.2', lesson: 4, type: 'input', skill: 'application',
+      question: 'In UTF-8, ordinary English letters take 1 byte and ŷ (code point 375) takes 2 bytes. How many bytes does the Welsh word “Tŷ” take?',
+      accept: ['3', '3 bytes'],
+      explanation: 'T = 1 byte, ŷ = 2 bytes: 1 + 2 = 3 bytes.'
+    },
+    /* ---------- 4.3.1 ---------- */
+    {
+      id: 'u1t4-431-q1', spec: '4.3.1', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'Which value is a real?',
+      options: ['−0.75', '−75', '‘Q’', 'False'],
+      answer: 0,
+      feedback: ['', 'A whole number is an integer, even when it is negative.', 'A single letter is a character.', 'False is a Boolean.'],
+      explanation: 'A real is a number with a fractional part, such as −0.75.'
+    },
+    {
+      id: 'u1t4-431-q2', spec: '4.3.1', lesson: 4, type: 'mcq', skill: 'recall',
+      question: 'What is the difference between a character and a string?',
+      options: ['A character is a single letter, digit or symbol; a string is a sequence of characters', 'A character can only be a letter; a string can hold digits', 'A string can only hold one word; a character can hold several', 'There is no difference'],
+      answer: 0,
+      feedback: ['', 'A character can be a digit or symbol too, e.g. ‘7’ or ‘?’.', 'It is the other way round, and a string can hold spaces.', 'A character holds exactly one character.'],
+      explanation: 'Character: one letter, digit or symbol (e.g. ‘B’). String: a sequence of characters (e.g. “BOB”).'
+    },
+    /* ---------- 4.3.2 ---------- */
+    {
+      id: 'u1t4-432-q1', spec: '4.3.2', lesson: 4, type: 'input', skill: 'application',
+      question: 'How many bits are needed to store the string “Tenby” in 8-bit ASCII?',
+      accept: ['40', '40 bits'],
+      explanation: '5 characters × 8 bits = 40 bits (5 bytes).'
+    },
+    {
+      id: 'u1t4-432-q2', spec: '4.3.2', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'Which data type is most suitable for a mobile number such as 07700 900123?',
+      options: ['String', 'Integer', 'Real', 'Character'],
+      answer: 0,
+      feedback: ['', 'An integer would lose the leading 0 and cannot hold the space, and you never do arithmetic with it.', 'It has no fractional part, and it is not used in calculations.', 'It is more than one character.'],
+      explanation: 'String: it has a leading 0, may contain spaces or +, and no arithmetic is done with it.'
+    },
+    {
+      id: 'u1t4-432-q3', spec: '4.3.2', lesson: 4, type: 'mcq', skill: 'technique',
+      question: 'In the exam, what storage requirement should you give for a Boolean?',
+      options: ['1 bit', '1 byte', '2 bits', '16 bits'],
+      answer: 0,
+      feedback: ['', 'A program often uses a byte in practice, but a Boolean only needs 1 bit – write 1 bit in the exam.', 'Two values (True or False) only need one bit.', 'That is a short integer.'],
+      explanation: 'A Boolean has only two values, so it needs 1 bit.'
+    },
+    {
+      id: 'u1t4-432-q4', spec: '4.3.2', lesson: 4, type: 'input', skill: 'application',
+      question: 'What is the largest value a 16-bit (short) two’s complement integer can hold?',
+      accept: ['32767', '32,767'],
+      explanation: '2<sup>15</sup> − 1 = 32,767. The range is −32,768 to 32,767.'
+    },
+    {
+      id: 'u1t4-432-q5', spec: '4.3.2', lesson: 4, type: 'mcq', skill: 'application',
+      question: 'A weather station records the temperature, e.g. 21.5 °C. Which data type and storage is most suitable?',
+      options: ['Real, 32 bits', 'Integer, 16 bits', 'String, 8 bits per character', 'Character, 8 bits'],
+      answer: 0,
+      feedback: ['', 'An integer would lose the .5.', 'Temperatures are used in calculations, so store them as numbers.', 'A character holds only one symbol.'],
+      explanation: 'The value has a fractional part, so use a real (32 or 64 bits, stored in floating point form).'
     },
     /* ---------- 4.4.1 ---------- */
     {
@@ -630,6 +829,38 @@ RS.content.registerTopic({
       technique: 'Show the place-value or division working for each conversion.'
     },
     {
+      id: 'u1t4-422-e1', spec: '4.2.2', lesson: 4, marks: 3,
+      question: 'An online shop sells to customers in Japan, Greece and the UK. Explain why its website stores product names using Unicode rather than ASCII.',
+      markPoints: [
+        'ASCII uses 7 bits, so it only has 128 characters – mainly English letters, digits and punctuation.',
+        'Unicode has a much larger range (over a million code points), so it can store Japanese and Greek characters (and symbols such as emojis).',
+        'Unicode is a standard, so the text is transferred and displayed meaningfully on any customer’s device.',
+        'Extended ASCII (256 characters) is still not enough for every language.'
+      ],
+      technique: 'Compare the size of each character set, and say that Unicode is a standard.'
+    },
+    {
+      id: 'u1t4-432-e1', spec: '4.3.2', lesson: 4, marks: 4,
+      question: 'A library system stores the following data about each book. State the most suitable data type for each item and justify your choice.',
+      context: '<ul><li>ISBN, e.g. 0-14-044913-6</li><li>Number of copies owned</li><li>Late fine owed, e.g. 1.20</li><li>Is the book on loan?</li></ul>',
+      markPoints: [
+        'ISBN: string – it contains hyphens, may start with 0, and no arithmetic is done with it.',
+        'Number of copies: integer – a whole number that may be used in calculations.',
+        'Late fine: real – it has a fractional part.',
+        'On loan: Boolean – only True or False.'
+      ],
+      technique: 'One mark per item needs both the data type and a reason.'
+    },
+    {
+      id: 'u1t4-432-e2', spec: '4.3.2', lesson: 4, marks: 2,
+      question: 'A shop gives every product a code that is exactly 6 characters long, stored in 8-bit ASCII. Calculate the storage needed for 500 product codes. Give your answer in bytes.',
+      markPoints: [
+        'One code = 6 × 8 = 48 bits (6 bytes).',
+        '500 × 6 = 3000 bytes (24,000 bits).'
+      ],
+      technique: 'Show each step: characters × bits per character, then × the number of items.'
+    },
+    {
       id: 'u1t4-441-e1', spec: '4.4.1', lesson: 2, marks: 3,
       question: 'Add the unsigned 8-bit numbers <code>11010010</code> and <code>01011001</code>. Show your working and comment on the result.',
       markPoints: [
@@ -703,6 +934,20 @@ RS.content.registerTopic({
 
   /* ================================================================= TRACING */
   traces: [
+    {
+      id: 'u1t4-421-t1', spec: '4.2.1', lesson: 4,
+      title: 'Text to ASCII: “Cat”',
+      intro: '<p>Encode the word “Cat” in 8-bit ASCII. Use A = 65 and a = 97, count on through the alphabet, then convert each code to binary.</p>',
+      code: 'A = 65, a = 97. Letters follow on in alphabetical order.',
+      columns: ['Character', 'Denary code', '8-bit binary'],
+      rows: [
+        ['C', '67', '01000011'],
+        ['a', '97', '01100001'],
+        ['t', '116', '01110100']
+      ],
+      given: [[0, 0], [1, 0], [2, 0]],
+      explanation: 'C = 65 + 2 = 67 = 64 + 2 + 1. a = 97 = 64 + 32 + 1. t = 97 + 19 = 116 = 64 + 32 + 16 + 4. “Cat” takes 3 × 8 = 24 bits.'
+    },
     {
       id: 'u1t4-412-t1', spec: '4.1.2', lesson: 1,
       title: 'Denary to binary: 150',
