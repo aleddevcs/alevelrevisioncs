@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter Recap</title>
+<meta name="claude:search" content="A seven-question starter recap for A Level Computer Science students on version management, IDE debugging tools, CASE tools, codes of conduct and employee monitoring. Eight-minute timer, first-try scoring, feedback on every wrong answer. Navy and amber, light and dark themes.">
+<style>
+/* Plan: same navy and amber look as the Topic 8 tools. One column of seven questions, sticky side panel with the timer and a Keep this in mind box. */
+:root{--bg:#F4F6FA;--surface:#FFFFFF;--ink:#1B2A4A;--muted:#566177;--line:#D5DBE7;--accent:#F2A900;--accent-ink:#1B2A4A;--navy:#1B2A4A;--navy-ink:#FFFFFF;--tint:#EAEEF6;--good:#2E7D5B;--good-bg:#E3F3EB;--bad:#B83A2E;--bad-bg:#FBE9E6;--term-bg:#0B1220;--term-ink:#DCE6F5;--display:Cambria,"Iowan Old Style","Palatino Linotype",serif;--body:Calibri,"Segoe UI",system-ui,sans-serif;--mono:Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:var(--navy-ink);padding:18px 16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:30px;line-height:1.1}
+header p{margin:4px 0 0;font-size:15px;opacity:.9}
+#theme{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding-top:22px;padding-bottom:40px}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.layout aside{order:-1}}
+main h2{font-size:26px;margin-bottom:6px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.card[hidden]{display:none}
+.card h3{font-size:19px;margin-bottom:8px}
+.prompt{margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{background:var(--good-bg);border-color:var(--good)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);opacity:.85}
+.opt:disabled{cursor:default}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:16px}
+.fb.bad{background:var(--bad-bg)}
+.fb.good{background:var(--good-bg)}
+.fb:empty{display:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px;background:var(--tint)}
+.small{font-size:14px;color:var(--muted)}
+.big{font-size:34px;font-family:var(--display);font-variant-numeric:tabular-nums;margin:0}
+aside{position:sticky;top:12px;display:grid;gap:16px}
+@media (max-width:860px){aside{position:static}}
+aside .card{margin:0}
+aside h2{font-size:21px;margin-bottom:6px}
+#clock{font:700 44px/1 var(--display);font-variant-numeric:tabular-nums;margin:2px 0 6px}
+#clock.low{color:var(--bad)}
+#bar{height:8px;border-radius:99px;background:var(--tint);overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
+#prog{margin:10px 0 0}
+.kim{background:var(--tint);border-color:var(--accent)}
+.kim ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
+.spot{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.spot p{margin:0;font-weight:700}
+.miss{margin:8px 0 0;padding-left:20px;font-size:16px}
+</style>
+<header><div class="wrap"><div><h1>Starter Recap</h1><p>Unit 3 · Topics 7 and 9 · Software tools and codes of conduct. Fernhollow Games is a fictional company.</p></div><button id="theme" type="button" aria-label="Switch between light and dark">Dark mode</button></div></header>
+<div class="wrap layout">
+<main id="main"></main>
+<aside>
+<div class="card"><h2>Time left</h2><div id="clock" role="timer" aria-live="off">8:00</div><div id="bar" aria-hidden="true"><i></i></div><p class="small" id="prog">0 of 7 answered</p></div>
+<div class="card spot"><p>Your teacher is spot-checking your 2017 Q12 and 2024 Q8 [12] homework now.</p></div>
+<div class="card kim"><h2>Keep this in mind</h2><ul><li>Answer from memory first. Do not open your notes.</li><li>Only first-try answers score, so think before you click.</li><li>Read the feedback on a wrong answer. It is revision too.</li><li>Later today: an interpreter stops at the faulty line. Think of stepping and breakpoints in an IDE.</li></ul></div>
+</aside>
+</div>
+<script>
+(function(){
+"use strict";
+var LOCK={},TOTAL=7,LIMIT=480,left=LIMIT,timer=null;
+function h(tag,attrs){var e=document.createElement(tag),i,k,c;attrs=attrs||{};for(k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}for(i=2;i<arguments.length;i++){c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c);}return e;}
+function opt(text,correct,fb){return {text:text,correct:!!correct,fb:fb};}
+function score(){var n=0,id;for(id in LOCK){if(LOCK[id].solved&&LOCK[id].first)n++;}return n;}
+function answered(){var n=0,id;for(id in LOCK){if(LOCK[id].solved)n++;}return n;}
+function pad(n){return n<10?"0"+n:""+n;}
+function tick(){var c=document.getElementById("clock"),b=document.querySelector("#bar i");if(left>0)left--;c.textContent=Math.floor(left/60)+":"+pad(left%60);c.className=left<=120?"low":"";b.style.transform="scaleX("+(left/LIMIT)+")";if(left===0){clearInterval(timer);c.textContent="Time";document.getElementById("prog").textContent="Time is up. Finish the question you are on.";}}
+function setProg(){if(left>0)document.getElementById("prog").textContent=answered()+" of "+TOTAL+" answered";}
+
+var Q=[
+ {id:"q1",tag:"Version management",prompt:"A new feature introduces errors and the software becomes corrupt. Which feature of version management lets the team go back to a stable version?",topic:"version management (rollback)",
+  options:[opt("Branching",0,"Branching lets developers work independently away from the main line. It does not undo changes."),opt("Merging",0,"Merging combines changes from one branch into another. It does not undo them."),opt("Rollback",1),opt("Committing",0,"A commit records the staged changes and a message in the history. It saves a version rather than restoring one.")],
+  explain:"Rollback returns the software to a previous, stable version, undoing the recent changes that caused the problem."},
+ {id:"q2",tag:"Version management",prompt:"Several developers work on one project at the same time without overwriting each other's work. Which two features make this possible?",topic:"version management (branching and merging)",
+  options:[opt("Rollback and commit",0,"Those save and restore versions. Neither keeps two developers' work apart or brings it back together."),opt("Branching and merging",1),opt("Debugging and tracing",0,"Those are IDE tools for finding errors. They do not manage who changes which code."),opt("Linking and loading",0,"Those are utilities that join and load compiled code. They are not part of version management.")],
+  explain:"Developers branch to work independently, then merge their branches back into one unified history."},
+ {id:"q3",tag:"IDE debugging tools",prompt:"Execution pauses at a line the programmer chose in advance, so they can inspect registers, memory and files. Which debugging tool is this?",topic:"IDE debugging tools (breakpoints)",
+  options:[opt("Variable watch",0,"A variable watch keeps updating the values of variables as the code runs. It does not pause the program at a chosen line."),opt("Memory inspector",0,"A memory inspector displays the contents of a section of memory. It does not pause execution."),opt("Breakpoint",1),opt("Syntax error detection",0,"That highlights syntax errors before the code is translated. Nothing is running yet.")],
+  explain:"A breakpoint pauses the execution of code at a preset position, so the programmer can inspect the test environment."},
+ {id:"q4",tag:"Software packages and stages",prompt:"Which type of CASE tool supports planning, analysis and design, for example by drawing class, sequence and activity diagrams before coding begins?",topic:"CASE tools across the stages",
+  options:[opt("Lower CASE tools",0,"Lower CASE tools support implementation, with debuggers, breakpoints and step-through execution."),opt("Upper CASE tools",1),opt("An emulator",0,"An emulator provides an environment to run an app when a physical device is not available. It is not a design tool."),opt("A loader",0,"A loader puts previously compiled code into memory. It has no part in planning or design.")],
+  explain:"Upper CASE tools support the planning, analysis and design stages, with UML diagrams that show structure, behaviour and process flow."},
+ {id:"q5",tag:"Codes of conduct",prompt:"The British Computer Society (BCS) code of conduct is built on four key principles. Which of these is one of them?",topic:"codes of conduct (BCS principles)",
+  options:[opt("Duty to shareholders",0,"The fourth principle is duty to the profession, and another is duty to the relevant authority. Shareholders are not named."),opt("Public interest",1),opt("Maximising company profit",0,"The BCS principles are about standards and integrity, not profit."),opt("Speed of delivery",0,"Not one of the four. The principles are public interest, professional competence and integrity, duty to the relevant authority and duty to the profession.")],
+  explain:"The four principles are public interest, professional competence and integrity, duty to the relevant authority and duty to the profession."},
+ {id:"q6",tag:"Codes of conduct and stages",prompt:"During design and testing, employees must not disclose confidential information. What do many software companies include in employment contracts to cover this?",topic:"codes of conduct (confidentiality)",
+  options:[opt("A service level agreement",0,"A service level agreement sets out the service a supplier promises. It is not about keeping information secret."),opt("A software licence",0,"A licence covers how software may be used, not what an employee may disclose."),opt("A non-disclosure agreement",1),opt("A version log",0,"A version log records changes to code. It does not bind an employee to confidentiality.")],
+  explain:"A non-disclosure agreement in the employment contract stops confidential information being disclosed, particularly in design and testing."},
+ {id:"q7",tag:"Monitoring compliance",prompt:"A company analyses the data packets moving across its network to understand user activity and spot security threats. Which method of monitoring is this?",topic:"monitoring employees (network traffic)",
+  options:[opt("Email monitoring",0,"Email monitoring checks emails to prevent disclosure of sensitive information and to detect viruses and phishing."),opt("Web usage monitoring",0,"Web usage monitoring tracks internet use, to prevent access to inappropriate content and to manage downloads."),opt("Application usage monitoring",0,"That checks software use for licensing compliance and stops unauthorised installations."),opt("Network traffic analysis",1)],
+  explain:"Network traffic analysis examines the data packets on the network to understand user activity and identify potential security threats."}
+];
+
+function makeQ(q,n,onSolved){
+  var st=LOCK[q.id]||(LOCK[q.id]={wrong:[],solved:false,first:false});
+  var fb=h("p",{class:"fb",role:"status"}),opts=h("div",{class:"opts"}),btns=[];
+  q.options.forEach(function(o,i){
+    var b=h("button",{type:"button",class:"opt"},o.text);btns.push(b);
+    b.addEventListener("click",function(){
+      if(st.solved)return;
+      if(o.correct){st.solved=true;st.first=st.wrong.length===0;b.classList.add("good");btns.forEach(function(x){x.disabled=true;});fb.className="fb good";fb.textContent=(st.first?"Correct on the first try. ":"Correct. ")+q.explain;setProg();onSolved();}
+      else{st.wrong.push(i);b.classList.add("bad");b.disabled=true;fb.className="fb bad";fb.textContent="Not quite. "+o.fb+" Try again.";}
+    });
+    opts.appendChild(b);
+  });
+  return h("section",{class:"card"},h("span",{class:"tag"},"Question "+n+" of "+TOTAL+" · "+q.tag),h("p",{class:"prompt"},q.prompt),opts,fb);
+}
+function build(){
+  var m=document.getElementById("main");
+  m.appendChild(h("h2",{},"Seven questions on last lesson"));
+  m.appendChild(h("p",{class:"lede"},"Version management, IDE tools, CASE tools, codes of conduct and monitoring. Eight minutes, no notes. A wrong answer explains itself."));
+  var fin=h("section",{class:"card",hidden:"hidden"});
+  function check(){
+    if(Q.every(function(q){return LOCK[q.id]&&LOCK[q.id].solved;})){
+      fin.hidden=false;fin.innerHTML="";fin.appendChild(h("h3",{},"Starter complete"));fin.appendChild(h("p",{class:"big"},score()+" / "+TOTAL));
+      var miss=Q.filter(function(q){return !LOCK[q.id].first;});
+      if(miss.length){fin.appendChild(h("p",{class:"small",style:"margin:6px 0 0"},"Topics to revisit before the assessment:"));var ul=h("ul",{class:"miss"});miss.forEach(function(q){ul.appendChild(h("li",{},q.topic));});fin.appendChild(ul);}
+      else fin.appendChild(h("p",{class:"small",style:"margin:6px 0 0"},"All seven first time. Nothing to revisit from this recap."));
+      clearInterval(timer);
+    }
+  }
+  Q.forEach(function(q,i){m.appendChild(makeQ(q,i+1,check));});
+  m.appendChild(fin);
+}
+var tb=document.getElementById("theme");
+function isDark(){var r=document.documentElement,a=r.getAttribute("data-theme");return a==="dark"||(!a&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
+function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t);tb.textContent=isDark()?"Light mode":"Dark mode";}
+tb.addEventListener("click",function(){var t=isDark()?"light":"dark";applyTheme(t);try{localStorage.setItem("starter-theme",t);}catch(e){}});
+try{var sv=localStorage.getItem("starter-theme");if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}
+applyTheme();build();timer=setInterval(tick,1000);
+window.__st={LOCK:LOCK,score:score,tick:function(n){var i;for(i=0;i<n;i++)tick();}};
+})();
+</script>
+</body>
+</html>

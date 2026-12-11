@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compile Pipeline</title>
+<meta name="claude:search" content="An interactive practice tool for A Level Computer Science students. Follow one line of code through the stages of compilation (lexical, syntax and semantic analysis, code generation, optimisation), then decide which stage catches each fault or does each job. Two rounds, first-try scoring, a step-log to copy. Navy and amber, light and dark themes.">
+<style>
+/* Plan: same navy and amber classroom look as Translator Lab. Pipeline strip above the questions shows the five stages filling in. */
+:root{--bg:#F4F6FA;--surface:#FFFFFF;--ink:#1B2A4A;--muted:#566177;--line:#D5DBE7;--accent:#F2A900;--accent-ink:#1B2A4A;--navy:#1B2A4A;--navy-ink:#FFFFFF;--tint:#EAEEF6;--good:#2E7D5B;--good-bg:#E3F3EB;--bad:#B83A2E;--bad-bg:#FBE9E6;--term-bg:#0B1220;--term-ink:#DCE6F5;--display:Cambria,"Iowan Old Style","Palatino Linotype",serif;--body:Calibri,"Segoe UI",system-ui,sans-serif;--mono:Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:var(--navy-ink);padding:18px 16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:30px;line-height:1.1}
+header p{margin:4px 0 0;font-size:15px;opacity:.9}
+#theme{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+nav{background:var(--surface);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+nav a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+nav a .sc{font-variant-numeric:tabular-nums;font-size:14px;opacity:.85}
+</style>
+<header><div class="wrap"><div><h1>Compile Pipeline</h1><p>Unit 3 · Topic 8 · Program construction. Fernhollow Games is a fictional company.</p></div><button id="theme" type="button" aria-label="Switch between light and dark">Dark mode</button></div></header>
+<nav aria-label="Rounds"><div class="wrap" id="tabs"></div></nav>
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding-top:22px;padding-bottom:40px}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+main h2{font-size:26px;margin-bottom:6px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.card[hidden]{display:none}
+.card h3{font-size:19px;margin-bottom:8px}
+.prompt{margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{background:var(--good-bg);border-color:var(--good)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);opacity:.85}
+.opt:disabled{cursor:default}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:16px}
+.fb.bad{background:var(--bad-bg)}
+.fb.good{background:var(--good-bg)}
+.fb:empty{display:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px;background:var(--tint)}
+.code{font:15px/1.55 var(--mono);background:var(--tint);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.small{font-size:14px;color:var(--muted)}
+.term{font:14.5px/1.5 var(--mono);background:var(--term-bg);color:var(--term-ink);border-radius:10px;padding:12px 14px;margin:12px 0 0;white-space:pre-wrap}
+.term[hidden]{display:none}
+.term .hd{color:#F2B731}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;list-style:none;counter-reset:st}
+@media (max-width:700px){.pipe{grid-template-columns:minmax(0,1fr)}}
+.pipe li{counter-increment:st;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;font-weight:600;line-height:1.25;position:relative}
+.pipe li::before{content:counter(st);display:inline-block;min-width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--tint);margin-right:8px;font-size:13px}
+.pipe li.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pipe li.done{background:var(--good-bg);border-color:var(--good)}
+.pipe li.done::before{content:"\2713";background:var(--good);color:#fff}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.done h3{margin-bottom:4px}
+.big{font-size:34px;font-family:var(--display);font-variant-numeric:tabular-nums;margin:0}
+aside{position:sticky;top:12px}
+@media (max-width:860px){aside{position:static}}
+aside .card{margin:0}
+aside h2{font-size:21px;margin-bottom:6px}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:52vh;overflow:auto}
+#log li{font-size:15px;line-height:1.4;padding:8px 10px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+#log .meta{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+#log .ft{color:var(--good);font-weight:700}
+#copyMsg{font-size:14px;color:var(--muted);margin-left:8px}
+.empty{color:var(--muted);font-size:15px;margin:0}
+</style>
+<div class="wrap layout">
+<main id="main"></main>
+<aside><div class="card"><h2>Your step-log</h2><p class="small" style="margin:0 0 10px">Every answer you get right is written up here in mark-scheme wording. Copy it to your notes.</p><ol id="log"></ol><p id="emptyLog" class="empty">Nothing yet. Answer a question to start the log.</p><p style="margin:12px 0 0"><button class="btn" id="copy" type="button">Copy log</button><span id="copyMsg" role="status"></span></p></div></aside>
+</div>
+<script>
+(function(){
+"use strict";
+var LOCK={},LOG=[];
+var ROUNDS={1:{title:"Round 1: What happens to this line?",total:7},2:{title:"Round 2: Which stage caught it?",total:9}};
+var KEYS=["round1","round2"];
+
+function h(tag,attrs){var e=document.createElement(tag),i,k,c;attrs=attrs||{};for(k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}for(i=2;i<arguments.length;i++){c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c);}return e;}
+function score(r){var n=0,id;for(id in LOCK){if(LOCK[id].round===r&&LOCK[id].solved&&LOCK[id].first)n++;}return n;}
+function currentKey(){var k=(location.hash||"").replace("#","");return KEYS.indexOf(k)>=0?k:"round1";}
+function updateTabs(){Array.prototype.forEach.call(document.querySelectorAll(".big[data-r]"),function(e){var r=+e.getAttribute("data-r");e.textContent=score(r)+" / "+ROUNDS[r].total;});var t=document.getElementById("tabs"),cur=currentKey();t.innerHTML="";[1,2].forEach(function(r,i){var a=h("a",{href:"#"+KEYS[i]},"Round "+r,h("span",{class:"sc"},score(r)+"/"+ROUNDS[r].total));if(KEYS[i]===cur)a.setAttribute("aria-current","page");t.appendChild(a);});}
+function updateLog(){var ol=document.getElementById("log");ol.innerHTML="";document.getElementById("emptyLog").hidden=LOG.length>0;LOG.forEach(function(e){var meta=h("span",{class:"meta"},"Round "+e.round+" · ");if(e.first)meta.appendChild(h("span",{class:"ft"},"first try"));else meta.appendChild(document.createTextNode("got it on try "+e.tries));ol.appendChild(h("li",{},meta,e.text));});ol.scrollTop=ol.scrollHeight;}
+function logText(){var t="Compile Pipeline step-log\n",r;for(r=1;r<=2;r++){var rows=LOG.filter(function(e){return e.round===r;});if(!rows.length)continue;t+="\nRound "+r+" ("+score(r)+"/"+ROUNDS[r].total+" first try)\n";rows.forEach(function(e){t+="- "+e.text+(e.first?"":" [try "+e.tries+"]")+"\n";});}return t;}
+function copyLog(){var msg=document.getElementById("copyMsg"),t=logText();function fb(){var ta=h("textarea",{"aria-hidden":"true"});ta.value=t;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);msg.textContent=ok?"Copied":"Select the log text and copy it by hand";}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied";},fb);}else fb();}catch(e){fb();}setTimeout(function(){msg.textContent="";},3000);}
+
+function makeQ(q,round,onSolved){
+  var st=LOCK[q.id]||(LOCK[q.id]={round:round,wrong:[],solved:false,first:false});
+  var fb=h("p",{class:"fb",role:"status"}),opts=h("div",{class:"opts"}),btns=[];
+  q.options.forEach(function(o,i){
+    var b=h("button",{type:"button",class:"opt"},o.text);btns.push(b);
+    if(st.solved){b.disabled=true;if(o.correct)b.classList.add("good");}
+    b.addEventListener("click",function(){
+      if(st.solved)return;
+      if(o.correct){st.solved=true;st.first=st.wrong.length===0;b.classList.add("good");btns.forEach(function(x){x.disabled=true;});
+        fb.className="fb good";fb.textContent=(st.first?"Correct on the first try. ":"Correct. ")+q.explain;
+        LOG.push({round:round,text:q.log||q.explain,first:st.first,tries:st.wrong.length+1});updateLog();updateTabs();if(onSolved)onSolved();}
+      else{st.wrong.push(i);b.classList.add("bad");b.disabled=true;fb.className="fb bad";fb.textContent="Not quite. "+o.fb+" Try again.";}
+    });
+    opts.appendChild(b);
+  });
+  if(st.solved){fb.className="fb good";fb.textContent="Answered. See your step-log.";}
+  var card=h("section",{class:"card"});
+  if(q.tag)card.appendChild(h("span",{class:"tag"},q.tag));
+  if(q.title)card.appendChild(h("h3",{},q.title));
+  card.appendChild(h("p",{class:"prompt"},q.prompt));
+  if(q.before)card.appendChild(q.before);
+  card.appendChild(opts);card.appendChild(fb);
+  return card;
+}
+function summary(round,href,label){var c=h("section",{class:"card done"},h("h3",{},"Round "+round+" complete"),h("p",{class:"big","data-r":String(round)},score(round)+" / "+ROUNDS[round].total),h("p",{class:"small"},"Only answers right on the first try count towards this score. Copy your log before you move on."));if(href)c.appendChild(h("p",{},h("a",{class:"btn",href:href,style:"text-decoration:none;display:inline-block"},label)));return c;}
+function opt(text,correct,fb){return {text:text,correct:!!correct,fb:fb};}
+
+/* ---------- ROUND 1 ---------- */
+var STAGES=["Lexical analysis","Syntax analysis","Semantic analysis","Code generation","Optimisation"];
+var SRC="set total = total + score    // add the score";
+var R1=[
+ {stage:0,id:"p1",title:"Lexical analysis",prompt:"The line has a comment and extra spaces. What does the lexical analysis stage do with them?",
+  options:[opt("It checks them against the grammar of the language.",0,"Checking grammar belongs to the next stage. Comments and spaces are not part of the grammar the program needs."),opt("It removes them, because the later stages do not need them.",1),opt("It converts them into machine code.",0,"Machine code is made at code generation, later on, and a comment produces none.")],
+  explain:"Comments and unneeded spaces are removed.",log:"In lexical analysis, comments and unneeded spaces are removed.",
+  out:"Source line:\n  "+SRC+"\nAfter comments and spaces removed:\n  set total = total + score"},
+ {stage:0,id:"p2",title:"Lexical analysis",prompt:"What happens next to the keywords, constants and identifiers (set, total, +, score)?",
+  options:[opt("They are replaced by tokens.",1),opt("They are replaced by machine code instructions.",0,"That happens at code generation. At this stage each item becomes a token."),opt("They are left as text until the program runs.",0,"The compiler works on tokens from this stage onwards, before the program ever runs.")],
+  explain:"Keywords, constants and identifiers are replaced by tokens.",log:"Keywords, constants and identifiers are replaced by tokens.",
+  out:"Tokens:\n  [SET] [IDENT total] [=] [IDENT total] [+] [IDENT score]"},
+ {stage:0,id:"p3",title:"Lexical analysis",prompt:"A symbol table is also created. What does it hold?",
+  options:[opt("A list of every syntax error found so far.",0,"Errors are reported by the stages that find them. The symbol table is a record of names."),opt("The tokens in the order the processor will run them.",0,"The tokens are a separate output. The symbol table records names and where they live."),opt("The addresses of variables, labels and subroutines.",1)],
+  explain:"The symbol table holds the addresses of variables, labels and subroutines.",log:"A symbol table is created which holds the addresses of variables, labels and subroutines.",
+  out:"Symbol table (fictional addresses):\n  total  variable  0x10\n  score  variable  0x14"},
+ {stage:1,id:"p4",title:"Syntax analysis",prompt:"What does the syntax analysis stage do with the tokens?",
+  options:[opt("It runs them to see what answer they give.",0,"Nothing runs during translation. Syntax analysis only checks the tokens."),opt("It parses them to check the spelling and grammar match the language definition, and produces error messages if they do not.",1),opt("It checks that each variable holds the right type of data.",0,"Data types are checked at semantic analysis, the next stage.")],
+  explain:"Tokens are checked, by parsing, to see that they match the spelling and grammar expected, and error messages are produced if they do not.",log:"In syntax analysis, tokens are parsed to check they match the spelling and grammar of the language, using standard language definitions. If syntax errors are found, error messages are produced.",
+  out:"Parsing against the language definition:\n  assignment: SET identifier = expression   OK\n0 syntax errors"},
+ {stage:2,id:"p5",title:"Semantic analysis",prompt:"The grammar is fine. What does semantic analysis check?",
+  options:[opt("That variables are declared and of the correct data type, and that each operation is legal for those types.",1),opt("That the brackets and keywords follow the grammar.",0,"That is syntax analysis, which has already happened."),opt("That the program will run as fast as possible.",0,"Speed is dealt with at the optimisation stage.")],
+  explain:"Variables are checked to be properly declared and of the correct data type, and operations are checked to be legal for that type.",log:"In semantic analysis, variables are checked to be properly declared and used, to be of the correct data type, and operations are checked to be legal for the type of variable used.",
+  out:"total, score: declared INTEGER\nINTEGER + INTEGER is a legal operation\n0 semantic errors"},
+ {stage:3,id:"p6",title:"Code generation",prompt:"The line has passed every check. What does code generation produce?",
+  options:[opt("Object code (machine code) for the line.",1),opt("A list of error messages.",0,"Errors came from the earlier checks. This line had none."),opt("A new set of tokens.",0,"Tokens were made at lexical analysis. This stage turns the checked program into object code.")],
+  explain:"The checked program is translated into object code (machine code) that the processor can run.",log:"Code generation translates the checked program into object code, which is machine code for the target machine.",
+  out:"Illustrative object code (not the Unit 4 command set):\n  LOAD  total\n  ADD   score\n  STORE total"},
+ {stage:4,id:"p7",title:"Optimisation",prompt:"What is the optimisation stage for?",
+  options:[opt("To find any remaining errors before the program is released.",0,"Errors are found in the earlier analysis stages. Optimisation works on code that is already correct."),opt("To remove comments from the source code.",0,"That is part of lexical analysis, the first stage."),opt("To improve the object code so it runs faster or uses less memory on the target hardware.",1)],
+  explain:"The object code is improved for the target hardware, so it runs faster or uses less memory.",log:"Optimisation improves the object code for the target hardware, so the program runs faster or uses less memory.",
+  out:"Object code improved for the target machine.\nOne executable file is now ready to run."}
+];
+function round1(root){
+  root.appendChild(h("h2",{},ROUNDS[1].title));
+  root.appendChild(h("p",{class:"lede"},"A compiler works through one stage after another. Follow one Fernhollow (fictional) line of code through all five. Answer each question to see what the stage hands to the next."));
+  root.appendChild(h("section",{class:"card"},h("h3",{},"The line"),h("p",{class:"small",style:"margin:0 0 8px"},"Fernhollow pseudo-code. Both variables are declared as integers."),h("pre",{class:"code"},SRC)));
+  var pipe=h("ol",{class:"pipe","aria-label":"Stages of compilation"}),chips=STAGES.map(function(s){var li=h("li",{},s);pipe.appendChild(li);return li;});
+  root.appendChild(pipe);
+  var cards=[],terms=[],fin=summary(1,"#round2","Go to Round 2");
+  function reveal(){
+    var firstOpen=-1,i;
+    R1.forEach(function(q,i){var solved=LOCK[q.id]&&LOCK[q.id].solved,prev=i===0||(LOCK[R1[i-1].id]&&LOCK[R1[i-1].id].solved);cards[i].hidden=!prev;terms[i].hidden=!solved;if(!solved&&firstOpen<0)firstOpen=i;});
+    chips.forEach(function(c,s){var qs=R1.filter(function(q){return q.stage===s;}),all=qs.every(function(q){return LOCK[q.id]&&LOCK[q.id].solved;});c.className=all?"done":(firstOpen>=0&&R1[firstOpen].stage===s?"active":"");});
+    fin.hidden=firstOpen>=0;
+  }
+  R1.forEach(function(q){var c=makeQ(q,1,reveal);var t=h("div",{class:"term"},q.out);c.appendChild(t);cards.push(c);terms.push(t);root.appendChild(c);});
+  root.appendChild(fin);reveal();
+}
+
+/* ---------- ROUND 2 ---------- */
+var DESC=[
+ "removes comments and spaces, replaces keywords, constants and identifiers with tokens, and builds the symbol table",
+ "checks the tokens match the spelling and grammar of the language, and produces error messages if they do not",
+ "checks variables are declared and of the correct data type, and that each operation is legal for those types",
+ "translates the checked program into object code",
+ "improves the object code so it runs faster or uses less memory on the target hardware"];
+function sq(id,prompt,code,right,explain,log){
+  return {id:id,prompt:prompt,before:code?h("pre",{class:"code"},code):null,
+    options:STAGES.map(function(s,i){return opt(s,i===right,s+" "+DESC[i].replace(/^./,function(c){return c;}).replace(/^/,"is the stage that ")+". That is not what is going on here.");}),explain:explain,log:log||explain};
+}
+var R2=[
+ sq("s1","Which stage reports an error for this line?","set total = (score + 4",1,"The brackets do not follow the grammar of the language, so syntax analysis finds the error and produces an error message.","A missing closing bracket breaks the grammar of the language, so it is found at syntax analysis, which produces an error message."),
+ sq("s2","The program declares only total and score. Which stage catches the second line?","integer total\ninteger score\noutput bonus",2,"bonus was never declared. Checking that variables are properly declared is semantic analysis.","A variable that is used but never declared is caught at semantic analysis, which checks variables are properly declared and used."),
+ sq("s3","Which stage catches this?","integer count\nset count = 4.5",2,"A real value is being assigned to an integer, which is a data type check made at semantic analysis.","Assigning a real value to an integer variable is caught at semantic analysis, which checks variables are of the correct data type."),
+ sq("s4","Which stage takes out the comment and the extra spaces?","set score = 10      // starting score",0,"Removing comments and unneeded spaces is the first job of lexical analysis.","Comments and unneeded spaces are removed during lexical analysis."),
+ sq("s5","The compiler builds a table of the addresses of variables, labels and subroutines. In which stage?",null,0,"The symbol table is created during lexical analysis.","The symbol table, which holds the addresses of variables, labels and subroutines, is created during lexical analysis."),
+ sq("s6","Which stage parses the tokens against the standard language definitions?",null,1,"Parsing the tokens to check they use the correct syntax is syntax analysis.","Tokens are parsed against the standard language definitions to check they use the correct syntax, which is syntax analysis."),
+ sq("s7","Which stage catches this?","integer total\nset total = total / \"three\"",2,"Dividing by a string is not a legal operation for that type of data. Operation checks are made at semantic analysis.","Dividing by a string is not a legal operation for the data type, which is caught at semantic analysis."),
+ sq("s8","The line has passed every check. Which stage turns it into object code?",null,3,"Translating the checked program into object code is code generation.","Code generation translates the checked program into object code."),
+ sq("s9","Which stage rewrites the object code so it runs faster on the target hardware?",null,4,"Improving the object code for the target hardware is optimisation, the last stage.","Optimisation improves the object code for the target hardware so that it runs faster or uses less memory.")
+];
+function round2(root){
+  root.appendChild(h("h2",{},ROUNDS[2].title));
+  root.appendChild(h("p",{class:"lede"},"Nine situations at Fernhollow Games (fictional). Pick the stage of compilation that deals with each. Wrong answers say what that stage really does."));
+  var fin=summary(2,null,""),cards=[];
+  function check(){fin.hidden=!R2.every(function(q){return LOCK[q.id]&&LOCK[q.id].solved;});}
+  R2.forEach(function(q){var c=makeQ(q,2,check);cards.push(c);root.appendChild(c);});
+  root.appendChild(fin);check();
+}
+
+/* ---------- routing, theme ---------- */
+function route(){var k=currentKey(),m=document.getElementById("main");m.innerHTML="";(k==="round2"?round2:round1)(m);updateTabs();document.title="Compile Pipeline, "+ROUNDS[KEYS.indexOf(k)+1].title.split(":")[0];}
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0);});
+var tb=document.getElementById("theme");
+function isDark(){var r=document.documentElement,a=r.getAttribute("data-theme");return a==="dark"||(!a&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
+function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t);tb.textContent=isDark()?"Light mode":"Dark mode";}
+tb.addEventListener("click",function(){var t=isDark()?"light":"dark";applyTheme(t);try{localStorage.setItem("cpipe-theme",t);}catch(e){}});
+document.getElementById("copy").addEventListener("click",copyLog);
+try{var sv=localStorage.getItem("cpipe-theme");if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}
+applyTheme();route();updateLog();
+window.__cp={LOCK:LOCK,LOG:LOG,score:score};
+})();
+</script>
+</body>
+</html>

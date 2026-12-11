@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fault Sorter</title>
+<meta name="claude:search" content="An interactive practice tool for A Level Computer Science students. Sort faults into translation errors and execution errors, then name each error type and choose a correct example. Two rounds, first-try scoring, a step-log to copy. Navy and amber, light and dark themes.">
+<style>
+/* Plan: same navy and amber look as the other Topic 8 tools. A four-step timeline sits above the faults. */
+:root{--bg:#F4F6FA;--surface:#FFFFFF;--ink:#1B2A4A;--muted:#566177;--line:#D5DBE7;--accent:#F2A900;--accent-ink:#1B2A4A;--navy:#1B2A4A;--navy-ink:#FFFFFF;--tint:#EAEEF6;--good:#2E7D5B;--good-bg:#E3F3EB;--bad:#B83A2E;--bad-bg:#FBE9E6;--term-bg:#0B1220;--term-ink:#DCE6F5;--display:Cambria,"Iowan Old Style","Palatino Linotype",serif;--body:Calibri,"Segoe UI",system-ui,sans-serif;--mono:Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:var(--navy-ink);padding:18px 16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:30px;line-height:1.1}
+header p{margin:4px 0 0;font-size:15px;opacity:.9}
+#theme{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+nav{background:var(--surface);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+nav a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+nav a .sc{font-variant-numeric:tabular-nums;font-size:14px;opacity:.85}
+</style>
+<header><div class="wrap"><div><h1>Fault Sorter</h1><p>Unit 3 · Topic 8 · Program construction. Fernhollow Games is a fictional company.</p></div><button id="theme" type="button" aria-label="Switch between light and dark">Dark mode</button></div></header>
+<nav aria-label="Rounds"><div class="wrap" id="tabs"></div></nav>
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding-top:22px;padding-bottom:40px}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+main h2{font-size:26px;margin-bottom:6px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.card[hidden]{display:none}
+.card h3{font-size:19px;margin-bottom:8px}
+.prompt{margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{background:var(--good-bg);border-color:var(--good)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);opacity:.85}
+.opt:disabled{cursor:default}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:16px}
+.fb.bad{background:var(--bad-bg)}
+.fb.good{background:var(--good-bg)}
+.fb:empty{display:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px;background:var(--tint)}
+.code{font:15px/1.55 var(--mono);background:var(--tint);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.small{font-size:14px;color:var(--muted)}
+.term{font:14.5px/1.5 var(--mono);background:var(--term-bg);color:var(--term-ink);border-radius:10px;padding:12px 14px;margin:12px 0 0;white-space:pre-wrap}
+.term[hidden]{display:none}
+.term .hd{color:#F2B731}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;list-style:none;counter-reset:st}
+@media (max-width:700px){.pipe{grid-template-columns:minmax(0,1fr)}}
+.pipe li{counter-increment:st;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;font-weight:600;line-height:1.25;position:relative}
+.pipe li::before{content:counter(st);display:inline-block;min-width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--tint);margin-right:8px;font-size:13px}
+.pipe li.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pipe li.done{background:var(--good-bg);border-color:var(--good)}
+.pipe li.done::before{content:"\2713";background:var(--good);color:#fff}
+.pipe.tl{grid-template-columns:repeat(4,minmax(0,1fr))}.pipe.tl li.edge{border-style:dashed;border-color:var(--accent)}.pipe.tl li.lab{grid-column:1/-1;counter-increment:none;background:var(--tint);font-weight:400;font-size:15px}.pipe.tl li.lab::before{content:none}@media (max-width:700px){.pipe.tl{grid-template-columns:minmax(0,1fr)}}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.done h3{margin-bottom:4px}
+.big{font-size:34px;font-family:var(--display);font-variant-numeric:tabular-nums;margin:0}
+aside{position:sticky;top:12px}
+@media (max-width:860px){aside{position:static}}
+aside .card{margin:0}
+aside h2{font-size:21px;margin-bottom:6px}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:52vh;overflow:auto}
+#log li{font-size:15px;line-height:1.4;padding:8px 10px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+#log .meta{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+#log .ft{color:var(--good);font-weight:700}
+#copyMsg{font-size:14px;color:var(--muted);margin-left:8px}
+.empty{color:var(--muted);font-size:15px;margin:0}
+</style>
+<div class="wrap layout">
+<main id="main"></main>
+<aside><div class="card"><h2>Your step-log</h2><p class="small" style="margin:0 0 10px">Every answer you get right is written up here in mark-scheme wording. Copy it to your notes.</p><ol id="log"></ol><p id="emptyLog" class="empty">Nothing yet. Answer a question to start the log.</p><p style="margin:12px 0 0"><button class="btn" id="copy" type="button">Copy log</button><span id="copyMsg" role="status"></span></p></div></aside>
+</div>
+<script>
+(function(){
+"use strict";
+var LOCK={},LOG=[];
+var ROUNDS={1:{title:"Round 1: Before or after it ran?",total:10},2:{title:"Round 2: Name it, give an example",total:8}};
+var KEYS=["round1","round2"];
+
+function h(tag,attrs){var e=document.createElement(tag),i,k,c;attrs=attrs||{};for(k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}for(i=2;i<arguments.length;i++){c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c);}return e;}
+function score(r){var n=0,id;for(id in LOCK){if(LOCK[id].round===r&&LOCK[id].solved&&LOCK[id].first)n++;}return n;}
+function currentKey(){var k=(location.hash||"").replace("#","");return KEYS.indexOf(k)>=0?k:"round1";}
+function updateTabs(){Array.prototype.forEach.call(document.querySelectorAll(".big[data-r]"),function(e){var r=+e.getAttribute("data-r");e.textContent=score(r)+" / "+ROUNDS[r].total;});var t=document.getElementById("tabs"),cur=currentKey();t.innerHTML="";[1,2].forEach(function(r,i){var a=h("a",{href:"#"+KEYS[i]},"Round "+r,h("span",{class:"sc"},score(r)+"/"+ROUNDS[r].total));if(KEYS[i]===cur)a.setAttribute("aria-current","page");t.appendChild(a);});}
+function updateLog(){var ol=document.getElementById("log");ol.innerHTML="";document.getElementById("emptyLog").hidden=LOG.length>0;LOG.forEach(function(e){var meta=h("span",{class:"meta"},"Round "+e.round+" · ");if(e.first)meta.appendChild(h("span",{class:"ft"},"first try"));else meta.appendChild(document.createTextNode("got it on try "+e.tries));ol.appendChild(h("li",{},meta,e.text));});ol.scrollTop=ol.scrollHeight;}
+function logText(){var t="Fault Sorter step-log\n",r;for(r=1;r<=2;r++){var rows=LOG.filter(function(e){return e.round===r;});if(!rows.length)continue;t+="\nRound "+r+" ("+score(r)+"/"+ROUNDS[r].total+" first try)\n";rows.forEach(function(e){t+="- "+e.text+(e.first?"":" [try "+e.tries+"]")+"\n";});}return t;}
+function copyLog(){var msg=document.getElementById("copyMsg"),t=logText();function fb(){var ta=h("textarea",{"aria-hidden":"true"});ta.value=t;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);msg.textContent=ok?"Copied":"Select the log text and copy it by hand";}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied";},fb);}else fb();}catch(e){fb();}setTimeout(function(){msg.textContent="";},3000);}
+
+function makeQ(q,round,onSolved){
+  var st=LOCK[q.id]||(LOCK[q.id]={round:round,wrong:[],solved:false,first:false});
+  var fb=h("p",{class:"fb",role:"status"}),opts=h("div",{class:"opts"}),btns=[];
+  q.options.forEach(function(o,i){
+    var b=h("button",{type:"button",class:"opt"},o.text);btns.push(b);
+    if(st.solved){b.disabled=true;if(o.correct)b.classList.add("good");}
+    b.addEventListener("click",function(){
+      if(st.solved)return;
+      if(o.correct){st.solved=true;st.first=st.wrong.length===0;b.classList.add("good");btns.forEach(function(x){x.disabled=true;});
+        fb.className="fb good";fb.textContent=(st.first?"Correct on the first try. ":"Correct. ")+q.explain;
+        LOG.push({round:round,text:q.log||q.explain,first:st.first,tries:st.wrong.length+1});updateLog();updateTabs();if(onSolved)onSolved();}
+      else{st.wrong.push(i);b.classList.add("bad");b.disabled=true;fb.className="fb bad";fb.textContent="Not quite. "+o.fb+" Try again.";}
+    });
+    opts.appendChild(b);
+  });
+  if(st.solved){fb.className="fb good";fb.textContent="Answered. See your step-log.";}
+  var card=h("section",{class:"card"});
+  if(q.tag)card.appendChild(h("span",{class:"tag"},q.tag));
+  if(q.title)card.appendChild(h("h3",{},q.title));
+  card.appendChild(h("p",{class:"prompt"},q.prompt));
+  if(q.before)card.appendChild(q.before);
+  card.appendChild(opts);card.appendChild(fb);
+  return card;
+}
+function summary(round,href,label){var c=h("section",{class:"card done"},h("h3",{},"Round "+round+" complete"),h("p",{class:"big","data-r":String(round)},score(round)+" / "+ROUNDS[round].total),h("p",{class:"small"},"Only answers right on the first try count towards this score. Copy your log before you move on."));if(href)c.appendChild(h("p",{},h("a",{class:"btn",href:href,style:"text-decoration:none;display:inline-block"},label)));return c;}
+function opt(text,correct,fb){return {text:text,correct:!!correct,fb:fb};}
+
+/* ---------- ROUND 1 ---------- */
+var TE="Translation error (found before it runs)",EE="Execution error (found as it runs)";
+var DESCT="The translator cannot translate the faulty code, so the program cannot start (or, with an interpreter, stops at that line).";
+function fq(id,tag,code,isT,explain,log,why){return {id:id,tag:tag||null,prompt:"When is this fault found?",before:h("pre",{class:"code"},code),
+  options:[opt(TE,isT,isT?"":why),opt(EE,!isT,isT?why:"")],explain:explain,log:log};}
+var R1=[
+ fq("f1",null,'output ("Total: ", total',true,"The bracket is never closed, so the translator cannot make sense of the line. That is a syntax error, found during translation.","A missing closing bracket is a syntax error, which prevents translation.","The translator cannot understand this line at all, so it never gets as far as running."),
+ fq("f2",null,'set average = total / count\n// the user types 0 when asked for count',false,"The line is valid, so it translates. The fault only appears while the program runs, when count is 0. Dividing by zero is an execution (runtime) error.","Dividing by zero is an execution error: the code translates, then fails while the program is running.","The line follows every rule of the language, so translation succeeds. The problem only appears when the value 0 arrives."),
+ fq("f3",null,'outptu "Total: ", total',true,"A misspelt command word is a syntax error, and syntax errors prevent translation.","A spelling mistake in a command word is a syntax error, which prevents translation.","A misspelt command word cannot be translated, so this is found before the program runs."),
+ fq("f4",null,'scores = [4, 8, 6, 9, 7]    // five items\noutput scores[7]',false,"The code is valid and translates. When it runs there is no item 7, so the program fails: an array index out of bounds is an execution error.","Using an array index that does not exist is an execution error, found while the program is running.","Nothing here breaks the rules of the language. The translator does not check which items exist; the failure happens at run time."),
+ fq("f5",null,'set area = length * length\n// the area of a rectangle should use length * width',false,"This translates and runs with no message, but gives the wrong answer. A fault in the logic of the program is an execution (logical) error.","A logical error translates and runs, but the program gives wrong results because the logic is wrong.","The line is valid, so the translator has nothing to complain about. The mistake only shows in the wrong answers."),
+ fq("f6",null,'if score > 10\n   output "Pass"\nend if\n// the word then is missing',true,"The structure does not follow the grammar of the language. That is a syntax error, found during translation.","Incorrect punctuation or a missing word in a statement is a syntax error, which prevents translation.","The translator cannot match this to any statement the language allows, so it stops before the program runs."),
+ fq("f7",null,'open "players.txt" for reading\n// players.txt has been deleted',false,"The code is valid. The file is only missing once the program runs and tries to open it, so this is an execution error.","Referencing a missing file is an execution error, found while the program is running.","The translator does not look for the file. Nothing is wrong with the code itself, so the failure happens at run time."),
+ fq("f8",null,'set total = (a + b]',true,"The brackets do not match. That is a syntax error, found during translation.","Mismatched brackets are a syntax error, which prevents translation.","Mismatched brackets break the grammar of the language, so this cannot be translated."),
+ fq("f9","Taught in class",'call SortList(scores)\n// SortList lives in a library that has not been linked in',true,"The routine cannot be found to link into the program, so the build fails before the program ever runs. That is a linking error, found before it runs.","A linking error occurs when a routine from a library cannot be linked in; the program cannot be built, so it never runs.","The program is not finished being built. The linker cannot find the library routine, so there is nothing to run."),
+ fq("f10",null,'set lives = 3\nwhile lives > 0\n   output "Keep going"\nend while\n// lives never goes down',false,"The loop is valid and translates. When it runs it never ends. An infinite loop is an execution error.","An infinite loop is an execution error: the code translates, then never stops while it runs.","Every statement follows the rules of the language. The loop only misbehaves once the program is running.")
+];
+function round1(root){
+  root.appendChild(h("h2",{},ROUNDS[1].title));
+  root.appendChild(h("p",{class:"lede"},"Ten faults at Fernhollow Games (fictional). Sort each one by when it is found. Think about what the translator can see before anything runs."));
+  var tl=h("ol",{class:"pipe tl","aria-label":"From writing code to running it"},h("li",{},"Write the code"),h("li",{},"Translate (and link)"),h("li",{class:"edge"},"Program starts"),h("li",{},"Program runs"));
+  tl.appendChild(h("li",{class:"lab"},"Translation errors are found at step 2. Execution errors are found at step 4."));
+  root.appendChild(tl);
+  var fin=summary(1,"#round2","Go to Round 2");
+  function check(){fin.hidden=!R1.every(function(q){return LOCK[q.id]&&LOCK[q.id].solved;});}
+  R1.forEach(function(q){root.appendChild(makeQ(q,1,check));});
+  root.appendChild(fin);check();
+}
+
+/* ---------- ROUND 2 ---------- */
+var NAMES=["Syntax error","Linking error","Runtime (execution) error","Logical error"];
+var DEF=["breaks the rules of the language, so translation cannot be completed","happens when a routine from a library cannot be linked in, before the program runs","stops or crashes the program while it is running, for example dividing by zero or a missing file","lets the program translate and run with no message, but gives wrong results because the logic is wrong"];
+function nq(id,prompt,right,explain,log,tag){return {id:id,tag:tag||"Name it",prompt:prompt,options:NAMES.map(function(n,i){return opt(n,i===right,n+" "+DEF[i]+". That does not match what happens here.");}),explain:explain,log:log};}
+var R2=[
+ nq("n1","The translator stops and reports that line 12 does not follow the grammar of the language. Name the error.",0,"Code that breaks the grammar of the language is a syntax error.","A syntax error is code that breaks the rules of the language, and it prevents translation."),
+ nq("n2","The program translates and starts. Then it stops with a message because the file it tries to open does not exist. Name the error.",2,"A failure that happens while the program is running, such as a missing file, is an execution (runtime) error.","A runtime (execution) error happens while the program is running, for example referencing a missing file."),
+ nq("n3","The program translates and runs to the end with no messages, but the total it prints is wrong. Name the error.",3,"No translation problem and no crash, only wrong results: that is a logical error.","A logical error lets the program run with no message, but the result is wrong because the logic is wrong."),
+ nq("n4","The program is translated, but it cannot be built because a library routine it calls cannot be found to link in. Name the error.",1,"A routine that cannot be linked in is a linking error, found before the program runs.","A linking error happens when a routine from a library cannot be linked in, so the program cannot be built.","Name it · taught in class"),
+ {id:"e1",tag:"Give an example",prompt:"Which is a correct example of a syntax error?",options:[opt("A spelling mistake in a command word",1),opt("Dividing a number by zero while the program runs",0,"That is a runtime error. The code translates and fails when it runs."),opt("A calculation written with the wrong operator",0,"That translates and runs, but gives wrong answers. It is a logical error.")],explain:"A spelling mistake in a command word is a syntax error.",log:"For example, a spelling mistake in a command word or incorrect punctuation is a syntax error."},
+ {id:"e2",tag:"Give an example",prompt:"Which is a correct example of a runtime (execution) error?",options:[opt("A missing closing bracket",0,"That is a syntax error. It is found when the code is translated."),opt("Trying to open a file that does not exist",1),opt("A routine called from a library that has not been linked",0,"That is a linking error, found before the program runs.")],explain:"Referencing a file that does not exist is found as the program runs.",log:"For example, dividing by zero, an infinite loop or referencing a missing file is an execution (runtime) error."},
+ {id:"e3",tag:"Give an example",prompt:"Which is a correct example of a logical error?",options:[opt("An array index that does not exist when the program runs",0,"That crashes the program as it runs. It is a runtime error."),opt("A misspelt keyword",0,"That is a syntax error and stops translation."),opt("An area worked out as length × length instead of length × width",1)],explain:"The program runs with no message, but the logic is wrong so the answer is wrong.",log:"For example, a calculation written with the wrong operator gives the wrong answer, which is a logical error."},
+ {id:"e4",tag:"Give an example · taught in class",prompt:"Which is a correct example of a linking error?",options:[opt("A closing bracket that is missing",0,"That is a syntax error, found when the code is translated."),opt("Dividing by zero when the user types 0",0,"That is a runtime error, found as the program runs."),opt("A call to a library routine that cannot be found when the program is linked",1)],explain:"The library routine cannot be linked in, so the program cannot be built.",log:"For example, calling a routine from a software library that cannot be linked in is a linking error."}
+];
+function round2(root){
+  root.appendChild(h("h2",{},ROUNDS[2].title));
+  root.appendChild(h("p",{class:"lede"},"In an exam, naming an error and giving a correct example earn separate marks. Name four errors, then pick a correct example of each."));
+  var fin=summary(2,null,"");
+  function check(){fin.hidden=!R2.every(function(q){return LOCK[q.id]&&LOCK[q.id].solved;});}
+  R2.forEach(function(q){root.appendChild(makeQ(q,2,check));});
+  root.appendChild(fin);check();
+}
+
+/* ---------- routing, theme ---------- */
+function route(){var k=currentKey(),m=document.getElementById("main");m.innerHTML="";(k==="round2"?round2:round1)(m);updateTabs();document.title="Fault Sorter, "+ROUNDS[KEYS.indexOf(k)+1].title.split(":")[0];}
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0);});
+var tb=document.getElementById("theme");
+function isDark(){var r=document.documentElement,a=r.getAttribute("data-theme");return a==="dark"||(!a&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
+function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t);tb.textContent=isDark()?"Light mode":"Dark mode";}
+tb.addEventListener("click",function(){var t=isDark()?"light":"dark";applyTheme(t);try{localStorage.setItem("fsort-theme",t);}catch(e){}});
+document.getElementById("copy").addEventListener("click",copyLog);
+try{var sv=localStorage.getItem("fsort-theme");if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}
+applyTheme();route();updateLog();
+window.__cp={LOCK:LOCK,LOG:LOG,score:score};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translator Lab</title>
+<meta name="claude:search" content="An interactive practice tool for A Level Computer Science students. Pairs predict what three fictional translators do with the same program, then practise choosing the right translator and completing benefit and drawback answers with a development. Three rounds, first-try scoring, a step-log to copy. Navy and amber, light and dark themes.">
+<style>
+/* Plan: navy and amber classroom tool. Layout: header, round tabs, main column plus sticky step-log. */
+:root{--bg:#F4F6FA;--surface:#FFFFFF;--ink:#1B2A4A;--muted:#566177;--line:#D5DBE7;--accent:#F2A900;--accent-ink:#1B2A4A;--navy:#1B2A4A;--navy-ink:#FFFFFF;--tint:#EAEEF6;--good:#2E7D5B;--good-bg:#E3F3EB;--bad:#B83A2E;--bad-bg:#FBE9E6;--term-bg:#0B1220;--term-ink:#DCE6F5;--display:Cambria,"Iowan Old Style","Palatino Linotype",serif;--body:Calibri,"Segoe UI",system-ui,sans-serif;--mono:Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:var(--navy-ink);padding:18px 16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:30px;line-height:1.1}
+header p{margin:4px 0 0;font-size:15px;opacity:.9}
+#theme{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+nav{background:var(--surface);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+nav a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+nav a .sc{font-variant-numeric:tabular-nums;font-size:14px;opacity:.85}
+</style>
+<header><div class="wrap"><div><h1>Translator Lab</h1><p>Unit 3 · Topic 8 · Program construction. Fernhollow Games is a fictional company.</p></div><button id="theme" type="button" aria-label="Switch between light and dark">Dark mode</button></div></header>
+<nav aria-label="Rounds"><div class="wrap" id="tabs"></div></nav>
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding-top:22px;padding-bottom:40px}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+main h2{font-size:26px;margin-bottom:6px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.card[hidden]{display:none}
+.card h3{font-size:19px;margin-bottom:8px}
+.prompt{margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{background:var(--good-bg);border-color:var(--good)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);opacity:.85}
+.opt:disabled{cursor:default}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:16px}
+.fb.bad{background:var(--bad-bg);color:var(--ink)}
+.fb.good{background:var(--good-bg);color:var(--ink)}
+.fb:empty{display:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px;background:var(--tint);color:var(--ink)}
+.tag.drawback{background:var(--bad-bg)}.tag.benefit{background:var(--good-bg)}
+.code{font:15px/1.55 var(--mono);background:var(--tint);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.code .ln{display:inline-block;width:1.8em;color:var(--muted);user-select:none}
+.machines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+@media (max-width:700px){.machines{grid-template-columns:minmax(0,1fr)}}
+.machine{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.machine b{font-family:var(--display);font-size:18px;display:block;margin-bottom:4px}
+.machine span{font-size:15px;color:var(--muted)}
+.term{font:14.5px/1.5 var(--mono);background:var(--term-bg);color:var(--term-ink);border-radius:10px;padding:12px 14px;margin:12px 0 0;white-space:pre-wrap}
+.term .err{color:#FF9C90}.term .ok{color:#8EE0B8}
+.asm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+@media (max-width:520px){.asm{grid-template-columns:minmax(0,1fr)}}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--tint);color:var(--ink);font-weight:600}
+textarea{width:100%;min-height:90px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.done h3{margin-bottom:4px}
+.big{font-size:34px;font-family:var(--display);font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--muted)}
+aside{position:sticky;top:12px}
+@media (max-width:860px){aside{position:static}}
+aside .card{margin:0}
+aside h2{font-size:21px;margin-bottom:6px}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:52vh;overflow:auto}
+#log li{font-size:15px;line-height:1.4;padding:8px 10px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+#log .meta{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+#log .ft{color:var(--good);font-weight:700}
+#copyMsg{font-size:14px;color:var(--muted);margin-left:8px}
+.empty{color:var(--muted);font-size:15px;margin:0}
+</style>
+<div class="wrap layout">
+<main id="main" aria-live="polite"></main>
+<aside><div class="card"><h2>Your step-log</h2><p class="small" style="margin:0 0 10px">Every answer you get right is written up here in mark-scheme wording. Copy it to your notes.</p><ol id="log"></ol><p id="emptyLog" class="empty">Nothing yet. Answer a question to start the log.</p><p style="margin:12px 0 0"><button class="btn" id="copy" type="button">Copy log</button><span id="copyMsg" role="status"></span></p></div></aside>
+</div>
+<script>
+(function(){
+"use strict";
+var LOCK={};            // question state by id
+var LOG=[];             // {round,text,first,tries}
+var OWN="";var OWNDONE=false;             // own-words text for round 1
+var ROUNDS={1:{title:"Round 1: Same program, different translators",total:7},2:{title:"Round 2: Which translator?",total:8},3:{title:"Round 3: Point and development",total:7}};
+var ROUND_KEYS=["round1","round2","round3"];
+
+/* ---------- helpers ---------- */
+function h(tag,attrs){var e=document.createElement(tag),i,k,c;attrs=attrs||{};for(k in attrs){if(k==="class")e.className=attrs[k];else if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}for(i=2;i<arguments.length;i++){c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c);}return e;}
+function score(r){var n=0,id;for(id in LOCK){if(LOCK[id].round===r&&LOCK[id].solved&&LOCK[id].first)n++;}return n;}
+function attempted(r){var n=0,id;for(id in LOCK){if(LOCK[id].round===r&&LOCK[id].solved)n++;}return n;}
+function updateTabs(){Array.prototype.forEach.call(document.querySelectorAll(".big[data-r]"),function(e){var r=+e.getAttribute("data-r");e.textContent=score(r)+" / "+ROUNDS[r].total;});var tabs=document.getElementById("tabs"),cur=currentKey();tabs.innerHTML="";[1,2,3].forEach(function(r,i){var a=h("a",{href:"#"+ROUND_KEYS[i]},"Round "+r);var s=h("span",{class:"sc"},score(r)+"/"+ROUNDS[r].total);a.appendChild(s);if(ROUND_KEYS[i]===cur)a.setAttribute("aria-current","page");tabs.appendChild(a);});}
+function updateLog(){var ol=document.getElementById("log");ol.innerHTML="";document.getElementById("emptyLog").hidden=LOG.length>0;LOG.forEach(function(e){var li=h("li",{});li.appendChild(h("span",{class:"meta"},"Round "+e.round+" · "+(e.first?"first try":"got it on try "+e.tries)));if(e.first){li.firstChild.firstChild.nodeValue="Round "+e.round+" · ";li.firstChild.appendChild(h("span",{class:"ft"},"first try"));}li.appendChild(document.createTextNode(e.text));ol.appendChild(li);});ol.scrollTop=ol.scrollHeight;}
+function logText(){var t="Translator Lab step-log\n";var r;for(r=1;r<=3;r++){var rows=LOG.filter(function(e){return e.round===r;});if(!rows.length)continue;t+="\nRound "+r+" ("+score(r)+"/"+ROUNDS[r].total+" first try)\n";rows.forEach(function(e){t+="- "+e.text+(e.first?"":" [try "+e.tries+"]")+"\n";});}if(OWN.trim()){t+="\nMy own words (round 1)\n"+OWN.trim()+"\n";}return t;}
+function copyLog(){var msg=document.getElementById("copyMsg"),t=logText();function fallback(){var ta=h("textarea",{"aria-hidden":"true"});ta.value=t;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);msg.textContent=ok?"Copied":"Select the log text and copy it by hand";}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied";},fallback);}else fallback();setTimeout(function(){msg.textContent="";},3000);}
+
+/* ---------- question component ---------- */
+function makeQ(q,round,onSolved){
+  var st=LOCK[q.id]||(LOCK[q.id]={round:round,wrong:[],solved:false,first:false});
+  var fb=h("p",{class:"fb",role:"status"});
+  var opts=h("div",{class:"opts"});
+  var btns=[];
+  q.options.forEach(function(o,i){
+    var b=h("button",{type:"button",class:"opt"},o.text);btns.push(b);
+    b.addEventListener("click",function(){
+      if(st.solved)return;
+      if(o.correct){st.solved=true;st.first=st.wrong.length===0;b.classList.add("good");btns.forEach(function(x){x.disabled=true;});
+        fb.className="fb good";fb.textContent=(st.first?"Correct on the first try. ":"Correct. ")+q.explain;
+        LOG.push({round:round,text:q.log||q.explain,first:st.first,tries:st.wrong.length+1});updateLog();updateTabs();if(onSolved)onSolved();}
+      else{st.wrong.push(i);b.classList.add("bad");b.disabled=true;fb.className="fb bad";fb.textContent="Not quite. "+o.fb+" Try again.";}
+    });
+    opts.appendChild(b);
+  });
+  var card=h("section",{class:"card"});
+  if(q.tag)card.appendChild(h("span",{class:"tag "+(q.tagClass||"")},q.tag));
+  if(q.title)card.appendChild(h("h3",{},q.title));
+  card.appendChild(h("p",{class:"prompt"},q.prompt));
+  if(q.before)card.insertBefore(q.before,card.lastChild);
+  card.appendChild(opts);card.appendChild(fb);
+  return card;
+}
+function summary(round,nextHref,nextLabel){
+  var c=h("section",{class:"card done"});
+  c.appendChild(h("h3",{},"Round "+round+" complete"));
+  c.appendChild(h("p",{class:"big","data-r":String(round)},score(round)+" / "+ROUNDS[round].total));
+  c.appendChild(h("p",{class:"small"},"Only answers right on the first try count towards this score. Copy your log before you move on."));
+  if(nextHref)c.appendChild(h("p",{},h("a",{class:"btn",href:nextHref,style:"text-decoration:none;display:inline-block"},nextLabel)));
+  return c;
+}
+
+/* ---------- ROUND 1 ---------- */
+var PROG=["set total = 0","for i = 1 to 3","   input score","   set total = total + score","next i","outptu \"Total: \", total","set average = total / 3","output \"Average: \", average"];
+function progBlock(){var pre=h("pre",{class:"code","aria-label":"Fernhollow program, 8 lines"});PROG.forEach(function(l,i){var s=h("span",{class:"ln"},String(i+1));pre.appendChild(s);pre.appendChild(document.createTextNode(l+(i<PROG.length-1?"\n":"")));});return pre;}
+function termA(){return h("div",{class:"term"},"Machine A\n> translating the whole program…\n",h("span",{class:"err"},"Error on line 6: unknown command 'outptu'\n"),"> translation stopped. No executable file made.\n> The program never started.");}
+function termB(){return h("div",{class:"term"},"Machine B\n> line 1 translated, run\n> line 2 translated, run\n> line 3 translated, run   Enter score: 12\n> line 4 translated, run\n> …scores 9 and 15 entered the same way\n> line 6 translated…\n",h("span",{class:"err"},"Error on line 6: unknown command 'outptu'\n"),"> program stopped at line 6.");}
+function round1(root){
+  root.appendChild(h("h2",{},ROUNDS[1].title));
+  root.appendChild(h("p",{class:"lede"},"Fernhollow Games (fictional) has one program and three translators. Predict what each machine does, then check. Names come last."));
+  root.appendChild(h("section",{class:"card"},h("h3",{},"The program"),h("p",{class:"small",style:"margin:0 0 8px"},"Written in WJEC pseudo-code. Line 6 has a fault."),progBlock()));
+  var ms=h("div",{class:"machines"});
+  ms.appendChild(h("div",{class:"machine"},h("b",{},"Machine A"),h("span",{},"Translates the entire program first, then runs the result.")));
+  ms.appendChild(h("div",{class:"machine"},h("b",{},"Machine B"),h("span",{},"Translates one line, runs it, then moves on to the next line.")));
+  ms.appendChild(h("div",{class:"machine"},h("b",{},"Machine C"),h("span",{},"Translates assembly language, a low-level language, into machine code.")));
+  root.appendChild(ms);
+  var steps=[],holder=h("div",{});root.appendChild(holder);
+  function add(node){node.hidden=steps.length>0;steps.push(node);holder.appendChild(node);}
+  function next(i){return function(){if(steps[i+1]){steps[i+1].hidden=false;}};}
+  function termWrap(q,term,i){var c=makeQ(q,1,function(){term.hidden=false;next(i)();});c.appendChild(term);term.hidden=true;return c;}
+  add(termWrap({id:"r1a",title:"Step 1. Run the program on Machine A",prompt:"What happens when you run the program on Machine A?",
+    options:[{text:"It asks for three scores, then reports an error on line 6.",fb:"Machine A translates the whole program before running any of it, so the faulty line is found before line 1 runs."},
+             {text:"It reports the error on line 6 and the program never starts.",correct:true},
+             {text:"It skips line 6 and prints the total and the average.",fb:"A line that cannot be translated cannot be skipped. Translation fails."}],
+    explain:"Machine A translated the whole program first, so the error on line 6 was reported and the program never started.",
+    log:"The compiler translates the whole program before it runs, so the error on line 6 was reported, no executable file was produced and the program never started."},termA(),0));
+  add(termWrap({id:"r1b",title:"Step 2. Run the program on Machine B",prompt:"What happens when you run the program on Machine B?",
+    options:[{text:"It reports an error on line 6 and nothing runs at all.",fb:"Machine B translates and runs a line at a time, so lines 1 to 5 have already run when it reaches line 6."},
+             {text:"It asks for three scores, then stops at line 6 with an error.",correct:true},
+             {text:"It runs everything and ignores line 6.",fb:"It cannot ignore a line it cannot translate. It stops there."}],
+    explain:"Machine B ran lines 1 to 5 one line at a time and stopped at the line with the error.",
+    log:"The interpreter translates and runs one line at a time, so lines 1 to 5 ran and it stopped at the line with the error and showed where it was. No executable file is produced."},termB(),1));
+  // Step 3: assembler
+  var asm=h("div",{class:"asm"},
+    h("div",{},h("p",{class:"small",style:"margin:0 0 4px"},"Assembly language (example; this command set is taught in Unit 4)"),h("pre",{class:"code"},"LOD R, 5\nADD R, S\nOUT R")),
+    h("div",{},h("p",{class:"small",style:"margin:0 0 4px"},"Machine C output (fictional machine code)"),h("pre",{class:"code"},"10100101\n11000110\n11110001")));
+  add(makeQ({id:"r1c",title:"Step 3. Look at Machine C",before:asm,prompt:"Each assembly line above became one line of machine code. How many machine code instructions does one assembly instruction become?",
+    options:[{text:"Exactly one.",correct:true},{text:"Two or three, depending on the line.",fb:"The three lines became three machine code lines, one each."},{text:"As many as the processor needs.",fb:"That describes high-level code. Assembly is one to one."}],
+    explain:"One assembly instruction translates to one machine code instruction.",log:"Each assembly language instruction has a one-to-one relationship with a machine code instruction."},1,next(2)));
+  add(makeQ({id:"r1d",title:"Step 4. Compare with the high-level program",prompt:"Line 4 of the Fernhollow program, set total = total + score, is high-level. When Machine A translates it, how many machine code instructions does it become?",
+    options:[{text:"Exactly one, like assembly.",fb:"Assembly is one to one. A high-level line does more than that."},{text:"Several (many) machine code instructions.",correct:true},{text:"None. It is only a comment.",fb:"It is a real instruction, so it produces machine code."}],
+    explain:"A single line of high-level code translates to many machine code instructions.",log:"A single line of high-level code translates to many machine code instructions, whereas one assembly instruction translates to one."},1,next(3)));
+  // own words
+  var ta=h("textarea",{id:"own","aria-label":"In your own words, how did Machines A, B and C differ"});ta.value=OWN;
+  var go=h("button",{class:"btn",type:"button"},"Add to my log and continue");
+  var ow=h("section",{class:"card"},h("h3",{},"Step 5. In your own words"),h("p",{class:"prompt"},"What was different about A, B and C? Think about what happened, in what order, and whether anything ran. Write it before you meet the names."),ta,h("p",{style:"margin:10px 0 0"},go));
+  go.addEventListener("click",function(){OWN=ta.value;OWNDONE=true;ta.disabled=true;go.disabled=true;updateLog();if(steps[5])steps[5].hidden=false;});
+  add(ow);
+  // naming
+  var names=[
+   {id:"r1n1",letter:"A",desc:"translates the entire program first, then runs the result",right:0,explain:"Machine A was a compiler: it translates the whole program before it runs, so the error stopped it from starting.",fbs:[null,"An interpreter translates one line at a time. Machine A translated the whole program first.","An assembler translates assembly language. Machine A translated a high-level program."]},
+   {id:"r1n2",letter:"B",desc:"translates one line, runs it, then moves to the next",right:1,explain:"Machine B was an interpreter: it translates one line at a time and runs it, so it stopped at the faulty line.",fbs:["A compiler translates the whole program first. Machine B ran lines 1 to 5 before it found the fault.",null,"An assembler translates assembly language. Machine B translated a high-level program."]},
+   {id:"r1n3",letter:"C",desc:"translates assembly language into machine code, one instruction to one",right:2,explain:"Machine C was an assembler: it translates assembly language, one assembly instruction to one machine code instruction.",fbs:["A compiler translates a high-level language, and one line becomes many instructions.","An interpreter translates and runs high-level source one line at a time.",null]}];
+  names.forEach(function(n,k){
+    var labels=["Compiler","Interpreter","Assembler"];
+    add(makeQ({id:n.id,title:k===0?"Step 6. Now name the machines":null,prompt:"Machine "+n.letter+" "+n.desc+". What is it?",
+      options:labels.map(function(l,i){return {text:l,correct:i===n.right,fb:n.fbs[i]};}),explain:n.explain,log:n.explain},1,function(){if(k<2){steps[6+k].hidden=false;}else{fin.hidden=false;}}));
+  });
+  var fin=summary(1,"#round2","Go to Round 2");fin.hidden=true;root.appendChild(fin);
+  // restore state when revisiting: unhide solved chain
+  restoreSteps(steps,["r1a","r1b","r1c","r1d",null,"r1n1","r1n2","r1n3"],fin);
+}
+function restoreSteps(steps,ids,fin){
+  /* returning to a round keeps answers: show solved steps as answered */
+  var i;for(i=0;i<ids.length;i++){var id=ids[i];
+    if(id===null){if(OWNDONE){var ow=steps[i];ow.hidden=false;var t=ow.querySelector("textarea");if(t)t.disabled=true;var bb=ow.querySelector("button");if(bb)bb.disabled=true;if(steps[i+1])steps[i+1].hidden=false;}continue;}
+    if(LOCK[id]&&LOCK[id].solved){var q=steps[i];q.hidden=false;q.querySelectorAll(".opt").forEach(function(b){b.disabled=true;});var term=q.querySelector(".term");if(term)term.hidden=false;var f=q.querySelector(".fb");if(f){f.className="fb good";f.textContent="Answered. See your step-log.";}if(steps[i+1]&&id!=="r1d")steps[i+1].hidden=false;}}
+  if(LOCK.r1d&&LOCK.r1d.solved&&steps[4])steps[4].hidden=false;
+  if(LOCK.r1n3&&LOCK.r1n3.solved)fin.hidden=false;
+}
+
+/* ---------- ROUND 2 ---------- */
+function tq(id,prompt,right,fbs,explain,log){var labels=["Compiler","Interpreter","Assembler"];return {id:id,prompt:prompt,options:labels.map(function(l,i){return {text:l,correct:i===right,fb:fbs[i]};}),explain:explain,log:log||explain};}
+var R2=[
+ tq("r2a","Fernhollow's finished game must run quickly on players' computers, and the studio does not want players reading its source code.",0,[null,"An interpreter needs the source code every time the program runs, so the code is not protected, and translating as it runs is slower.","An assembler translates assembly language. A whole game is written in a high-level language."],"A compiled program runs quickly because the object code is efficient, and the source is hidden, so intellectual property is protected."),
+ tq("r2b","A short script on a Fernhollow web page must run on any visitor's device and browser, with nothing built separately for each one.",1,["A compiler targets one platform, so a separate executable would be needed for each.",null,"Assembly language programs the CPU directly, so it is not a portable choice for a web script."],"Interpreted code is more portable: the same source can run on different hardware or in a browser, as long as an interpreter is installed."),
+ tq("r2c","A programmer working on a tiny processor wants each instruction she writes to become exactly one machine code instruction.",2,["One high-level line compiles to many machine code instructions.","An interpreter translates high-level lines, and one line becomes many machine code instructions.",null],"An assembler translates assembly language into machine code, with one assembly instruction translating to one machine code instruction."),
+ tq("r2d","A learner wants the translator to stop at the exact line that is wrong and show what and where the error is.",1,["A compiler reports errors only after the whole program is compiled, often several at once, which can make debugging harder.",null,"An assembler is for assembly language. The learner is writing a high-level program."],"An interpreter stops at the line being translated and reports the error there, so errors are quicker and easier to find."),
+ tq("r2e","A user downloads a program from the Internet and wants to check the code before it runs on their own machine.",1,["A compiled program is machine code, which is difficult to review.",null,"An assembler also produces machine code, which cannot be checked by reading it."],"Interpreted code is available as source, so downloaded code can be checked before it is interpreted on the local machine (2017 mark scheme)."),
+ tq("r2f","The studio must release the same game for Windows and for Mac OS, so it builds a separate file for each platform.",0,[null,"An interpreter needs no separate file for each platform. The same source runs wherever an interpreter is installed.","An assembler is tied to one processor, and a game like this is high-level."],"A compiled program is targeted at one platform (an EXE file for Windows, a Mach-O file for Mac OS), so it must be recompiled for each."),
+ tq("r2g","A high-level program has to be translated in full again after every small change, before the change can be run.",0,[null,"An interpreter translates as the program runs, so no full re-translation is needed first.","An assembler translates assembly language. This program is high-level."],"With a compiler, any change means the entire program must be recompiled."),
+ tq("r2h","Writing raw binary by hand is slow and full of mistakes, so programmers write short mnemonics that are then converted to machine code.",2,["A compiler converts a high-level language, not mnemonics.","An interpreter runs high-level source line by line. It does not convert mnemonics to machine code.",null],"Writing directly in binary machine code is error-prone and time consuming, hence assembly language and an assembler.")
+];
+function round2(root){
+  root.appendChild(h("h2",{},ROUNDS[2].title));
+  root.appendChild(h("p",{class:"lede"},"Eight Fernhollow situations (fictional). Pick the translator the situation points to. Wrong answers explain why, and only first-try answers score."));
+  var count=0,fin=summary(2,"#round3","Go to Round 3");fin.hidden=true;
+  R2.forEach(function(q,i){var c=makeQ(q,2,function(){count++;if(count===R2.length)fin.hidden=false;});if(LOCK[q.id]&&LOCK[q.id].solved){count++;c.querySelectorAll(".opt").forEach(function(b){b.disabled=true;});c.querySelector(".fb").className="fb good";c.querySelector(".fb").textContent="Answered. See your step-log.";}root.appendChild(c);});
+  if(count===R2.length)fin.hidden=false;root.appendChild(fin);
+}
+
+/* ---------- ROUND 3 ---------- */
+function dq(id,kind,point,opts,explain){return {id:id,tag:kind,tagClass:kind.toLowerCase(),prompt:"Point: “"+point+"” Which development earns the second mark?",options:opts.map(function(o){return {text:o[0],correct:!!o[2],fb:o[1]};}),explain:explain,log:point.replace(/\.$/,"")+", "+explain.charAt(0).toLowerCase()+explain.slice(1)};}
+var R3=[
+ dq("r3a","Benefit","A compiled program runs quickly.",[["The compiler translates one line at a time as the program runs, so the processor is never idle.","That describes an interpreter, and it makes a program slower, not faster."],["The compiler has already translated everything into efficient machine code for that hardware, so nothing needs translating at run time.","",true],["The source code is sent with the program so it can be read.","That does not explain speed. A compiled program is distributed as machine code."]],"because it has already been translated into efficient machine code, so no translation is needed at run time."),
+ dq("r3b","Benefit","A compiled program protects intellectual property.",[["The compiler encrypts the file with a password the user must enter.","Compilers do not do that. The protection comes from the source code not being shipped."],["The interpreter hides the source code while it runs.","An interpreted program needs its source code every time it runs, so IP is harder to protect."],["It is distributed as machine code, so the source code is difficult to review.","",true]],"because it is distributed as machine code, so the source code is difficult to review."),
+ dq("r3c","Benefit","An interpreter can make debugging easier.",[["It lists every error in the program before anything runs.","That describes a compiler, which can throw many errors at once."],["It stops at the line being translated and reports what and where the error is.","",true],["It corrects the faulty line automatically.","Interpreters report errors. They do not fix them."]],"because it stops at the line being translated and reports what and where the error is."),
+ dq("r3d","Benefit","Interpreted programs are portable.",[["One executable file runs on every platform.","An interpreted program does not produce an executable file."],["The same source can run on many platforms, provided an interpreter is installed on each.","",true],["The interpreter is stored inside the source code.","The interpreter is separate software that must be installed on the running platform."]],"because the same source can run on many platforms, provided an interpreter is installed on each."),
+ dq("r3e","Drawback","A compiled program has to be recompiled after a change.",[["Only the changed line is translated, which makes it slow.","A compiler works on the whole program, not on one line."],["The whole program must be translated again before the change can run.","",true],["The player has to install a new interpreter.","Compiled programs do not need an interpreter."]],"because the whole program must be translated again before the change can run."),
+ dq("r3f","Drawback","Interpreted programs run more slowly.",[["The interpreter produces a very large executable file.","An interpreter produces no executable file."],["Machine code is slower than source code.","Machine code is what the processor runs directly. Translating source at run time is the cost."],["Each line is translated every time the program runs, instead of once beforehand.","",true]],"because each line is translated every time the program runs, instead of once beforehand."),
+ dq("r3g","Benefit","An assembler gives the programmer more control over memory.",[["It optimises the program automatically so the programmer need not decide.","Control comes from writing the instructions yourself, not from automatic optimisation."],["One line of code becomes many instructions the programmer cannot see.","That describes high-level code. Assembly is one to one."],["One assembly instruction is one machine code instruction, so the programmer decides exactly what runs.","",true]],"because one assembly instruction is one machine code instruction, so the programmer decides exactly what runs.")
+];
+function round3(root){
+  root.appendChild(h("h2",{},ROUNDS[3].title));
+  root.appendChild(h("p",{class:"lede"},"Exam answers earn one mark for the point and one for the development. You get the point. Choose the development, the way 2017 Q4(b) and (c) reward it."));
+  var count=0,fin=summary(3,null,"");fin.hidden=true;
+  R3.forEach(function(q){var c=makeQ(q,3,function(){count++;if(count===R3.length)fin.hidden=false;});if(LOCK[q.id]&&LOCK[q.id].solved){count++;c.querySelectorAll(".opt").forEach(function(b){b.disabled=true;});c.querySelector(".fb").className="fb good";c.querySelector(".fb").textContent="Answered. See your step-log.";}root.appendChild(c);});
+  if(count===R3.length)fin.hidden=false;root.appendChild(fin);
+}
+
+/* ---------- routing, theme ---------- */
+function currentKey(){var k=(location.hash||"").replace("#","");return ROUND_KEYS.indexOf(k)>=0?k:"round1";}
+function route(){var k=currentKey(),m=document.getElementById("main");m.innerHTML="";({round1:round1,round2:round2,round3:round3})[k](m);updateTabs();document.title="Translator Lab, "+ROUNDS[ROUND_KEYS.indexOf(k)+1].title.split(":")[0];}
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0);});
+var themeBtn=document.getElementById("theme");
+function applyTheme(t){var r=document.documentElement;if(t)r.setAttribute("data-theme",t);var dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);themeBtn.textContent=dark?"Light mode":"Dark mode";}
+themeBtn.addEventListener("click",function(){var r=document.documentElement;var dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);var t=dark?"light":"dark";applyTheme(t);try{localStorage.setItem("tlab-theme",t);}catch(e){}});
+document.getElementById("copy").addEventListener("click",copyLog);
+try{var saved=localStorage.getItem("tlab-theme");if(saved)document.documentElement.setAttribute("data-theme",saved);}catch(e){}
+applyTheme();route();updateLog();
+window.__tlab={LOCK:LOCK,LOG:LOG,score:score};
+})();
+</script>
+</body>
+</html>

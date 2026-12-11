@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band Checker</title>
+<meta name="claude:search" content="A band checker for the 2019 A Level Computer Science Unit 3 question on compilers, interpreters and assemblers. Read three example answers written for the lesson at different bands, then tick the indicative-content points in your own answer to get a suggested band and starting mark, with a log to copy. Navy and amber, light and dark themes.">
+<style>
+/* Plan: navy and amber like the other Topic 8 tools. Main column with two rounds, sticky side panel holding the question and the three band descriptors. */
+:root{--bg:#F4F6FA;--surface:#FFFFFF;--ink:#1B2A4A;--muted:#566177;--line:#D5DBE7;--accent:#F2A900;--accent-ink:#1B2A4A;--navy:#1B2A4A;--navy-ink:#FFFFFF;--tint:#EAEEF6;--good:#2E7D5B;--good-bg:#E3F3EB;--bad:#B83A2E;--bad-bg:#FBE9E6;--hl:#FFE7A0;--term-bg:#0B1220;--term-ink:#DCE6F5;--display:Cambria,"Iowan Old Style","Palatino Linotype",serif;--body:Calibri,"Segoe UI",system-ui,sans-serif;--mono:Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D;--hl:#5C4A10}}
+:root[data-theme="dark"]{--hl:#5C4A10;color-scheme:dark;--bg:#0E1628;--surface:#17223C;--ink:#E8ECF5;--muted:#A5B0C6;--line:#2B3A5E;--accent:#F2B731;--accent-ink:#13203D;--navy:#2E4272;--navy-ink:#FFFFFF;--tint:#1E2B4A;--good:#55C095;--good-bg:#163A2F;--bad:#EA7A6E;--bad-bg:#40201D}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:var(--navy-ink);padding:18px 16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:30px;line-height:1.1}
+header p{margin:4px 0 0;font-size:15px;opacity:.9}
+#theme{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+nav{background:var(--surface);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+nav a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+nav a .sc{font-variant-numeric:tabular-nums;font-size:14px;opacity:.85}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding-top:22px;padding-bottom:40px}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+main h2{font-size:26px;margin-bottom:6px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.card[hidden]{display:none}
+.card h3{font-size:19px;margin-bottom:8px}
+.prompt{margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{background:var(--good-bg);border-color:var(--good)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);opacity:.85}
+.opt:disabled{cursor:default}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:16px}
+.fb.bad{background:var(--bad-bg)}
+.fb.good{background:var(--good-bg)}
+.fb:empty{display:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px;background:var(--tint)}
+.small{font-size:14px;color:var(--muted)}
+.big{font-size:34px;font-family:var(--display);font-variant-numeric:tabular-nums;margin:0}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--tint);color:var(--ink);font-weight:600}
+.ans{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;line-height:1.6}
+.ans .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ans .lab{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--tint)}
+.ans .meta{font-size:13px;color:var(--muted)}
+.ans p{margin:0}
+.ans .pt,.ans .cnt{display:none}
+.ans.rev .hl{background:var(--hl);border-radius:4px;padding:0 2px}
+.ans.rev .pt{display:inline;font-size:11px;font-weight:700;margin-left:3px;color:var(--muted);vertical-align:super}
+.ans.rev .cnt{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:15px;color:var(--muted)}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;padding:10px 14px 12px;background:var(--surface)}
+legend{font-family:var(--display);font-size:18px;padding:0 6px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;line-height:1.35;cursor:pointer}
+.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--navy);flex:none}
+.chk span{flex:1}
+.res{border-color:var(--accent)}
+.res ul{margin:6px 0 0;padding-left:20px}
+.res li{margin:3px 0}
+.res pre{font:14px/1.5 var(--mono);white-space:pre-wrap;background:var(--tint);border-radius:10px;padding:10px 12px;margin:10px 0}
+aside{position:sticky;top:12px;display:grid;gap:16px}
+@media (max-width:860px){aside{position:static}}
+aside .card{margin:0}
+aside h2{font-size:21px;margin-bottom:6px}
+.bands{display:grid;gap:10px;margin:8px 0 0;padding:0;list-style:none;font-size:15px}
+.bands b{display:block;font-family:var(--display)}
+#msg{font-size:14px;color:var(--muted);margin-left:8px}
+</style>
+<header><div class="wrap"><div><h1>Band Checker</h1><p>Unit 3 · Topic 8 · 2019 Q13 [13]. Fernhollow Games is a fictional company.</p></div><button id="theme" type="button" aria-label="Switch between light and dark">Dark mode</button></div></header>
+<nav aria-label="Rounds"><div class="wrap" id="tabs"></div></nav>
+<div class="wrap layout">
+<main id="main"></main>
+<aside>
+<div class="card"><h2>The question</h2><p style="margin:0">Describe the purpose, and give examples of, the use of compilers, interpreters and assemblers and distinguish between them. <b>[13]</b></p><p class="small" style="margin:8px 0 0">2019 Unit 3, AO1b. Marked in bands, not point by point.</p></div>
+<div class="card"><h2>The three bands</h2><ul class="bands">
+<li><b>Band 3 · 10–13 marks</b>A sustained, logical line of reasoning. Clear knowledge of an extensive amount of the indicative content. A balanced discussion justified with examples. Draws on different areas of the course. Confident, accurate terminology.</li>
+<li><b>Band 2 · 5–9 marks</b>An adequate line of reasoning. Satisfactory knowledge. A discussion with limited examples. Draws on a number of areas. Appropriate terminology.</li>
+<li><b>Band 1 · 1–4 marks</b>Lacks reasoning and structure. Superficial knowledge, with limited points. Discussion not well developed. Limited terminology.</li></ul></div>
+</aside>
+</div>
+<script>
+(function(){
+"use strict";
+var LOCK={},TICK={},CHK={};
+var ROUNDS={1:{title:"Round 1: Read three answers",total:6},2:{title:"Round 2: Check your own answer"}};
+var KEYS=["round1","round2"];
+function h(tag,attrs){var e=document.createElement(tag),i,k,c;attrs=attrs||{};for(k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}for(i=2;i<arguments.length;i++){c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c);}return e;}
+function opt(text,correct,fb){return {text:text,correct:!!correct,fb:fb};}
+function score(){var n=0,id;for(id in LOCK){if(LOCK[id].solved&&LOCK[id].first)n++;}return n;}
+function currentKey(){var k=(location.hash||"").replace("#","");return KEYS.indexOf(k)>=0?k:"round1";}
+function updateTabs(){var t=document.getElementById("tabs"),cur=currentKey();t.innerHTML="";KEYS.forEach(function(k,i){var a=h("a",{href:"#"+k},"Round "+(i+1));if(i===0)a.appendChild(h("span",{class:"sc"},score()+"/"+ROUNDS[1].total));if(k===cur)a.setAttribute("aria-current","page");t.appendChild(a);});}
+
+/* the 20 indicative-content points, paraphrased from the 2019 mark scheme, with the same typos fixed */
+var PTS=[
+ {id:"g1",g:"g",t:"Compilers, interpreters and assemblers are all translators, which convert one programming language into another."},
+ {id:"c1",g:"c",t:"A compiler converts high-level source code into object (machine) code, run through a single executable file."},
+ {id:"c2",g:"c",t:"Compiling can throw many errors at once, which can make debugging harder."},
+ {id:"c3",g:"c",t:"No recompiling is needed unless the source code changes."},
+ {id:"c4",g:"c",t:"One executable file can be run many times."},
+ {id:"c5",g:"c",t:"Example: C++ and VB.Net produce a single executable for one platform, such as an EXE file for Windows."},
+ {id:"c6",g:"c",t:"Running on another platform means recompiling for it, for example a Mach-O file for Mac OS."},
+ {id:"c7",g:"c",t:"Java compiles to byte code that runs cross-platform on an installed Java Virtual Machine (JVM)."},
+ {id:"c8",g:"c",t:"Compiled code is difficult to review, so intellectual property is easier to protect."},
+ {id:"i1",g:"i",t:"An interpreter translates high-level source code line by line."},
+ {id:"i2",g:"i",t:"It translates one line into machine code, then executes it before moving to the next."},
+ {id:"i3",g:"i",t:"No executable file is produced, so the source is interpreted every time the program runs."},
+ {id:"i4",g:"i",t:"A relevant interpreter must be installed on the running platform."},
+ {id:"i5",g:"i",t:"The same source can run on many platforms, so it is highly portable."},
+ {id:"i6",g:"i",t:"It can be easier to debug, because it throws an error at the line being translated."},
+ {id:"i7",g:"i",t:"The source code is needed to run, so intellectual property is harder to protect."},
+ {id:"a1",g:"a",t:"An assembler translates low-level assembly language mnemonics into machine code, to program the CPU directly."},
+ {id:"a2",g:"a",t:"One assembly instruction is one machine code instruction, unlike a high-level instruction, which becomes several."},
+ {id:"a3",g:"a",t:"Assembly is faster than compiling or interpreting, and allows greater control over memory."},
+ {id:"a4",g:"a",t:"Writing binary by hand is slow and error-prone, hence assembly language and an assembler."}
+];
+var GN={g:"All translators",c:"Compilers",i:"Interpreters",a:"Assemblers"};
+
+/* ---------- ROUND 1: three answers written for the lesson ---------- */
+function S(t,id){return [t,id||null];}
+var ANS=[
+ {id:"A",band:1,mark:"1–4",segs:[S("A compiler and an interpreter are both used to run programs. A compiler "),S("turns the program into machine code in one go","c1"),S(" and an interpreter "),S("does it one line at a time","i1"),S(". Compilers are faster. Interpreters are slower but they are good for beginners. Assemblers are also used.")]},
+ {id:"B",band:2,mark:"5–9",segs:[S("Compilers, interpreters and assemblers are all translators, "),S("which convert one programming language into another","g1"),S(". A compiler "),S("converts high-level source code into machine code and makes a single executable file","c1"),S(". Once it is compiled the program "),S("can be run many times","c4"),S(" and "),S("does not need compiling again unless the source code changes","c3"),S(". An interpreter "),S("translates the program one line at a time","i1"),S(" and "),S("runs each line before it moves on","i2"),S(". It "),S("does not make an executable file","i3"),S(". Python is an example of an interpreted language. An assembler "),S("translates assembly language into machine code","a1"),S(". "),S("Each assembly instruction matches one machine code instruction","a2"),S(".")]},
+ {id:"C",band:3,mark:"10–13",segs:[S("Compilers, interpreters and assemblers are all translators, "),S("which convert one programming language into another","g1"),S(". A compiler "),S("converts high-level source code into machine code and produces a single executable file","c1"),S(". "),S("C++ and VB.Net produce an EXE for one platform","c5"),S(", which "),S("can be run many times","c4"),S(", and because "),S("the source code is hard to review, a company’s intellectual property is easier to protect","c8"),S(". The drawback is that "),S("compiling can throw many errors at once, which can make debugging harder","c2"),S(". An interpreter, by contrast, "),S("translates one line at a time","i1"),S(" and "),S("executes it before moving on","i2"),S(", so "),S("it produces no executable file","i3"),S(". Python is an example. Because it stops at the faulty line, much like stepping through code in an IDE, "),S("debugging can be easier","i6"),S(", and "),S("the same source is portable to any platform with an interpreter installed","i5"),S(". The drawback is that "),S("the source is needed every time, so intellectual property is harder to protect","i7"),S(". An assembler "),S("translates low-level mnemonics into machine code","a1"),S(" with "),S("a one-to-one relationship, unlike one high-level line, which becomes many machine code instructions","a2"),S(", which gives "),S("greater control over memory and faster programs","a3"),S(". Overall, the choice depends on whether speed and protecting the source matter more than easy debugging and portability.")]}
+];
+function ansCard(a){
+  var p=h("p",{}),n=0;
+  a.segs.forEach(function(sg){if(sg[1]){n++;p.appendChild(h("span",{class:"hl"},sg[0],h("span",{class:"pt"},sg[1])));}else p.appendChild(document.createTextNode(sg[0]));});
+  var cnt=h("p",{class:"cnt"},n+" indicative-content points are credited here (highlighted).");
+  var card=h("article",{class:"ans"+((LOCK["b"+a.id]&&LOCK["b"+a.id].solved)?" rev":"")},h("div",{class:"hd"},h("span",{class:"lab"},"Answer "+a.id),h("span",{class:"meta"},"Written for the lesson, not student work")),p,cnt);
+  return {card:card,count:n};
+}
+function makeQ(q,round,onSolved){
+  var st=LOCK[q.id]||(LOCK[q.id]={wrong:[],solved:false,first:false});
+  var fb=h("p",{class:"fb",role:"status"}),opts=h("div",{class:"opts"}),btns=[];
+  q.options.forEach(function(o,i){
+    var b=h("button",{type:"button",class:"opt"},o.text);btns.push(b);
+    if(st.solved){b.disabled=true;if(o.correct)b.classList.add("good");}
+    b.addEventListener("click",function(){
+      if(st.solved)return;
+      if(o.correct){st.solved=true;st.first=st.wrong.length===0;b.classList.add("good");btns.forEach(function(x){x.disabled=true;});fb.className="fb good";fb.textContent=(st.first?"Correct on the first try. ":"Correct. ")+q.explain;updateTabs();onSolved();}
+      else{st.wrong.push(i);b.classList.add("bad");b.disabled=true;fb.className="fb bad";fb.textContent="Not quite. "+o.fb+" Try again.";}
+    });
+    opts.appendChild(b);
+  });
+  if(st.solved){fb.className="fb good";fb.textContent="Answered. "+q.explain;}
+  var card=h("section",{class:"card"});
+  if(q.tag)card.appendChild(h("span",{class:"tag"},q.tag));
+  card.appendChild(h("p",{class:"prompt"},q.prompt));card.appendChild(opts);card.appendChild(fb);return card;
+}
+var QS={
+ A:[{id:"bA",tag:"Answer A",prompt:"Which band does Answer A fit?",options:[opt("Band 3 (10–13)",0,"Only two indicative-content points are credited, and assemblers get no credit. Band 3 needs clear knowledge of an extensive amount of the content."),opt("Band 2 (5–9)",0,"Band 2 needs satisfactory knowledge: relevant points on each of the three translators. Two points is not enough."),opt("Band 1 (1–4)",1)],explain:"Two points are credited (one for the compiler, one for the interpreter), and the answer is superficial with limited terminology."},
+    {id:"cA",tag:"Answer A",prompt:"What mainly holds Answer A back?",options:[opt("It is too long for 13 marks",0,"It is very short. Length is not the problem."),opt("It makes few points, gives no examples, and says nothing credited about assemblers",1),opt("It uses too much technical terminology",0,"The opposite: it uses very little.")],explain:"It makes few relevant points, has no examples, and gets no credit for assemblers. “Compilers are faster” is true but is not in the indicative content."}],
+ B:[{id:"bB",tag:"Answer B",prompt:"Which band does Answer B fit?",options:[opt("Band 3 (10–13)",0,"Nine points are credited, with one example and no comparison or benefit and drawback. Band 3 needs an extensive amount of the content and a balanced, justified discussion."),opt("Band 2 (5–9)",1),opt("Band 1 (1–4)",0,"It covers all three translators with relevant points. That is more than superficial knowledge.")],explain:"Nine points are credited across all three translators, with limited examples. That is satisfactory knowledge, but there is little discussion."},
+    {id:"cB",tag:"Answer B",prompt:"What would lift Answer B towards Band 3?",options:[opt("Making it longer by repeating the same points",0,"Band 3 asks for minimal repetition. Repeated points earn nothing extra."),opt("Giving a benefit and a drawback for each translator, naming examples, and comparing them directly",1),opt("Leaving out assemblers so the compiler and interpreter get more space",0,"Band 3 asks for balance across all three, so leaving one out would hurt.")],explain:"B describes each translator in turn but does not distinguish between them. Benefits, drawbacks, examples and direct comparison are what make a discussion balanced."}],
+ C:[{id:"bC",tag:"Answer C",prompt:"Which band does Answer C fit?",options:[opt("Band 3 (10–13)",1),opt("Band 2 (5–9)",0,"Fifteen points are credited across all three translators, with examples, and benefits and drawbacks. That is clear knowledge of an extensive amount of the content."),opt("Band 1 (1–4)",0,"This is far beyond superficial. Fifteen indicative-content points are credited.")],explain:"Fifteen points are credited across all three translators, justified with examples, and balanced with a benefit and a drawback for each."},
+    {id:"cC",tag:"Answer C",prompt:"Which feature of Answer C shows it “draws together different areas of the course”?",options:[opt("It compares stepping through code in an IDE with an interpreter stopping at the faulty line",1),opt("It names Python as an example",0,"Naming an example is good, but it is not another area of the course. It earns the examples bullet."),opt("It uses the word executable",0,"That is accurate terminology, which is a separate descriptor bullet.")],explain:"The link to IDE debugging (Topic 7) is a second area of the course. The last sentence also shows a justified judgement."}]
+};
+function round1(root){
+  root.appendChild(h("h2",{},ROUNDS[1].title));
+  root.appendChild(h("p",{class:"lede"},"Three answers to 2019 Q13, written for this lesson at three different standards. Choose the band for each, then the highlights show the indicative-content points that earn credit."));
+  var fin=h("section",{class:"card",hidden:"hidden"});
+  var all=[];
+  function check(){
+    ANS.forEach(function(a){var s=LOCK["b"+a.id];var el=document.getElementById("ans"+a.id);if(el&&s&&s.solved)el.className="ans rev";});
+    if(QS.A.concat(QS.B,QS.C).every(function(q){return LOCK[q.id]&&LOCK[q.id].solved;})){fin.hidden=false;fin.innerHTML="";fin.appendChild(h("h3",{},"Round 1 complete"));fin.appendChild(h("p",{class:"big"},score()+" / "+ROUNDS[1].total));fin.appendChild(h("p",{class:"small"},"Only first-try answers count. Next, check your own answer."));fin.appendChild(h("p",{},h("a",{class:"btn",href:"#round2",style:"text-decoration:none;display:inline-block"},"Go to Round 2")));}
+  }
+  ANS.forEach(function(a){var c=ansCard(a);c.card.id="ans"+a.id;root.appendChild(c.card);QS[a.id].forEach(function(q,i){var qc=makeQ(q,1,check);root.appendChild(qc);if(i===0&&!all.length){}});});
+  root.appendChild(fin);check();
+}
+
+/* ---------- ROUND 2: check your own ---------- */
+var QUAL=[
+ {id:"ex",t:"I gave at least one named example, such as C++, VB.Net, Python or Java."},
+ {id:"cmp",t:"I compared the translators, saying how they differ, not only describing each in turn."},
+ {id:"bd",t:"I gave at least one benefit and one drawback for the compiler and for the interpreter."},
+ {id:"term",t:"I used technical terms accurately: source code, machine code, executable, one-to-one."},
+ {id:"area",t:"I linked to another area of the course, such as IDE debugging tools or the stages of compilation."}
+];
+function counts(){var c={g:0,c:0,i:0,a:0},p;PTS.forEach(function(p){if(TICK[p.id])c[p.g]++;});return c;}
+function suggest(){
+  var c=counts(),P=c.g+c.c+c.i+c.a,cov=c.c>0&&c.i>0&&c.a>0,why=[],band,mark;
+  band=P>=10?3:(P>=5?2:(P>=1?1:0));
+  if(band===3){if(!cov)why.push("It leaves out one of the three translators, so the discussion is not balanced.");if(!CHK.ex)why.push("It has no named example, and Band 3 needs the discussion justified with examples.");if(!CHK.cmp)why.push("It does not compare the translators, and the question asks you to distinguish between them.");if(why.length)band=2;}
+  if(band===3)mark=Math.min(13,P);else if(band===2)mark=Math.min(9,Math.max(5,P));else if(band===1)mark=Math.min(4,P);else mark=0;
+  return {c:c,P:P,cov:cov,band:band,mark:mark,why:why};
+}
+function logText(r){
+  var missed=PTS.filter(function(p){return !TICK[p.id];}).map(function(p){return p.id;}).join(", ");
+  var y=function(k){return CHK[k]?"yes":"no";};
+  return "2019 Q13 Band Checker log\nIndicative-content points: "+r.P+"/20 (general "+r.c.g+"/1, compiler "+r.c.c+"/8, interpreter "+r.c.i+"/7, assembler "+r.c.a+"/4)\nAll three translators covered: "+(r.cov?"yes":"no")+"\nNamed example: "+y("ex")+"; compared: "+y("cmp")+"; benefit and drawback: "+y("bd")+"; accurate terms: "+y("term")+"; another area: "+y("area")+"\nSuggested band: "+(r.band||"none")+(r.band?" ("+({1:"1–4",2:"5–9",3:"10–13"})[r.band]+")":"")+"\nStarting mark: "+r.mark+"/13 (teacher to moderate)\nMissed points: "+(missed||"none")+"\n"+(r.why.length?"Held at Band 2 because: "+r.why.join(" ")+"\n":"");
+}
+function round2(root){
+  root.appendChild(h("h2",{},ROUNDS[2].title));
+  root.appendChild(h("p",{class:"lede"},"Write your own answer to 2019 Q13 on paper first, with no notes. Then tick the points you actually made. Be honest: tick a point only if a marker could find it in your writing."));
+  var form=h("div",{});
+  ["g","c","i","a"].forEach(function(g){
+    var fs=h("fieldset",{},h("legend",{},GN[g]));
+    PTS.filter(function(p){return p.g===g;}).forEach(function(p){
+      var cb=h("input",{type:"checkbox",id:"t_"+p.id});cb.checked=!!TICK[p.id];
+      cb.addEventListener("change",function(){TICK[p.id]=cb.checked;});
+      fs.appendChild(h("label",{class:"chk",for:"t_"+p.id},cb,h("span",{},p.t)));
+    });
+    form.appendChild(fs);
+  });
+  var fq=h("fieldset",{},h("legend",{},"About your answer as a whole"));
+  QUAL.forEach(function(q){var cb=h("input",{type:"checkbox",id:"q_"+q.id});cb.checked=!!CHK[q.id];cb.addEventListener("change",function(){CHK[q.id]=cb.checked;});fq.appendChild(h("label",{class:"chk",for:"q_"+q.id},cb,h("span",{},q.t)));});
+  form.appendChild(fq);root.appendChild(form);
+  var go=h("button",{type:"button",class:"btn"},"Suggest my band"),out=h("div",{id:"out",role:"status","aria-live":"polite"});
+  root.appendChild(h("p",{},go));root.appendChild(out);
+  go.addEventListener("click",function(){
+    var r=suggest(),bn=({0:"No band yet",1:"Band 1 (1–4)",2:"Band 2 (5–9)",3:"Band 3 (10–13)"})[r.band];
+    out.innerHTML="";
+    var card=h("section",{class:"card res"},h("h3",{},"Suggested: "+bn),h("p",{class:"big"},r.mark+" / 13"),h("p",{class:"small",style:"margin:4px 0 0"},r.P+" of 20 points. A starting mark only: your teacher moderates it. This reading of the bands is a guide, not a WJEC rule."));
+    if(r.why.length){var ul=h("ul",{});r.why.forEach(function(w){ul.appendChild(h("li",{},w));});card.appendChild(h("p",{style:"margin:10px 0 0;font-weight:700"},"Held at Band 2 because:"));card.appendChild(ul);}
+    var grp=["c","i","a"].filter(function(g){return counts()[g]===0;});
+    var miss=PTS.filter(function(p){return !TICK[p.id]&&(grp.length?grp.indexOf(p.g)>=0:true);}).slice(0,5);
+    if(miss.length){card.appendChild(h("p",{style:"margin:10px 0 0;font-weight:700"},grp.length?"Start with a translator you missed:":"Points you could add:"));var ul2=h("ul",{});miss.forEach(function(p){ul2.appendChild(h("li",{},p.t));});card.appendChild(ul2);}
+    if(!CHK.area&&r.band>=2)card.appendChild(h("p",{class:"small",style:"margin:10px 0 0"},"Band 3 also asks you to draw together different areas of the course. Try linking to IDE debugging or the stages of compilation."));
+    var pre=h("pre",{},logText(r));card.appendChild(pre);
+    var cp=h("button",{type:"button",class:"btn alt"},"Copy log"),msg=h("span",{id:"msg",role:"status"});
+    cp.addEventListener("click",function(){
+      var t=logText(suggest());
+      function fb(){var ta=h("textarea",{"aria-hidden":"true"});ta.value=t;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);msg.textContent=ok?"Copied":"Select the log text and copy it by hand";}
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied";},fb);}else fb();}catch(e){fb();}
+      setTimeout(function(){msg.textContent="";},3000);
+    });
+    card.appendChild(h("p",{style:"margin:0"},cp,msg));out.appendChild(card);card.scrollIntoView({block:"nearest"});
+  });
+}
+
+/* ---------- routing, theme ---------- */
+function route(){var k=currentKey(),m=document.getElementById("main");m.innerHTML="";(k==="round2"?round2:round1)(m);updateTabs();document.title="Band Checker, Round "+(k==="round2"?2:1);}
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0);});
+var tb=document.getElementById("theme");
+function isDark(){var r=document.documentElement,a=r.getAttribute("data-theme");return a==="dark"||(!a&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
+function applyTheme(t){if(t)document.documentElement.setAttribute("data-theme",t);tb.textContent=isDark()?"Light mode":"Dark mode";}
+tb.addEventListener("click",function(){var t=isDark()?"light":"dark";applyTheme(t);try{localStorage.setItem("band-theme",t);}catch(e){}});
+try{var sv=localStorage.getItem("band-theme");if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}
+applyTheme();route();
+window.__bc={LOCK:LOCK,TICK:TICK,CHK:CHK,score:score,suggest:suggest,PTS:PTS,ANS:ANS};
+})();
+</script>
+</body>
+</html>
