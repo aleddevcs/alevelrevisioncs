@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Desk · Unit 3 Topic 5</title>
+<style>
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#1f2933;--muted:#5b6770;--head:#003366;--navy:#003366;--amber:#cc9900;--amberink:#003366;
+  --line:#d5dde6;--tint:#eaf0f7;--ok:#1b7a3d;--okbg:#e6f4ea;--bad:#b42318;--badbg:#fdecea;--warn:#8a6d00;--warnbg:#fbf3dc;--onnavy:#ffffff;
+  --head-font:Cambria,"Noto Serif",Georgia,serif;--body-font:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1622;--card:#12263a;--ink:#e8eef5;--muted:#9fb3c8;--head:#9ec5ee;--navy:#9ec5ee;--amber:#e0b02a;--amberink:#0b1622;
+  --line:#2a4057;--tint:#183049;--ok:#6fd99a;--okbg:#123524;--bad:#ff8f84;--badbg:#3a1b1b;--warn:#f0c85a;--warnbg:#3a3112;--onnavy:#0b1622;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body-font);font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:var(--head-font);color:var(--head);margin:0 0 .4em;line-height:1.2}
+h1{font-size:1.7rem}h2{font-size:1.35rem}h3{font-size:1.1rem}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{font-family:var(--head-font);font-weight:700;color:var(--head);font-size:1.15rem}
+.brand small{display:block;font-family:var(--body-font);font-weight:400;color:var(--muted);font-size:.8rem}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--card);font-weight:600;font-size:.95rem}
+nav.tabs a[aria-current="page"]{background:var(--navy);color:var(--onnavy);border-color:var(--navy)}
+button.theme{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.score{background:var(--amber);color:var(--amberink);font-weight:700;border-radius:999px;padding:6px 14px;font-family:var(--head-font)}
+.pill{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid var(--amber);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
+.muted{color:var(--muted)}
+.stepno{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--onnavy);font-weight:700;margin-right:8px;font-family:var(--head-font)}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--amber);background:var(--tint)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.part{border-color:var(--amber);background:var(--warnbg)}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.fb{border-radius:10px;padding:10px 14px;margin:8px 0;font-size:.97rem}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+.fb.warn{background:var(--warnbg);border:1px solid var(--amber)}
+.fb b{font-family:var(--head-font)}
+.btn{background:var(--amber);color:var(--amberink);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;display:inline-block;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.docCard{border:2px solid var(--amber);background:var(--warnbg);border-radius:12px;padding:14px 16px;margin:10px 0}
+.docCard .dn{font-family:var(--head-font);font-weight:700;font-size:1.25rem;color:var(--head)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.col{border:1.5px solid var(--line);border-radius:12px;background:var(--tint);padding:8px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.phase{width:100%;padding:10px 6px;border:0;border-radius:8px;background:var(--navy);color:var(--onnavy);font:inherit;font-weight:700;font-family:var(--head-font);cursor:pointer}
+.phase:disabled{opacity:.45;cursor:default}
+.phase.bad{background:var(--bad);color:#fff;opacity:1}
+.phase .n{display:block;font-size:.72rem;font-weight:400;font-family:var(--body-font);opacity:.9}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:.88rem}
+.chip.alt{border-color:var(--amber)}
+.chip .t{color:var(--muted);font-size:.75rem;display:block}
+label.tog{display:flex;gap:10px;align-items:center;margin:8px 0;padding:8px 12px;border:1.5px dashed var(--amber);border-radius:10px;cursor:pointer}
+label.tog input{width:20px;height:20px;accent-color:var(--amber)}
+.prog{height:8px;background:var(--tint);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.prog>i{display:block;height:100%;background:var(--amber)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp th{background:var(--navy);color:var(--onnavy)}
+table.cmp td:first-child{font-weight:700;color:var(--head);background:var(--tint)}
+.table-scroll{overflow-x:auto}
+textarea.log{width:100%;min-height:220px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:10px}
+.marks{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.mk{border-radius:6px;padding:2px 8px;font-size:.85rem;font-weight:700}
+.mk.y{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.mk.n{background:var(--badbg);color:var(--bad);border:1px solid var(--bad)}
+footer{color:var(--muted);font-size:.85rem;margin:20px 0}
+@media (max-width:560px){body{font-size:16px}.wrap{padding:10px}.card{padding:14px}h1{font-size:1.4rem}.ladder{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Document Desk<small>WJEC A Level CS · Unit 3 · Topic 5 · Documentation at each stage</small></div>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  </header>
+  <nav class="tabs" aria-label="Rounds" id="tabs"></nav>
+  <main id="app" aria-live="polite"></main>
+  <footer>The company and people in the scenarios are fictional. The “made it in my NEA” toggle only covers documents on your Investigation and Design checklists. Exam sentences use mark scheme wording.</footer>
+</div>
+
+<script>
+"use strict";
+function h(tag, attrs){
+  var e=document.createElement(tag);
+  if(attrs){ Object.keys(attrs).forEach(function(k){
+    var v=attrs[k];
+    if(v===false||v==null) return;
+    if(k==="class") e.className=v;
+    else if(k.indexOf("on")===0) e.addEventListener(k.slice(2),v);
+    else if(v===true) e.setAttribute(k,"");
+    else e.setAttribute(k,v);
+  });}
+  for(var i=2;i<arguments.length;i++){ add(e,arguments[i]); }
+  return e;
+}
+function add(e,k){
+  if(k==null||k===false) return;
+  if(Array.isArray(k)){ k.forEach(function(x){add(e,x);}); return; }
+  e.append(k.nodeType?k:document.createTextNode(k));
+}
+function clearEl(e){ while(e.firstChild) e.removeChild(e.firstChild); }
+function copyBox(text){
+  var ta=h("textarea",{class:"log",readonly:true,"aria-label":"Text to copy"}); ta.value=text;
+  var msg=h("span",{class:"muted"});
+  var btn=h("button",{class:"btn",type:"button",onclick:function(){
+    ta.focus(); ta.select();
+    var done=function(ok){ msg.textContent= ok?"Copied.":"Select the text and copy it (Ctrl+C)."; };
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);}); } else done(false); }catch(e){ done(false); }
+  }},"Copy");
+  return h("div",null,ta,h("div",{class:"btnrow"},btn,msg));
+}
+
+/* =====================================================================
+   ROUND 1: STAGE SORT
+   ===================================================================== */
+var PH=["Requirements","Design","Implementation","Testing","Changeover","Maintenance"];
+/* ok = phase index that earns the mark; alt = other indexes also accepted (with feedback) */
+var CARDS=[
+ {n:"Feasibility study",d:"Is the project worth doing?",ok:0,alt:[],hint:"It decides whether the project goes ahead at all, so it comes first.",right:"Produced at Requirements: it is part of analysing whether the project is worth doing."},
+ {n:"Interview records",d:"Notes from interviewing the people who use the current system.",ok:0,alt:[],hint:"It records what users need from the current system.",right:"Produced at Requirements: interviews are a way of gathering requirements.",nea:"Investigation checklist: Interview"},
+ {n:"Questionnaire and observation records",d:"What stakeholders said and what observers saw of the current system.",ok:0,alt:[],hint:"It measures how well the current system works from stakeholders’ viewpoints.",right:"Produced at Requirements: questionnaires and observations support the analysis of the existing system.",nea:"Investigation checklist: Questionnaires and Observation"},
+ {n:"Requirements specification",d:"A formal list of goals and objectives, key functions and users.",ok:0,alt:[],hint:"It is produced once analysis is complete, so the design team knows what to design.",right:"Produced at Requirements: after analysis, a formal set of requirements is produced.",nea:"Investigation checklist: Specification"},
+ {n:"Data flow diagram (DFD)",d:"Shows data moving between external entities, processes and data stores.",ok:1,alt:[0],hint:"A DFD of the new system is a design document.",right:"Produced at Design for the new system.",altNote:"Also accepted: a DFD of the current system is drawn during analysis. A DFD of the new system is a design document.",nea:"Investigation and Design checklists: DFD"},
+ {n:"Interface (screen) designs",d:"Mock-ups of forms and screens with labels, fields and buttons.",ok:1,alt:[],hint:"It says what the system will look like before anything is coded.",right:"Produced at Design.",nea:"Design checklist: Forms / User interface designs"},
+ {n:"ER diagram",d:"Entities and the relationships between them.",ok:1,alt:[],hint:"It plans how the data is structured before the database is built.",right:"Produced at Design.",nea:"Design checklist: Entity relationship diagram"},
+ {n:"Data structure table",d:"Field names, data types, lengths and validation for each table.",ok:1,alt:[],hint:"It plans the structure of the data before it is built.",right:"Produced at Design.",nea:"Design checklist: Data structure table"},
+ {n:"Algorithm designs",d:"The logic of each process, as flowcharts or pseudocode.",ok:1,alt:[2],hint:"They are drawn up before the code is written, so a developer can follow them.",right:"Produced at Design, then used at Maintenance by future developers.",altNote:"Also accepted here, but they are designed before the code is written. The mark scheme lists them as used at Maintenance.",nea:"Design checklist: Pseudocode"},
+ {n:"Data dictionary",d:"The structures of all databases, data types and relationships.",ok:1,alt:[5],hint:"It describes the data structures that were planned in design.",right:"Produced at Design, then used at Maintenance.",altNote:"Also accepted: the mark scheme lists it as used at Maintenance. It is produced earlier, at Design."},
+ {n:"Annotated code listing",d:"The source code with comments explaining it.",ok:2,alt:[5],hint:"It exists once the code has been written.",right:"Produced at Implementation, then used at Maintenance.",altNote:"Also accepted: the mark scheme lists it as used at Maintenance. It is produced at Implementation."},
+ {n:"Variable list",d:"The name, type and purpose of every variable.",ok:2,alt:[5],hint:"It is written as the code is written.",right:"Produced at Implementation, then used at Maintenance.",altNote:"Also accepted: it is used at Maintenance. It is produced at Implementation."},
+ {n:"Test plan and test data",d:"What will be tested, and with what data.",ok:3,alt:[],hint:"It sets out the tests before they are run.",right:"Produced at Testing: unit, integration, system and acceptance tests."},
+ {n:"Test report",d:"The results of the tests that were run.",ok:3,alt:[5],hint:"It is the record of testing once the tests have been run.",right:"Produced at Testing, then used at Maintenance.",altNote:"Also accepted: the 2025 mark scheme expects test reports at Maintenance. It is produced at Testing."},
+ {n:"Installation instructions",d:"How to install, configure and make the system available to users.",ok:4,alt:[],hint:"It is needed when the finished system is put in place for users.",right:"Produced at Changeover: the system is installed and made available to users."},
+ {n:"User guide",d:"Step-by-step help, troubleshooting and FAQs for non-technical users.",ok:4,alt:[2],hint:"Users need it when the system is handed over.",right:"Produced at Changeover for end users.",altNote:"Also accepted: user documentation is written as the system is finished (Implementation). It is handed over at Changeover."},
+ {n:"Maintenance log",d:"A record of every fix, update and change made after release.",ok:5,alt:[],hint:"It records changes made after the system is in use.",right:"Produced at Maintenance."}
+];
+function newR1(){ return {i:0,tried:[],placed:[],first:[],done:false,nea:{},cur:null,showAlt:false}; }
+var R1=newR1();
+
+function r1Score(){ return R1.first.filter(Boolean).length; }
+function neaCards(){ return CARDS.filter(function(c){return c.nea;}); }
+
+function renderR1(){
+  var app=document.getElementById("app"); clearEl(app);
+  var total=CARDS.length;
+  app.append(h("section",{class:"card"},
+    h("div",{class:"hero"},h("div",null,h("h1",null,"Round 1: Stage sort"),h("span",{class:"pill"},"Six phases")),h("div",{class:"score"},"Score "+r1Score()+" / "+total)),
+    h("p",null,"Place each document on the phase where it is produced. Ask yourself: what must exist before the next stage can start? One mark for each card you place correctly first time."),
+    h("div",{class:"prog"},h("i",{style:"width:"+Math.round(100*(R1.done?total:R1.i)/total)+"%"}))));
+  var card=h("section",{class:"card"});
+  var cur=CARDS[R1.i];
+  var placedDone=(R1.cur!=null); // current card placed correctly
+  if(!R1.done){
+    card.append(h("h2",null,h("span",{class:"stepno"},String(R1.i+1)),"Card "+(R1.i+1)+" of "+total));
+    card.append(h("div",{class:"docCard"},h("div",{class:"dn"},cur.n),h("div",null,cur.d)));
+    if(!placedDone) card.append(h("p",null,h("b",null,"Which phase is it produced at?")));
+  }
+  // ladder
+  var lad=h("div",{class:"ladder",role:"group","aria-label":"Phases"});
+  PH.forEach(function(p,pi){
+    var triedHere=R1.tried.indexOf(pi)>=0;
+    var col=h("div",{class:"col"});
+    col.append(h("button",{class:"phase"+(triedHere&&!placedDone?" bad":""),type:"button",disabled:R1.done||placedDone||triedHere,onclick:function(){place(pi);}},h("span",{class:"n"},"Phase "+(pi+1)),p));
+    R1.placed.forEach(function(pl){ if(pl.phase===pi) col.append(h("div",{class:"chip"+(pl.alt?" alt":"")},pl.card.n)); });
+    lad.append(col);
+  });
+  card.append(lad);
+  if(!R1.done){
+    R1.tried.forEach(function(pi){
+      if(pi===cur.ok||cur.alt.indexOf(pi)>=0) return;
+      card.append(h("div",{class:"fb bad"},h("b",null,"Not "+PH[pi]+". "),cur.hint));
+    });
+    if(placedDone){
+      var alt=R1.showAlt;
+      card.append(h("div",{class:"fb "+(alt?"warn":"ok")},h("b",null,(R1.first[R1.i]?"Correct, first try. ":"Correct, but not first try (no mark). ")),alt?cur.altNote:cur.right));
+      if(cur.nea) card.append(h("label",{class:"tog"},h("input",{type:"checkbox",checked:!!R1.nea[cur.n],onchange:function(e){R1.nea[cur.n]=e.target.checked;}}),h("span",null,h("b",null,"I made this in my NEA. "),h("span",{class:"muted"},cur.nea))));
+      var last=R1.i===total-1;
+      card.append(h("div",{class:"btnrow"},h("button",{class:"btn",type:"button",onclick:function(){ R1.cur=null;R1.tried=[];R1.showAlt=false; if(last){R1.done=true;}else{R1.i++;} draw(); }},last?"See my results":"Next card")));
+    }
+  }
+  app.append(card);
+  if(R1.done){
+    var nc=neaCards(), made=nc.filter(function(c){return R1.nea[c.n];}).length;
+    var res=h("section",{class:"card"},h("h2",null,"Results: "+r1Score()+" out of "+total+" first-try marks"));
+    res.append(h("p",null,h("b",null,"NEA link: "),"you have already produced "+made+" of the "+nc.length+" documents that appear on your Investigation and Design checklists."));
+    res.append(h("div",{class:"fb warn"},h("b",null,"Produced at, used at. "),"Several documents are produced at one phase and used again at Maintenance: algorithm designs, the data dictionary, annotated code listings, variable lists and test reports. Round 2 practises that."));
+    var lines=["Document Desk, Round 1: documents by phase"];
+    PH.forEach(function(p,pi){
+      var names=CARDS.filter(function(c){return c.ok===pi;}).map(function(c){return c.n;});
+      lines.push(p+": "+names.join(", "));
+    });
+    res.append(h("h3",null,"Documents by phase"));
+    res.append(copyBox(lines.join("\n")));
+    res.append(h("div",{class:"btnrow"},h("a",{class:"btn",href:"#round2"},"Go to Round 2"),h("button",{class:"btn ghost",type:"button",onclick:function(){R1=newR1();draw();}},"Restart Round 1")));
+    app.append(res);
+  }
+}
+function place(pi){
+  var cur=CARDS[R1.i];
+  if(R1.tried.indexOf(pi)>=0||R1.cur!=null) return;
+  var good=(pi===cur.ok), alt=(cur.alt.indexOf(pi)>=0);
+  if(good||alt){
+    R1.first[R1.i]=(R1.tried.length===0);
+    R1.cur=pi; R1.showAlt=alt&&!good;
+    R1.placed.push({card:cur,phase:pi,alt:alt&&!good});
+  } else { R1.tried.push(pi); }
+  if(good||alt) R1.tried.push(pi);
+  draw();
+}
+
+/* =====================================================================
+   ROUND 2: PRODUCED OR USED? WHO READS IT?
+   ===================================================================== */
+function O(t,m,why){ return {t:t,m:m,why:why||""}; }
+function makeQ(prompt,opts,explain,max){ return {prompt:prompt,options:opts,explain:explain,max:max,st:{tried:[],done:false,fm:null}}; }
+function qPoints(q){ return q.st.fm==null?0:q.st.fm; }
+function renderQ(q,redraw){
+  var st=q.st, box=h("div",null);
+  box.append(h("p",null,h("b",null,q.prompt)));
+  var list=h("div",{class:"opts",role:"group","aria-label":"Answer options"});
+  q.options.forEach(function(o,i){
+    var tried=st.tried.indexOf(i)>=0;
+    var full=(o.m===q.max);
+    var cls="opt"+(tried?(full?" ok":(o.m>0?" part":" bad")):"")+(st.done&&full?" ok":"");
+    list.append(h("button",{class:cls,type:"button",disabled:(st.done||tried),onclick:function(){
+      if(st.done||st.tried.indexOf(i)>=0) return;
+      if(st.fm==null) st.fm=o.m;
+      st.tried.push(i); if(full) st.done=true; redraw();
+    }},o.t));
+  });
+  box.append(list);
+  st.tried.forEach(function(i){
+    var o=q.options[i];
+    if(o.m!==q.max) box.append(h("div",{class:"fb "+(o.m>0?"warn":"bad")},h("b",null,q.max>1?("Worth "+o.m+" out of "+q.max+". "):"Not that one. "),o.why));
+  });
+  if(st.done){
+    var first=(st.fm===q.max);
+    box.append(h("div",{class:"fb ok"},h("b",null,first?"Full marks, first try. ":(q.max>1?"That is the full-mark answer, but your first pick earned "+st.fm+" of "+q.max+". ":"Correct, but not first try (no mark). ")),q.explain||""));
+  }
+  return box;
+}
+function allDone(qs){ return qs.every(function(q){return q.st.done;}); }
+
+/* items: situation -> which document -> write the 2-mark answer */
+var ITEMS=[
+ {name:"Annotated code listing",situation:"Two years after release a new developer must fix a fault in code she did not write.",
+  doc:"Annotated code listing",produced:"Implementation",used:"Maintenance",reader:"Developers (maintenance documentation)",
+  qa:[O("Annotated code listing",1),O("User guide",0,"A user guide helps end users operate the system. It does not explain the source code."),O("Feasibility study",0,"A feasibility study is produced at the start to decide whether the project should go ahead."),O("Installation instructions",0,"These explain how to install the system, not how the code works.")],
+  qb:[O("Documentation used at Maintenance (0): it helps people to fix problems (0).",0,"No document is named, and “helps fix problems” is too vague to earn the description mark."),O("Annotated code listing (1): it is the program’s code (0).",1,"The name is right. The description says what it is, but not what it is for or why it is useful."),O("Annotated code listing (1): the source code with comments, needed so any developer can resolve issues or extend the system (1).",2)],
+  sentence:"Annotated code listing (1): the source code with comments, needed so any developer can resolve issues or extend the system (1).",
+  aIdx:0,bIdx:2},
+ {name:"Algorithm designs",situation:"A developer must understand the logic of a program before changing it, without reading every line of code.",
+  doc:"Algorithm designs",produced:"Design",used:"Maintenance",reader:"Developers (maintenance documentation)",
+  qa:[O("Test report",0,"A test report records what was tested and the results. It does not explain the program’s logic."),O("Maintenance log",0,"A maintenance log records changes already made, not the logic of the program."),O("Algorithm designs",1),O("Questionnaire results",0,"These are gathered in analysis and describe the old system’s problems, not the new program’s logic.")],
+  qb:[O("Algorithm designs (1): a complete collection of the program’s logic in pseudocode or flow chart format, which helps a future developer follow it for maintenance (1).",2),O("Algorithm designs (1): they are drawn at the design stage (0).",1,"The name is right and the statement is true, but it says when they are produced, not what they contain or how they help maintenance."),O("A design document (0): it shows the design (0).",0,"“A design document” is not a named piece of documentation and “shows the design” says nothing specific.")],
+  sentence:"Algorithm designs (1): a complete collection of the program’s logic in pseudocode or flow chart format, which helps a future developer follow it for maintenance (1).",
+  aIdx:2,bIdx:0},
+ {name:"Data dictionary",situation:"A maintenance programmer needs to know the data type of every field and how the tables are related.",
+  doc:"Data dictionary",produced:"Design",used:"Maintenance",reader:"Developers (maintenance documentation)",
+  qa:[O("Interface (screen) designs",0,"Interface designs show layouts of screens, not the structure of the data."),O("User guide",0,"A user guide is written for non-technical users."),O("Observation records",0,"Observation records describe how the current system is used, from the analysis stage."),O("Data dictionary",1)],
+  qb:[O("Data dictionary (1): the structures of all databases, data types and the relationships between them, used to maintain, debug and extend the data (1).",2),O("Data dictionary (1): it is a dictionary of data (0).",1,"The name is right, but the description just repeats the name."),O("Database (0): it stores the data (0).",0,"A database is not a document, and it does not describe the data structures.")],
+  sentence:"Data dictionary (1): the structures of all databases, data types and the relationships between them, used to maintain, debug and extend the data (1).",
+  aIdx:3,bIdx:0},
+ {name:"Requirements specification",situation:"Analysis has finished. The design team was not in any of the meetings and must know what the client wants.",
+  doc:"Requirements specification",produced:"Requirements",used:"Design",reader:"The design team (and the client, to agree it)",
+  qa:[O("Requirements specification",1),O("Annotated code listing",0,"No code exists yet. The code is written at Implementation."),O("Test report",0,"Testing has not started, so no test report exists."),O("Maintenance log",0,"That records changes after release.")],
+  qb:[O("Requirements specification (1): a document with the project’s requirements (0).",1,"The name is right, but “a document with the requirements” does not say what is in it or when it is produced."),O("Requirements specification (1): a formal set of requirements produced after analysis, listing the goals and objectives, key functions and users (1).",2),O("Analysis (0): it finds out what is needed (0).",0,"Analysis is a phase, not a document.")],
+  sentence:"Requirements specification (1): a formal set of requirements produced after analysis, listing the goals and objectives, key functions and users (1).",
+  aIdx:0,bIdx:1},
+ {name:"User guide",situation:"A shop assistant with no technical background has to learn the new till software on her first day.",
+  doc:"User guide",produced:"Changeover",used:"Changeover (and afterwards, by users)",reader:"End users (user documentation)",
+  qa:[O("Data dictionary",0,"A data dictionary is technical and is for developers."),O("User guide",1),O("Algorithm designs",0,"These are technical and are for developers."),O("Annotated code listing",0,"This is for developers who need to read the source code.")],
+  qb:[O("User guide (1): step-by-step instructions, troubleshooting and FAQs for non-technical end users (1).",2),O("User guide (1): a guide for users (0).",1,"The name is right, but “a guide for users” just repeats the name."),O("Manual (0): it has instructions (0).",0,"“Manual” is too vague to count as a named document and “has instructions” does not say who or what for.")],
+  sentence:"User guide (1): step-by-step instructions, troubleshooting and FAQs for non-technical end users (1).",
+  aIdx:1,bIdx:0},
+ {name:"Test report",situation:"Six months after release a technician must change one module and needs to know what was tested and what failed before.",
+  doc:"Test report",produced:"Testing",used:"Maintenance",reader:"Developers and technicians (maintenance documentation)",
+  qa:[O("Feasibility study",0,"This was produced at the start of the project."),O("Interview records",0,"These were gathered at analysis."),O("Test report",1),O("Installation instructions",0,"These explain how to install the system, not what was tested.")],
+  qb:[O("Test report (1): a record of the tests that were run. It is produced at testing (0).",1,"The name is right, but “produced at testing” does not say what it contains or how it is used."),O("Report (0): it says what happened (0).",0,"“Report” does not name the document and “says what happened” is vague."),O("Test report (1): a record of the tests run and their results, kept so changes can be checked against what was tested before (1).",2)],
+  sentence:"Test report (1): a record of the tests run and their results, kept so changes can be checked against what was tested before (1).",
+  aIdx:2,bIdx:2},
+ {name:"Maintenance log",situation:"A manager wants to see every fix and update that has been made since the system was released.",
+  doc:"Maintenance log",produced:"Maintenance",used:"Maintenance (future changes)",reader:"Developers and technicians (maintenance documentation)",
+  qa:[O("Maintenance log",1),O("Requirements specification",0,"This lists what the system was meant to do. It does not record changes made after release."),O("Test plan",0,"A test plan says what will be tested. It does not record fixes."),O("Interface designs",0,"These show planned screens, not changes made after release.")],
+  qb:[O("Maintenance log (1): a record of the changes, fixes and updates made to the system since release (1).",2),O("Log (0): it records things (0).",0,"“Log” on its own is not a named document and “records things” is too vague."),O("Maintenance log (1): a log of maintenance (0).",1,"The name is right, but the description repeats the name.")],
+  sentence:"Maintenance log (1): a record of the changes, fixes and updates made to the system since release (1).",
+  aIdx:0,bIdx:0}
+];
+function newR2(){
+  return {i:0,done:false,items:ITEMS.map(function(it){
+    return {it:it,qa:makeQ("Which document is needed here?",it.qa,"It is the "+it.doc.toLowerCase()+". Produced at "+it.produced+"; used at "+it.used+". Reader: "+it.reader+".",1),
+      qb:makeQ("Write the 2-mark answer: name the document (1) and describe it (1).",it.qb,"This answer names the document and describes what it contains and why it is useful.",2)};
+  })};
+}
+var R2=newR2();
+function r2Points(){ var n=0; R2.items.forEach(function(x){n+=qPoints(x.qa)+qPoints(x.qb);}); return n; }
+function r2Max(){ return R2.items.length*3; }
+
+function renderR2(){
+  var app=document.getElementById("app"); clearEl(app);
+  var max=r2Max();
+  app.append(h("section",{class:"card"},
+    h("div",{class:"hero"},h("div",null,h("h1",null,"Round 2: Produced or used? Who reads it?"),h("span",{class:"pill"},"Name + description")),h("div",{class:"score"},"Score "+r2Points()+" / "+max)),
+    h("p",null,"Each situation needs a document. Pick it (1 mark), then choose the best 2-mark answer: name (1) and description (1). Marks count for your first pick."),
+    h("div",{class:"prog"},h("i",{style:"width:"+Math.round(100*(R2.done?R2.items.length:R2.i)/R2.items.length)+"%"}))));
+  if(!R2.done){
+    var x=R2.items[R2.i];
+    var card=h("section",{class:"card"},h("h2",null,h("span",{class:"stepno"},String(R2.i+1)),"Situation "+(R2.i+1)+" of "+R2.items.length),
+      h("p",null,x.it.situation));
+    card.append(h("div",{class:"card"},renderQ(x.qa,draw)));
+    if(x.qa.st.done) card.append(h("div",{class:"card"},renderQ(x.qb,draw)));
+    if(x.qa.st.done&&x.qb.st.done){
+      card.append(h("div",{class:"fb warn"},h("b",null,"Produced at "+x.it.produced+", used at "+x.it.used+". "),"Reader: "+x.it.reader+"."));
+      var last=R2.i===R2.items.length-1;
+      card.append(h("div",{class:"btnrow"},h("button",{class:"btn",type:"button",onclick:function(){ if(last){R2.done=true;}else{R2.i++;} draw(); window.scrollTo(0,0);}},last?"See my results":"Next")));
+    }
+    app.append(card);
+  } else {
+    var res=h("section",{class:"card"},h("h2",null,"Results: "+r2Points()+" out of "+max));
+    var rows=h("tbody");
+    R2.items.forEach(function(x){
+      rows.append(h("tr",null,h("td",null,x.it.doc),h("td",null,x.it.produced),h("td",null,x.it.used),h("td",null,x.it.reader),h("td",null,(qPoints(x.qa)+qPoints(x.qb))+" / 3")));
+    });
+    res.append(h("div",{class:"table-scroll"},h("table",{class:"cmp"},h("thead",null,h("tr",null,h("th",null,"Document"),h("th",null,"Produced at"),h("th",null,"Used at"),h("th",null,"Who reads it"),h("th",null,"Your marks"))),rows)));
+    res.append(h("div",{class:"fb warn"},h("b",null,"In the exam. "),"If the question says “produced during” a stage, answer with that stage’s documents. If it says “used” or “required” at maintenance, any document in the maintenance set earns the mark: annotated listings, variable lists, algorithm designs, data dictionaries, test reports, maintenance logs."));
+    var lines=["Document Desk, Round 2: step-log (name + description)"];
+    R2.items.forEach(function(x){ lines.push("- "+x.it.sentence+" Produced at "+x.it.produced+"; used at "+x.it.used+"."); });
+    res.append(h("h3",null,"Your step-log"));
+    res.append(copyBox(lines.join("\n")));
+    res.append(h("div",{class:"btnrow"},h("button",{class:"btn ghost",type:"button",onclick:function(){R2=newR2();draw();}},"Restart Round 2"),h("a",{class:"btn",href:"#round1"},"Back to Round 1")));
+    app.append(res);
+  }
+}
+
+/* ---------- router and theme ---------- */
+var ROUTES={round1:{t:"Round 1 · Stage sort",f:renderR1},round2:{t:"Round 2 · Produced or used?",f:renderR2}};
+function current(){ var k=(location.hash||"").replace("#",""); return ROUTES[k]?k:"round1"; }
+function draw(){
+  var k=current(), tabs=document.getElementById("tabs"); clearEl(tabs);
+  Object.keys(ROUTES).forEach(function(r){ tabs.append(h("a",{href:"#"+r,"aria-current":r===k?"page":false},ROUTES[r].t)); });
+  ROUTES[k].f();
+  document.title=ROUTES[k].t+" · Document Desk";
+}
+window.addEventListener("hashchange",function(){draw();window.scrollTo(0,0);});
+(function theme(){
+  var root=document.documentElement, btn=document.getElementById("themeBtn");
+  var dark=false; try{ dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches; }catch(e){}
+  function apply(){ root.setAttribute("data-theme",dark?"dark":"light"); btn.textContent=dark?"Light mode":"Dark mode"; }
+  btn.addEventListener("click",function(){dark=!dark;apply();});
+  apply();
+})();
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change Request Lab · Unit 3 Topic 5</title>
+<style>
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--ink:#1f2933;--muted:#5b6770;--head:#003366;--navy:#003366;--amber:#cc9900;--amberink:#003366;
+  --line:#d5dde6;--tint:#eaf0f7;--ok:#1b7a3d;--okbg:#e6f4ea;--bad:#b42318;--badbg:#fdecea;--warn:#8a6d00;--warnbg:#fbf3dc;--seg:#003366;--segink:#ffffff;
+  --head-font:Cambria,"Noto Serif",Georgia,serif;--body-font:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1622;--card:#12263a;--ink:#e8eef5;--muted:#9fb3c8;--head:#9ec5ee;--navy:#9ec5ee;--amber:#e0b02a;--amberink:#0b1622;
+  --line:#2a4057;--tint:#183049;--ok:#6fd99a;--okbg:#123524;--bad:#ff8f84;--badbg:#3a1b1b;--warn:#f0c85a;--warnbg:#3a3112;--seg:#2e6da4;--segink:#ffffff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body-font);font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:var(--head-font);color:var(--head);margin:0 0 .4em;line-height:1.2}
+h1{font-size:1.7rem}h2{font-size:1.35rem}h3{font-size:1.1rem}
+.wrap{max-width:940px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{font-family:var(--head-font);font-weight:700;color:var(--head);font-size:1.15rem}
+.brand small{display:block;font-family:var(--body-font);font-weight:400;color:var(--muted);font-size:.8rem}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--card);font-weight:600;font-size:.95rem}
+nav.tabs a[aria-current="page"]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+:root[data-theme="dark"] nav.tabs a[aria-current="page"]{color:#0b1622}
+button.theme{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.score{background:var(--amber);color:var(--amberink);font-weight:700;border-radius:999px;padding:6px 14px;font-family:var(--head-font)}
+.pill{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid var(--amber);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
+.muted{color:var(--muted)}
+.stepno{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--bg);font-weight:700;margin-right:8px;font-family:var(--head-font)}
+:root[data-theme="dark"] .stepno{color:#0b1622}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt,.choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled),.choice:hover{border-color:var(--amber);background:var(--tint)}
+.choice[aria-pressed="true"]{border-color:var(--amber);background:var(--warnbg);font-weight:600}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.fb{border-radius:10px;padding:10px 14px;margin:8px 0;font-size:.97rem}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+.fb.warn{background:var(--warnbg);border:1px solid var(--amber)}
+.fb b{font-family:var(--head-font)}
+.btn{background:var(--amber);color:var(--amberink);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tl-scroll{overflow-x:auto;padding-bottom:6px}
+.tl{display:flex;gap:3px;min-width:520px}
+.seg{border-radius:6px;padding:6px 4px;text-align:center;background:var(--seg);color:var(--segink);min-width:0;display:flex;flex-direction:column;justify-content:center}
+.seg .sl{font-weight:700;font-size:.85rem}.seg .sw{font-size:.72rem;opacity:.9}
+.seg.redo{background:var(--amber);color:var(--amberink)}
+.seg.waste{background:repeating-linear-gradient(45deg,#8a8f98,#8a8f98 6px,#6c717a 6px,#6c717a 12px);color:#fff}
+.seg.risk{background:var(--bad);color:#fff}
+.seg.added{background:var(--amber);color:var(--amberink)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp th{background:var(--navy);color:var(--bg)}
+:root[data-theme="dark"] table.cmp th{color:#0b1622}
+table.cmp td:first-child{font-weight:700;color:var(--head);background:var(--tint)}
+.table-scroll{overflow-x:auto}
+textarea.log{width:100%;min-height:200px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:10px}
+.scen{font-size:1.05rem}
+.prog{height:8px;background:var(--tint);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.prog>i{display:block;height:100%;background:var(--amber)}
+.marks{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.mk{border-radius:6px;padding:2px 8px;font-size:.85rem;font-weight:700}
+.mk.y{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.mk.n{background:var(--badbg);color:var(--bad);border:1px solid var(--bad)}
+footer{color:var(--muted);font-size:.85rem;margin:20px 0}
+.sr{position:absolute;left:-9999px}
+@media (max-width:560px){body{font-size:16px}.wrap{padding:10px}.card{padding:14px}h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Change Request Lab<small>WJEC A Level CS · Unit 3 · Topic 5 · Approaches to analysis and design</small></div>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch between light and dark mode">Dark mode</button>
+  </header>
+  <nav class="tabs" aria-label="Rounds" id="tabs"></nav>
+  <main id="app" aria-live="polite"></main>
+  <footer>Cogwheel Cycle Hire and every other company in this tool are fictional. Mark scheme wording is used for the exam sentences.</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+function h(tag, attrs){
+  var e=document.createElement(tag);
+  if(attrs){ Object.keys(attrs).forEach(function(k){
+    var v=attrs[k];
+    if(v===false||v==null) return;
+    if(k==="class") e.className=v;
+    else if(k.indexOf("on")===0) e.addEventListener(k.slice(2),v);
+    else if(v===true) e.setAttribute(k,"");
+    else e.setAttribute(k,v);
+  });}
+  for(var i=2;i<arguments.length;i++){ add(e,arguments[i]); }
+  return e;
+}
+function add(e,k){
+  if(k==null||k===false) return;
+  if(Array.isArray(k)){ k.forEach(function(x){add(e,x);}); return; }
+  e.append(k.nodeType?k:document.createTextNode(k));
+}
+function clearEl(e){ while(e.firstChild) e.removeChild(e.firstChild); }
+
+/* ---------- multiple choice with first-try scoring ---------- */
+function makeQ(prompt, options, explain){
+  return {prompt:prompt, options:options, explain:explain, st:{tried:[], done:false, first:false}};
+}
+function O(t, ok, why){ return {t:t, ok:!!ok, why:why||""}; }
+function renderQ(q, redraw){
+  var st=q.st, box=h("div",{class:"q"});
+  box.append(h("p",{class:"qp"},h("b",null,q.prompt)));
+  var list=h("div",{class:"opts",role:"group","aria-label":"Answer options"});
+  q.options.forEach(function(o,i){
+    var tried=st.tried.indexOf(i)>=0;
+    var cls="opt"+(tried?(o.ok?" ok":" bad"):"")+(st.done&&o.ok?" ok":"");
+    list.append(h("button",{class:cls,type:"button",disabled:(st.done||tried),onclick:function(){
+      if(st.done||st.tried.indexOf(i)>=0) return;
+      if(st.tried.length===0&&o.ok) st.first=true;
+      st.tried.push(i); if(o.ok) st.done=true; redraw();
+    }},o.t));
+  });
+  box.append(list);
+  st.tried.forEach(function(i){
+    var o=q.options[i];
+    if(!o.ok) box.append(h("div",{class:"fb bad"},h("b",null,"Not that one. "),o.why));
+  });
+  if(st.done){
+    box.append(h("div",{class:"fb ok"},h("b",null,st.first?"Correct, first try. ":"Correct, but not first try (no mark). "),q.explain||""));
+  }
+  return box;
+}
+function points(qs){ return qs.reduce(function(n,q){return n+(q.st.first?1:0);},0); }
+function allDone(qs){ return qs.every(function(q){return q.st.done;}); }
+
+/* ---------- copy box ---------- */
+function copyBox(text){
+  var ta=h("textarea",{class:"log",readonly:true,"aria-label":"Text to copy"}); ta.value=text;
+  var msg=h("span",{class:"muted"});
+  var btn=h("button",{class:"btn",type:"button",onclick:function(){
+    ta.focus(); ta.select();
+    var done=function(ok){ msg.textContent= ok?"Copied.":"Select the text and copy it (Ctrl+C)."; };
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);}); } else done(false); }catch(e){ done(false); }
+  }},"Copy");
+  return h("div",null,ta,h("div",{class:"btnrow"},btn,msg));
+}
+
+/* ---------- timeline ---------- */
+function timeline(segs){
+  var total=segs.reduce(function(n,s){return n+s.w;},0);
+  var row=h("div",{class:"tl",style:"min-width:"+Math.max(520,total*42)+"px",role:"img","aria-label":"Timeline: "+segs.map(function(s){return s.l+" "+s.w+" weeks";}).join(", ")});
+  segs.forEach(function(s){
+    row.append(h("div",{class:"seg "+(s.k||""),style:"flex:"+s.w+" 1 0"},h("span",{class:"sl"},s.l),h("span",{class:"sw"},s.w+(s.w===1?" wk":" wks"))));
+  });
+  return h("div",{class:"tl-scroll"},row);
+}
+
+/* =====================================================================
+   ROUND 1: RUN IT TWICE
+   ===================================================================== */
+var BASE1=[{l:"Requirements",w:2},{l:"Design",w:2},{l:"Implement",w:4},{l:"Testing",w:2},{l:"Changeover",w:2}];
+var RUN1=[
+ {id:"a",label:"Refuse the change. Finish the plan as agreed.",
+  segs:BASE1,
+  m:{handed:"Week 12, as planned",see:"Week 10 (acceptance testing)",phone:"No",test:"Once the build is complete (weeks 9 to 10)",docs:"Full specification and design written up front"},
+  outcome:"The design was signed off in week 4, so nothing changes. The system arrives on time, but customers cannot book by phone and the client only sees the finished system in week 10.",
+  sentence:"The requirements and design were drafted up front and do not change, so the client's new request could not be included."},
+ {id:"b",label:"Go back and redo the requirements and design, then rebuild.",
+  segs:[{l:"Requirements",w:2},{l:"Design",w:2},{l:"Implement (wasted)",w:2,k:"waste"},{l:"Requirements",w:2,k:"redo"},{l:"Design",w:2,k:"redo"},{l:"Implement",w:4,k:"redo"},{l:"Testing",w:2,k:"redo"},{l:"Changeover",w:2,k:"redo"}],
+  m:{handed:"Week 18 (6 weeks late)",see:"Week 16 (acceptance testing)",phone:"Yes",test:"Again, once the rebuild is complete (weeks 15 to 16)",docs:"Rewritten from the start"},
+  outcome:"Earlier stages restart, the implementation work already done is wasted and the client waits six extra weeks.",
+  sentence:"Going back once the analysis and design stages are complete is difficult and costly: earlier phases restart and the deadline slips."},
+ {id:"c",label:"Add it to the code now and skip updating the documents.",
+  segs:[{l:"Requirements",w:2},{l:"Design",w:2},{l:"Implement + phone",w:4,k:"risk"},{l:"Testing",w:2,k:"risk"},{l:"Changeover",w:2}],
+  m:{handed:"Week 12, as planned",see:"Week 10 (acceptance testing)",phone:"Yes, but untested until week 9",test:"Once the build is complete (weeks 9 to 10)",docs:"Out of date: they no longer match the code"},
+  outcome:"The phone booking code was never designed or tested until week 9. Bugs found then affect a lot of the code, and the documents no longer match the program.",
+  sentence:"The project is tested only once it is complete, so early bugs affect a lot of code, and out-of-date documents make the system harder to maintain."}
+];
+var RUN2=[
+ {id:"a",label:"Refuse: it was not in the plan.",
+  segs:[1,2,3,4,5,6].map(function(n){return {l:"Cycle "+n,w:2};}),
+  m:{handed:"Week 12",see:"Week 2 (first demo)",phone:"No",test:"In every cycle, as it is developed",docs:"Simple design, updated each cycle"},
+  outcome:"Delivered on time, but without phone booking. Nothing forced a refusal: the request could have gone into the next cycle.",
+  sentence:"Agile allows changes after the initial planning, so a request does not have to be refused."},
+ {id:"b",label:"Stop and redo the whole plan.",
+  segs:[{l:"Cycle 1",w:2},{l:"Cycle 2",w:2},{l:"Cycle 3",w:2},{l:"Re-plan (wasted)",w:4,k:"waste"},{l:"Cycle 4",w:2},{l:"Cycle 5",w:2},{l:"Cycle 6",w:2}],
+  m:{handed:"Week 16 (4 weeks late)",see:"Week 2 (first demo)",phone:"Yes",test:"In every cycle, as it is developed",docs:"Simple design, updated each cycle"},
+  outcome:"Four weeks are lost re-planning. The work is built in small modules, so only the next cycle needed to change.",
+  sentence:"Small modules and short iterations mean a change affects only the next iteration, not the whole plan."},
+ {id:"c",label:"Add it to the next cycle's work.",
+  segs:[{l:"Cycle 1",w:2},{l:"Cycle 2",w:2},{l:"Cycle 3",w:2},{l:"Cycle 4 + phone",w:2,k:"added"},{l:"Cycle 5",w:2},{l:"Cycle 6",w:2}],
+  m:{handed:"Week 12",see:"Week 2 (first demo)",phone:"Yes, tested as it was built",test:"In every cycle, as it is developed",docs:"Simple design, updated each cycle"},
+  outcome:"The request went into cycle 4, was tested as it was built and was shown to the client at the next demo. Delivered on time, with phone booking.",
+  sentence:"The request was added to the next iteration, tested as it was developed and shown to the client at the next demo."}
+];
+var PREDICT=[
+ "It will be added straight away at no extra cost.",
+ "It will be refused, or we will have to go back and redo earlier stages.",
+ "It will be added later and it will not cause any problem."
+];
+function newR1(){
+  return {pred:null, c1:null, c2:null,
+    quiz:[
+      makeQ("In which run did the client see a working version earliest, and why?",[
+        O("Run 1, because everything was planned up front.",false,"In Run 1 the client first saw a working system at acceptance testing in week 10."),
+        O("Run 2, because the work was built in short cycles with a demo each time.",true),
+        O("Both the same, because both had the same deadline.",false,"The deadline was the same, but Run 2 had a demo every two weeks, starting in week 2."),
+        O("Run 1, because testing was done first.",false,"In Run 1 testing was done last, once the build was complete.")
+      ],"Run 2 gave a demo after every cycle. In Run 1 the client mostly sees the work early (analysis and design) and at acceptance."),
+      makeQ("Why was the phone-booking request easier to handle in Run 2?",[
+        O("The team worked longer hours.",false,"Nothing in the run depended on overtime. The difference was how the work was organised."),
+        O("Changes are possible after the initial planning, so it went into the next iteration.",true),
+        O("Run 2 skipped testing.",false,"Run 2 tested in every cycle, as it was developed."),
+        O("The client withdrew the request.",false,"The request stayed. Only the way it was handled changed.")
+      ],"Short iterations and small modules mean a change affects only the next iteration."),
+      makeQ("Which statement matches Run 1 (stages locked)?",[
+        O("Testing happens as each module is developed.",false,"That describes Run 2."),
+        O("The design is simple and revised every cycle.",false,"That describes Run 2. In Run 1 the design is drafted up front and does not change."),
+        O("Testing happens only once the build is complete, so early bugs affect a lot of code.",true),
+        O("The client is involved at every stage.",false,"That describes Run 2. In Run 1 the client is mostly involved early and at acceptance.")
+      ],"Late testing is why a bug from an early stage can touch a lot of code."),
+      makeQ("What was written down in each run?",[
+        O("Run 1: a full specification and design up front. Run 2: a simple design, updated each cycle.",true),
+        O("Run 1: a simple design. Run 2: a full specification up front.",false,"The wrong way round: Run 1 front-loads the documents."),
+        O("Neither run wrote anything down.",false,"Both produced documents, in different amounts and at different times."),
+        O("Both runs wrote the same documents at the same time.",false,"The timing and amount differ: that is the point of the comparison.")
+      ],"Strong documentation up front brings new staff up to speed. A simple design instead of a huge document keeps the work light.")
+    ],
+    unlocked:0, revealed:false};
+}
+var R1=newR1();
+
+function metricRows(a,b){
+  var rows=[["Handed over","handed"],["Client first sees a working system","see"],["Phone booking included","phone"],["When testing happens","test"],["Documents","docs"]];
+  var t=h("table",{class:"cmp"},h("thead",null,h("tr",null,h("th",null,""),h("th",null,"Run 1: stages locked"),h("th",null,"Run 2: short cycles"))));
+  var tb=h("tbody");
+  rows.forEach(function(r){ tb.append(h("tr",null,h("td",null,r[0]),h("td",null,a.m[r[1]]),h("td",null,b.m[r[1]]))); });
+  t.append(tb); return h("div",{class:"table-scroll"},t);
+}
+
+function runCard(num, title, rules, list, key, unlockNext){
+  var card=h("section",{class:"card","aria-labelledby":"run"+num});
+  card.append(h("h2",{id:"run"+num},h("span",{class:"stepno"},String(num+1)),title));
+  rules.forEach(function(r){ card.append(h("p",null,r)); });
+  var chosen=R1[key];
+  card.append(timeline(chosen!=null?list[chosen].segs:(key==="c1"?BASE1:[1,2,3,4,5,6].map(function(n){return {l:"Cycle "+n,w:2};}))));
+  card.append(h("p",{class:"muted"},chosen==null?"The plan before the change request. Week 6: the client's email arrives.":"What happened."));
+  var opts=h("div",{class:"opts",role:"group","aria-label":"Your decision"});
+  list.forEach(function(c,i){
+    opts.append(h("button",{class:"choice",type:"button","aria-pressed":String(chosen===i),onclick:function(){ R1[key]=i; if(R1.unlocked<num+1) R1.unlocked=num+1; draw(); }},c.label));
+  });
+  card.append(h("p",null,h("b",null,"Week 6. The client emails: “Can customers also book by phone?” What do you do?")));
+  card.append(opts);
+  if(chosen!=null){
+    var c=list[chosen];
+    card.append(h("div",{class:"fb warn"},h("b",null,"Outcome. "),c.outcome));
+    card.append(h("p",{class:"muted"},"You can try a different decision to see how it changes the result."));
+  }
+  return card;
+}
+
+function renderR1(){
+  var app=clearEl(document.getElementById("app"))||document.getElementById("app");
+  var qs=R1.quiz, sc=points(qs);
+  app.append(h("section",{class:"card"},
+    h("div",{class:"hero"},h("div",null,h("h1",null,"Round 1: Run it twice"),h("span",{class:"pill"},"Cogwheel Cycle Hire is fictional")),h("div",{class:"score"},"Score "+sc+" / "+qs.length)),
+    h("p",null,"Cogwheel Cycle Hire wants a bike-booking app, to be handed over in 12 weeks. In week 6 the client asks for phone booking. You will run the same project twice and see what each way of working does to that request.")));
+  // step 1 predict
+  var p=h("section",{class:"card"},h("h2",null,h("span",{class:"stepno"},"1"),"Predict"),
+    h("p",null,h("b",null,"Run 1 locks the stages in sequence: each stage is finished and signed off before the next begins. What will happen to the phone-booking request?")));
+  var po=h("div",{class:"opts",role:"group","aria-label":"Prediction"});
+  PREDICT.forEach(function(t,i){ po.append(h("button",{class:"choice",type:"button","aria-pressed":String(R1.pred===i),onclick:function(){R1.pred=i; if(R1.unlocked<1)R1.unlocked=1; draw();}},t)); });
+  p.append(po); p.append(h("p",{class:"muted"},"There is no mark for this one. Your prediction goes in your step-log.")); app.append(p);
+  if(R1.unlocked>=1) app.append(runCard(1,"Run 1: stages locked in sequence",["Rules: each stage is finished and signed off before the next begins. Requirements and design are fixed by the end of week 4."],RUN1,"c1"));
+  if(R1.unlocked>=2) app.append(runCard(2,"Run 2: short build cycles with client demos",["Rules: the work is done in six two-week cycles. Each cycle is plan, build, test, then a demo to the client. Requirements and design start simple and are updated each cycle."],RUN2,"c2"));
+  if(R1.unlocked>=3 || (R1.c1!=null&&R1.c2!=null)){
+    if(R1.unlocked<3) R1.unlocked=3;
+    var cmp=h("section",{class:"card"},h("h2",null,h("span",{class:"stepno"},"4"),"Compare your two runs"),
+      metricRows(RUN1[R1.c1],RUN2[R1.c2]));
+    qs.forEach(function(q,i){ cmp.append(h("div",{class:"card"},renderQ(q,draw))); });
+    app.append(cmp);
+  }
+  if(R1.unlocked>=3 && allDone(qs)){
+    var lines=[];
+    lines.push("STEP-LOG: Change Request Lab, Round 1");
+    lines.push("Prediction: "+(R1.pred==null?"(none)":PREDICT[R1.pred]));
+    lines.push("");
+    lines.push("Run 1 (stages locked): "+RUN1[R1.c1].label);
+    lines.push("- "+RUN1[R1.c1].sentence);
+    lines.push("Run 2 (short cycles): "+RUN2[R1.c2].label);
+    lines.push("- "+RUN2[R1.c2].sentence);
+    lines.push("");
+    lines.push("What differed:");
+    lines.push("- All requirements are drafted up front and the design does not change when the stages are locked in sequence.");
+    lines.push("- Testing happens only once the build is complete, so early bugs affect a lot of code.");
+    lines.push("- With short iterations, changes are possible after the initial planning and testing happens as it is developed.");
+    lines.push("- The client is involved at all stages, so feedback comes after every cycle.");
+    lines.push("- A full specification and design up front gives strong documentation; a simple design keeps the work light.");
+    var log=h("section",{class:"card"},h("h2",null,h("span",{class:"stepno"},"5"),"Your step-log"),
+      h("p",null,"These sentences are in mark-scheme language. Copy them for the class debrief; the names come after the table is on the board."),
+      copyBox(lines.join("\n")));
+    var reveal=h("div",{class:"btnrow"},h("button",{class:"btn ghost",type:"button",onclick:function(){R1.revealed=!R1.revealed;draw();}},R1.revealed?"Hide the names":"Reveal the names (after the class debrief)"));
+    log.append(reveal);
+    if(R1.revealed) log.append(h("div",{class:"fb ok"},h("b",null,"Run 1 is the Waterfall approach. Run 2 is the Agile approach. "),"Round 2 asks you to choose between them."));
+    app.append(log);
+    app.append(h("div",{class:"btnrow"},h("a",{class:"btn",href:"#round2",style:"text-decoration:none"},"Go to Round 2"),h("button",{class:"btn ghost",type:"button",onclick:function(){R1=newR1();draw();}},"Restart Round 1")));
+  }
+}
+
+/* =====================================================================
+   ROUND 2: PICK THE APPROACH
+   ===================================================================== */
+function approachQ(correctWaterfall, whyWrong){
+  var opts=[O("Waterfall",correctWaterfall,whyWrong),O("Agile",!correctWaterfall,whyWrong)];
+  return makeQ("Which approach to analysis and design fits best?",opts,correctWaterfall?"Waterfall fits.":"Agile fits.");
+}
+var SCEN=[
+ {name:"Pixel Pantry",text:"Two founders want a recipe-sharing app but are not sure which features customers will use. They want a simple working version within a month, then plan to change direction from the feedback.",
+  wf:false,wrongA:"Waterfall drafts every requirement up front. The founders do not know the end goal yet, and changing needs mean a Waterfall project takes longer than predicted.",
+  j:[O("It suits a project where the end goal is not clearly defined: a simple product is released for feedback.",true),
+     O("All requirements are drafted up front, so everyone knows what is needed.",false,"That is Waterfall. Here the requirements are not known yet."),
+     O("Strong documentation brings new staff up to speed quickly.",false,"That is a Waterfall benefit and nothing in the scenario is about new staff.")],
+  sentence:"Agile is most suitable when the end goal is not clearly defined: a simple product is released for client feedback and changes are possible after the initial planning."},
+ {name:"Harbourlight Coastguard Systems",text:"A regulator has issued a fixed specification for a lifeboat radio-logging system. The contract fixes the cost and delivery date, the specification will not change, and every document must be signed off before coding starts.",
+  wf:true,wrongA:"Agile starts from a simple design and expects change. This client has a fixed specification, a fixed cost and a fixed date, and needs documents signed off first.",
+  j:[O("Changes are possible after the initial planning, so the code can be rewritten.",false,"That is an Agile feature. Here the specification will not change."),
+     O("The client is involved at all stages.",false,"That describes Agile. In Waterfall the client is mostly involved early and at acceptance."),
+     O("All requirements are drafted up front, so the client knows the time frame, size and cost and what the product will do.",true)],
+  sentence:"Waterfall suits fixed requirements: all requirements are drafted up front, so the client knows the time frame, size and cost and what the product will do."},
+ {name:"Llanfair Leisure Centre",text:"A council wants a new membership system. Its project board needs a fixed schedule with milestones, progress reports every month and one deadline. The requirements are already clear.",
+  wf:true,wrongA:"Agile makes completion date and cost hard to predict. A board that needs schedules and milestones with clear requirements is better served by Waterfall.",
+  j:[O("Testing as it is developed means bugs are found earlier.",false,"True of Agile, but it does not answer the board's need for schedules and milestones."),
+     O("Sequential phases give a clear roadmap with schedules and milestones, so progress is easy to track.",true),
+     O("A simple design replaces a huge document.",false,"That is Agile. The board wants a plan it can track.")],
+  sentence:"In Waterfall the sequential phases give a clear roadmap with schedules and milestones, so progress can be tracked and reported."},
+ {name:"Orbit Orchard",text:"A five-person games studio is making a puzzle game. Players try an early build each month, and the team wants to find bugs as soon as each feature is written.",
+  wf:false,wrongA:"Waterfall tests only once the build is complete, so bugs from early stages affect a lot of code. This studio wants testing and feedback all the way through.",
+  j:[O("The project is tested only once it is complete.",false,"That is a Waterfall weakness, not a reason to choose it here."),
+     O("The design cannot change once a stage is complete.",false,"That would hurt a studio that wants monthly feedback."),
+     O("Testing happens as it is developed, so bugs are found earlier, and a smaller team works closely with its users.",true)],
+  sentence:"Agile tests as it is developed, so bugs are found earlier, and a smaller team works closely with the client."},
+ {name:"Tidewater Tours",text:"A tour company's booking rules change every few weeks as partners join and leave. The manager wants to see working screens often and expects to change her mind.",
+  wf:false,wrongA:"Waterfall assumes requirements are clear and fixed. Changing client needs make a Waterfall project take longer than predicted, and going back is difficult and costly.",
+  j:[O("Changes are possible after initial planning, and the client is involved at all stages.",true),
+     O("A fixed plan means the client knows the cost and time frame.",false,"True of Waterfall, but only when requirements are fixed. These are not."),
+     O("Strong documentation brings new staff up to speed.",false,"Not a concern in this scenario.")],
+  sentence:"Agile allows changes after the initial planning and involves the client at all stages."},
+ {name:"Dragonfly Payroll",text:"A payroll system built by a large team. Developers often move on and new staff join every few months. The requirements are stable and set by law.",
+  wf:true,wrongA:"Agile has a less defined structure, so it is hard to bring in new people. The requirements are stable, so there is little need for Agile's flexibility.",
+  j:[O("A smaller team and a closer client relationship suit it.",false,"This is a large team, so that is not a reason."),
+     O("Changes are easy after the initial planning.",false,"True of Agile, but the requirements are stable, so it does not help."),
+     O("Strong documentation brings new staff up to speed quickly.",true)],
+  sentence:"Waterfall's strong documentation brings new staff up to speed quickly; in Agile the less defined structure makes it hard to bring in new people."}
+];
+function newR2(){
+  return {i:0,done:false,items:SCEN.map(function(s){
+    return {s:s,qa:makeQ("Which approach to analysis and design fits best?",[O("Waterfall",s.wf,s.wf?"":s.wrongA),O("Agile",!s.wf,s.wf?s.wrongA:s.wrongA)],(s.wf?"Waterfall":"Agile")+" fits this scenario."),
+      qj:makeQ("Which is the best justification?",s.j,"This is the justification the mark scheme rewards.")};
+  })};
+}
+/* fix: the wrong-answer feedback for the approach question must describe the option chosen */
+function fixApproach(item){
+  var s=item.s;
+  item.qa.options=[O("Waterfall",s.wf,s.wf?"":s.wrongA),O("Agile",!s.wf,s.wf?s.wrongA:"")];
+  // wrong option text lives on the wrong option only
+  if(s.wf){ item.qa.options[1].why=s.wrongA; } else { item.qa.options[0].why=s.wrongA; }
+}
+var R2=newR2(); R2.items.forEach(fixApproach);
+function resetR2(){ R2=newR2(); R2.items.forEach(fixApproach); }
+
+function renderStepper(app,title,intro,S,qsOf,bodyOf,sentenceOf,resetFn,nextHref,nextLabel,extraResults){
+  var all=[]; S.items.forEach(function(it){ qsOf(it).forEach(function(q){all.push(q);}); });
+  var sc=points(all);
+  app.append(h("section",{class:"card"},
+    h("div",{class:"hero"},h("div",null,h("h1",null,title),h("span",{class:"pill"},"All companies are fictional")),h("div",{class:"score"},"Score "+sc+" / "+all.length)),
+    h("p",null,intro),
+    h("div",{class:"prog"},h("i",{style:"width:"+Math.round(100*(S.done?S.items.length:S.i)/S.items.length)+"%"}))));
+  if(!S.done){
+    var it=S.items[S.i], qs=qsOf(it);
+    var card=h("section",{class:"card"},h("h2",null,h("span",{class:"stepno"},String(S.i+1)),bodyOf(it).title+"  ",h("span",{class:"muted"},"("+(S.i+1)+" of "+S.items.length+")")),
+      h("p",{class:"scen"},bodyOf(it).text));
+    // reveal questions one at a time
+    for(var k=0;k<qs.length;k++){
+      card.append(h("div",{class:"card"},renderQ(qs[k],draw)));
+      if(!qs[k].st.done) break;
+    }
+    if(allDone(qs)){
+      card.append(h("div",{class:"fb warn"},h("b",null,"Write it in the exam like this: "),sentenceOf(it)));
+      var last=S.i===S.items.length-1;
+      card.append(h("div",{class:"btnrow"},h("button",{class:"btn",type:"button",onclick:function(){ if(last){S.done=true;}else{S.i++;} draw(); window.scrollTo(0,0);}},last?"See my results":"Next")));
+    }
+    app.append(card);
+  } else {
+    var res=h("section",{class:"card"},h("h2",null,"Results: "+sc+" out of "+all.length+" first-try marks"));
+    var text=[title+": sentences to revise"];
+    S.items.forEach(function(it){
+      var qs=qsOf(it), b=bodyOf(it);
+      var marks=h("div",{class:"marks"});
+      qs.forEach(function(q,i){ marks.append(h("span",{class:"mk "+(q.st.first?"y":"n")},(q.st.first?"✓ ":"✗ ")+"Part "+(i+1))); });
+      res.append(h("div",null,h("h3",null,b.title),marks,h("p",{class:"muted"},sentenceOf(it))));
+      text.push("- "+b.title+": "+sentenceOf(it));
+    });
+    if(extraResults) res.append(extraResults);
+    res.append(h("h3",null,"Sentences to revise"));
+    res.append(copyBox(text.join("\n")));
+    res.append(h("div",{class:"btnrow"},nextHref?h("a",{class:"btn",href:nextHref,style:"text-decoration:none"},nextLabel):null,h("button",{class:"btn ghost",type:"button",onclick:function(){resetFn();draw();}},"Restart this round")));
+    app.append(res);
+  }
+}
+function renderR2(){
+  var app=document.getElementById("app"); clearEl(app);
+  renderStepper(app,"Round 2: Pick the approach","Six fictional scenarios. For each one, choose the approach, then the best justification. One mark for each answer you get right first time.",R2,
+    function(it){return [it.qa,it.qj];},
+    function(it){return {title:it.s.name,text:it.s.text};},
+    function(it){return it.s.sentence;},
+    resetR2,"#round3","Go to Round 3");
+}
+
+/* =====================================================================
+   ROUND 3: PARADIGM FIT
+   ===================================================================== */
+var PAR=[
+ {name:"Procedural",text:"Step-by-step instructions grouped into procedures and functions.",ans:"both",
+  w:"Procedural does suit Waterfall, but the mark scheme says it suits both approaches.",a:"Procedural does suit Agile, but the mark scheme says it suits both approaches.",
+  reason:"MS verdict: suits both. A procedural design can be planned in full up front as flowcharts, or built one procedure at a time and shown to the client each cycle.",
+  sentence:"Procedural programming suits both Waterfall and Agile."},
+ {name:"Scripting",text:"Short interpreted programs that automate tasks, such as a Python or JavaScript script.",ans:"both",
+  w:"Scripts can implement a fixed specification, but the mark scheme says scripting suits both approaches.",a:"Scripts suit quick changes, but the mark scheme says scripting suits both approaches.",
+  reason:"MS verdict: suits both. Scripts are quick to write and change, which helps short iterations, and they can equally implement a plan fixed up front.",
+  sentence:"Scripting languages suit both Waterfall and Agile."},
+ {name:"Object-oriented",text:"Programs built from objects that combine attributes and methods.",ans:"both",
+  w:"Classes can be specified up front, but the mark scheme says object-oriented suits both approaches.",a:"Classes can be added iteration by iteration, but the mark scheme says object-oriented suits both approaches.",
+  reason:"MS verdict: suits both. Each class is a self-contained module: you can specify all the classes up front, or add classes one iteration at a time.",
+  sentence:"Object-oriented programming suits both Waterfall and Agile."},
+ {name:"Fourth-generation (4GL)",text:"Very high-level tools that produce results with little code, such as report and form generators.",ans:"both",
+  w:"They can implement a fixed specification, but the mark scheme says 4GL suits both approaches.",a:"They give the client something to react to quickly, but the mark scheme says 4GL suits both approaches.",
+  reason:"MS verdict: suits both. A 4GL gets results with little code, so it can deliver a fixed specification quickly or give the client something to react to early.",
+  sentence:"Fourth-generation languages suit both Waterfall and Agile."},
+ {name:"Non-procedural (rules and facts)",text:"You state rules and facts, and the system works out the answers, as in Prolog.",ans:"waterfall",
+  a:"The mark scheme says it may not work as well with Agile: the rules and facts need to be right and consistent before the system can answer questions.",b:"The mark scheme verdict is Waterfall. It may not work as well with Agile.",
+  reason:"MS verdict: suits Waterfall, and may not work as well with Agile. The accurate reasoning: rules and facts must be fixed up front, and changing them part-way can break what already works.",
+  sentence:"Non-procedural languages specify rules and facts, so they suit Waterfall but may not work as well with Agile."},
+ {name:"Visual",text:"Programs built by dragging and connecting blocks or components, such as Scratch or a form designer.",ans:"agile",
+  w:"The mark scheme verdict is Agile.",b:"The mark scheme verdict is Agile, not both.",
+  reason:"MS verdict: suits Agile. The accurate reasoning: a working version can be built and shown to the client very quickly, then changed from feedback.",
+  sentence:"Visual programming suits Agile because a working version can be built and shown to the client quickly."}
+];
+function newR3(){
+  return {i:0,done:false,items:PAR.map(function(p){
+    var opts=[
+      O("Waterfall",p.ans==="waterfall",p.w||""),
+      O("Agile",p.ans==="agile",p.a||""),
+      O("Both",p.ans==="both",p.b||"")
+    ];
+    if(p.ans==="waterfall"){ opts[1].why=p.a; opts[2].why=p.b; }
+    if(p.ans==="agile"){ opts[0].why=p.w; opts[2].why=p.b; }
+    if(p.ans==="both"){ opts[0].why=p.w; opts[1].why=p.a; }
+    return {p:p,q:makeQ("Which approach does this paradigm suit?",opts,p.reason)};
+  })};
+}
+var R3=newR3();
+function renderR3(){
+  var app=document.getElementById("app"); clearEl(app);
+  var note=h("div",{class:"fb warn"},h("b",null,"A note on the mark scheme. "),"2017 Q13 treats non-procedural as suiting Waterfall and visual as suiting Agile. In practice, suitability depends on how fixed the rules are up front and how quickly you can show a working version. In the exam, write the mark scheme wording: it earns the mark.");
+  renderStepper(app,"Round 3: Paradigm fit","The second half of 2017 Q13: which approach does each paradigm suit? Choose Waterfall, Agile or Both. One mark for each answer you get right first time.",R3,
+    function(it){return [it.q];},
+    function(it){return {title:it.p.name,text:it.p.text};},
+    function(it){return it.p.sentence;},
+    function(){R3=newR3();},null,null,note);
+}
+
+/* =====================================================================
+   ROUTER, THEME
+   ===================================================================== */
+var ROUTES={round1:{t:"Round 1 · Run it twice",f:renderR1},round2:{t:"Round 2 · Pick the approach",f:renderR2},round3:{t:"Round 3 · Paradigm fit",f:renderR3}};
+function current(){ var k=(location.hash||"").replace("#",""); return ROUTES[k]?k:"round1"; }
+function draw(){
+  var k=current(), tabs=document.getElementById("tabs"); clearEl(tabs);
+  Object.keys(ROUTES).forEach(function(r){ tabs.append(h("a",{href:"#"+r,"aria-current":r===k?"page":false},ROUTES[r].t)); });
+  ROUTES[k].f();
+  document.title=ROUTES[k].t+" · Change Request Lab";
+}
+window.addEventListener("hashchange",function(){draw();window.scrollTo(0,0);});
+
+(function theme(){
+  var root=document.documentElement, btn=document.getElementById("themeBtn");
+  var dark=false; try{ dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches; }catch(e){}
+  function apply(){ root.setAttribute("data-theme",dark?"dark":"light"); btn.textContent=dark?"Light mode":"Dark mode"; }
+  btn.addEventListener("click",function(){dark=!dark;apply();});
+  apply();
+})();
+draw();
+</script>
+</body>
+</html>
