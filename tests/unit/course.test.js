@@ -75,7 +75,8 @@ test('a file is listed only once', () => {
 test('course topics find the revision content written for them', () => {
   assert.equal(RS.course.revisionFor(RS.course.topic(1, 1)).id, 'u1-t1');
   assert.equal(RS.course.revisionFor(RS.course.topic(3, 1)).id, 'u3-t1');
-  assert.equal(RS.course.revisionFor(RS.course.topic(3, 5)), null);
+  assert.equal(RS.course.revisionFor(RS.course.topic(3, 5)).id, 'u3-t5');
+  assert.equal(RS.course.revisionFor(RS.course.topic(1, 9)), null);
 });
 
 test('resource URLs encode spaces in file names', () => {

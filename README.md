@@ -21,7 +21,7 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Light and dark themes, responsive layout, keyboard and screen-reader support | Everywhere |
 
 **Revision content is written only from the lessons** (slides, starters, interactive activities and exit
-tickets), one course topic at a time, and is **ordered by specification entry**. So far, Unit 1 Topics 1–8 and Unit 3 Topics 1–4:
+tickets), one course topic at a time, and is **ordered by specification entry**. So far, Unit 1 Topics 1–8 and Unit 3 Topics 1–9:
 
 | Topic | Lessons | Spec entries | Notes | Flashcards | Questions | Exam-style | Tracing |
 |---|---|---|---|---|---|---|---|
@@ -36,7 +36,12 @@ tickets), one course topic at a time, and is **ordered by specification entry**.
 | Unit 3 · 1 Data structures | 1–3 | 1.1.1–1.1.4 | 20 | 29 | 35 | 12 | 5 |
 | Unit 3 · 2 Logical operations | 1–3 | 2.1.1–2.1.3 | 14 | 21 | 30 | 10 | 4 |
 | Unit 3 · 3 Algorithms and programs | 1–10 | 3.1.1–3.10.1 | 50 | 64 | 103 | 24 | 9 |
-| Unit 3 · 4 Principles of programming | 1–3 | 4.1.1–4.1.4 | 20 | 26 | 33 | 10 | 1 |
+| Unit 3 · 4 Principles of programming | 1–4 | 4.1.1–4.1.5 | 27 | 36 | 47 | 13 | 3 |
+| Unit 3 · 5 Systems analysis | 1 | 5.1.1, 5.2.1 | 8 | 18 | 24 | 5 | 1 |
+| Unit 3 · 6 System design | 1 | 6.1.1–6.3.1 | 8 | 18 | 22 | 6 | 1 |
+| Unit 3 · 7 Software engineering | 1 | 7.1.1–7.1.3 | 6 | 17 | 18 | 3 | 1 |
+| Unit 3 · 8 Program construction | 1 | 8.1.1–8.1.3 | 9 | 17 | 21 | 5 | 2 |
+| Unit 3 · 9 Codes of conduct | 1 | 9.1.1 | 5 | 10 | 10 | 2 | 1 |
 
 Flashcards include the Welsh key terms where the slides give them (terms marked as draft or “verify” on the
 slides are left out). Exam-style questions are original practice questions modelled on the lessons' exit
@@ -57,7 +62,7 @@ lesson page shows its resources in four groups:
 - **Teacher resources** (mark schemes, lesson plans, Forms quiz questions, Gimkit sets, results trackers): downloads.
 
 Lessons uploaded so far: Unit 1 Topics 1–8 (Topic 3 Lesson 3 and Topic 8 Lesson 3 still to come) and Unit 3
-Topics 1–4.
+Topics 1–9 (Topics 7 and 9 were taught in one lesson, filed under Topic 7).
 
 Every topic page links to the matching revision content (notes, flashcards and questions), and every
 revision topic links back to the course topics it supports. Topics without lessons yet show “coming soon”;
@@ -281,7 +286,7 @@ If a page still looks out of date, a hard refresh (Ctrl + Shift + R, or Cmd + Sh
   stop). A correct answer written in an unexpected form (for example a different notation) may be marked
   wrong, so explanations always show the accepted answer.
 - Progress is per device and per browser (see above).
-- Revision content has been written for Unit 1 Topics 1–8 and Unit 3 Topics 1–4 so far. Other topics show their lessons and
+- Revision content has been written for Unit 1 Topics 1–8 and Unit 3 Topics 1–9 so far. Other topics show their lessons and
   resources, with revision “coming soon”. The Unit 2 and Unit 5 practical components have no content yet.
 
 ## Still to be tested

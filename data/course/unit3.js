@@ -385,7 +385,7 @@ RS.course.registerUnit({
       summary: 'Human–computer interaction and natural language interfaces; design validation; design evaluation.',
       // The slides and quiz give the codes; the wording is taken from the lesson objectives.
       spec: [
-        { code: '6.1.1', lessons: [1], text: 'Compare natural and immersive interfaces, with their benefits and drawbacks.' },
+        { code: '6.1.1', lessons: [1], text: 'Discuss natural, immersive and experiential interfaces, with their benefits and drawbacks.' },
         { code: '6.1.2', lessons: [1], text: 'Describe what a natural language interface is, spoken or typed, and the potential it offers.' },
         { code: '6.1.3', lessons: [1], text: 'Describe the problems of ambiguity that come with spoken input.' },
         { code: '6.2.1', lessons: [1], text: 'Explain the tasks of a design review.' },

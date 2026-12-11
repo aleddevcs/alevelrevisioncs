@@ -346,7 +346,7 @@ test('course units, topics and lessons link to working resources', async () => {
   await go(page, '#/unit/1/topic/8');
   assert.equal(await page.locator('a.course-row').count(), 2);
   assert.equal(await page.locator('.course-row.is-planned').count(), 1, 'lesson 3 shows as coming soon');
-  await go(page, '#/unit/3/topic/5');
+  await go(page, '#/unit/1/topic/9');
   assert.match(await page.textContent('.empty-state'), /coming soon/);
 
   // Every lesson page renders, and every resource link on it returns the file.
@@ -383,7 +383,12 @@ test('course units, topics and lessons link to working resources', async () => {
     '3/1': ['1.1.1', '1.1.2', '1.1.3', '1.1.4'],
     '3/2': ['2.1.1', '2.1.2', '2.1.3'],
     '3/3': ['3.1.1', '3.2.1', '3.3.1', '3.4.1', '3.4.2', '3.4.3', '3.4.4', '3.5.1', '3.5.2', '3.5.3', '3.5.4', '3.6.1', '3.7.1', '3.8.1', '3.8.2', '3.9.1', '3.9.2', '3.9.3', '3.10.1'],
-    '3/4': ['4.1.1', '4.1.2', '4.1.3', '4.1.4']
+    '3/4': ['4.1.1', '4.1.2', '4.1.3', '4.1.4', '4.1.5'],
+    '3/5': ['5.1.1', '5.2.1'],
+    '3/6': ['6.1.1', '6.1.2', '6.1.3', '6.2.1', '6.3.1'],
+    '3/7': ['7.1.1', '7.1.2', '7.1.3'],
+    '3/8': ['8.1.1', '8.1.2', '8.1.3'],
+    '3/9': ['9.1.1']
   };
   for (const [key, codes] of Object.entries(specOrder)) {
     const [u, n] = key.split('/');
