@@ -529,3 +529,22 @@ test('revise these first: ranked by exam weight, reacts to ratings, and shows on
   assert.doesNotMatch(await page.textContent('#dash-revise-first'), new RegExp('Topic ' + first + ':'));
   assert.deepEqual(page.errors, []);
 });
+
+test('past paper marks from the exam bank appear on the checklist and change the order', async () => {
+  const page = await openPage();
+  await page.goto(BASE + '#/checklist?unit=1');
+  await page.evaluate(() => localStorage.setItem('wjec-exambank.marks.v1', JSON.stringify({ version: 1, marks: {
+    '1:2016-Q1': { score: 7, outOf: 7, topics: [9], year: 2016, ts: 1, attempts: 1 },
+    '1:2017-Q2': { score: 8, outOf: 8, topics: [9], year: 2017, ts: 1, attempts: 1 },
+    '1:2018-Q3': { score: 0, outOf: 9, topics: [2], year: 2018, ts: 1, attempts: 1 },
+    '1:2019-Q3': { score: 1, outOf: 9, topics: [2], year: 2019, ts: 1, attempts: 1 } } })));
+  await page.reload();
+  await page.waitForSelector('.revise-first-item');
+  assert.match(await page.textContent('#checklist-topic-9 .past-paper'), /Past paper score: 100% \(strong\)[\s\S]*15 of 15 marks on 2 questions/);
+  assert.match(await page.textContent('#checklist-topic-2 .past-paper'), /6% \(needs work\)/);
+  assert.match(await page.textContent('#checklist-topic-3 .past-paper'), /none yet/);
+  // Topic 9 (full marks) drops below topic 2 (almost no marks), although topic 9 is worth more.
+  const order = await page.locator('.revise-first-item').evaluateAll((els) => els.map((e) => e.dataset.topic));
+  assert.ok(order.indexOf('2') !== -1 && (order.indexOf('9') === -1 || order.indexOf('2') < order.indexOf('9')), order.join(','));
+  assert.deepEqual(page.errors, []);
+});

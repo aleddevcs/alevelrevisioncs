@@ -654,3 +654,10 @@ a.course-row:hover { border-color: var(--primary); color: var(--text); }
 .revise-first > .btn { margin-bottom: 8px; }
 .dash-first { margin: 8px 0 14px; padding-left: 22px; }
 .dash-first li { margin: 4px 0; }
+.past-paper { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.pp-meter { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.pp-fill { display: block; height: 100%; }
+.pp-strong { background: var(--success); }
+.pp-secure { background: var(--primary); }
+.pp-developing { background: var(--warn); }
+.pp-needs-work { background: var(--danger); }

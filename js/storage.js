@@ -41,6 +41,33 @@
   }
 
   var storage = getStorage();
+
+  /*
+   * Marks the student recorded on real past paper questions in the exam bank. The exam bank is
+   * served from the same address (aleddevcs.github.io), so it shares this browser storage.
+   * Format: { version: 1, marks: { 'unit:2016-Q1': { score, outOf, topics: [spec topic numbers], year, ts, attempts } } }
+   */
+  var EXAM_BANK_KEY = 'wjec-exambank.marks.v1';
+
+  function cleanExamBank(raw) {
+    var out = {};
+    var m = isObject(raw) && isObject(raw.marks) ? raw.marks : {};
+    Object.keys(m).forEach(function (k) {
+      var e = m[k];
+      if (!/^[134]:\d{4}-Q\d+$/.test(k) || !isObject(e) || !isNum(e.score) || !isNum(e.outOf) || !e.outOf || e.score > e.outOf) return;
+      out[k] = {
+        score: e.score, outOf: e.outOf, year: isNum(e.year) ? e.year : 0, ts: isNum(e.ts) ? e.ts : 0,
+        attempts: isNum(e.attempts) ? e.attempts : 1,
+        topics: Array.isArray(e.topics) ? e.topics.filter(function (t) { return Number.isInteger(t) && t > 0; }) : []
+      };
+    });
+    return out;
+  }
+
+  function readExamBank() {
+    if (!storage) return {};
+    try { return cleanExamBank(JSON.parse(storage.getItem(EXAM_BANK_KEY) || '{}')); } catch (e) { return {}; }
+  }
   var state = load();
 
   function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
@@ -197,8 +224,12 @@
       save();
     },
 
+    EXAM_BANK_KEY: EXAM_BANK_KEY,
+    /** Past paper marks recorded in the exam bank (read fresh each time, as the exam bank may have changed them). */
+    examBankMarks: function () { return readExamBank(); },
+
     exportData: function () {
-      return JSON.stringify({ app: 'alevel-cs-revision', exported: new Date().toISOString(), data: state }, null, 2);
+      return JSON.stringify({ app: 'alevel-cs-revision', exported: new Date().toISOString(), data: state, examBank: { version: 1, marks: readExamBank() } }, null, 2);
     },
 
     /** Import exported JSON. Returns { ok, message }. Existing progress is replaced. */
@@ -210,6 +241,13 @@
       }
       state = sanitise(parsed.data);
       save();
+      if (isObject(parsed.examBank) && storage) {
+        // Merge, keeping whichever mark for a question is newer.
+        var mine = readExamBank();
+        var theirs = cleanExamBank(parsed.examBank);
+        Object.keys(theirs).forEach(function (k) { if (!mine[k] || theirs[k].ts > mine[k].ts) mine[k] = theirs[k]; });
+        try { storage.setItem(EXAM_BANK_KEY, JSON.stringify({ version: 1, marks: mine })); } catch (e) { /* ignore */ }
+      }
       return { ok: true, message: 'Progress imported.' };
     },
 

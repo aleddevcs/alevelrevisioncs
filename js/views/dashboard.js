@@ -91,7 +91,8 @@
           'Based on how much each topic has been worth in past papers. Rate yourself in the revision checklist to make this your own.'),
         h('ol', { class: 'dash-first' }, first.map(function (r) {
           return h('li', null, h('strong', null, 'Topic ' + r.topic + ': ' + r.title), ' – ',
-            h('span', { class: 'muted' }, r.papers + ' of ' + r.totalPapers + ' papers, ' + r.avgMarks + ' marks a paper on average'));
+            h('span', { class: 'muted' }, r.papers + ' of ' + r.totalPapers + ' papers, ' + r.avgMarks + ' marks a paper on average' +
+              (r.pastPapers ? '; your past paper score ' + r.pastPapers.percent + '%' : '')));
         })),
         h('a', { class: 'btn btn-small', href: '#/checklist?unit=' + unit + '#revise-first' }, 'Open the revision checklist')));
     }

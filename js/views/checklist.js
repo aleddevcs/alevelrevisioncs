@@ -91,7 +91,8 @@
         h('div', { class: 'checklist-topic-head' },
           h('div', null,
             h('h3', null, 'Topic ' + t.number + ': ' + t.title),
-            counts),
+            counts,
+            pastPaperLine(t.number)),
           h('div', { class: 'checklist-topic-links no-print' },
             revision ? h('a', { class: 'btn btn-small', href: '#/topic/' + revision.id }, 'Revise this topic') : null,
             RS.ui.examBankLink(unit, t.number, 'btn btn-small'))),
@@ -189,6 +190,23 @@
       if (location.hash !== url && root.history && root.history.replaceState) root.history.replaceState(null, '', url);
     }
 
+    /** "Past paper questions: 62% (secure) on 5 questions you marked in the exam bank", with a meter. */
+    function pastPaperLine(topicNumber, compact) {
+      var pp = RS.progress.pastPaperScore(unit, topicNumber);
+      var href = RS.utils.examBankUrl(unit, topicNumber);
+      if (!pp) {
+        if (compact || !href) return null;
+        return h('p', { class: 'past-paper small muted' }, 'Past paper score: none yet. Record your marks under questions in the ',
+          h('a', { href: href + '&mine=todo', target: '_blank', rel: 'noopener' }, 'exam bank', h('span', { class: 'visually-hidden' }, ' (opens in a new tab)')), ' to see it here.');
+      }
+      var band = RS.progress.scoreBand(pp.percent);
+      return h('p', { class: 'past-paper small' },
+        h('span', { class: 'pp-meter', 'aria-hidden': 'true' }, h('span', { class: 'pp-fill pp-' + band.toLowerCase().replace(' ', '-'), style: 'width:' + pp.percent + '%' })),
+        h('strong', null, 'Past paper score: ' + pp.percent + '% (' + band.toLowerCase() + ')'),
+        ' – ' + pp.score + ' of ' + pp.outOf + ' marks on ' + pp.questions + ' question' + (pp.questions === 1 ? '' : 's') + ' you marked' +
+        (pp.questions < 3 ? '. Mark a few more for a fairer picture.' : '.'));
+    }
+
     function specId(code) { return 'spec-' + unit + '-' + code.replace(/\./g, '-'); }
 
     /** Scroll to a specification point in the list below, showing it if the filter hides it. */
@@ -209,7 +227,7 @@
       firstSection.innerHTML = '';
       firstSection.appendChild(h('h2', { id: 'revise-first-heading' }, 'Revise these first'));
       firstSection.appendChild(h('p', { class: 'small' }, rated ?
-        'Topics in order of how much they have been worth in the ' + papers + ' past papers, weighted by your ratings below. A topic moves down as you rate its points Confident.' :
+        'Topics in order of how much they have been worth in the ' + papers + ' past papers, weighted by your ratings below and by the marks you have recorded on past paper questions in the exam bank. A topic moves down as you rate its points Confident and score well on its past paper questions.' :
         'You haven’t rated anything in Unit ' + unit + ' yet, so this is in order of how much each topic has been worth in the ' + papers + ' past papers. Rate the points below to make it your own.'));
       if (!shown.length) {
         firstSection.appendChild(h('p', { class: 'revise-first-done' }, 'You have rated every examined topic in this unit Confident. Keep practising to check, and look at the full list below.'));
@@ -232,6 +250,7 @@
               'On ' + r.papers + ' of ' + r.totalPapers + ' papers, ' + r.avgMarks + ' marks a paper on average' + (r.lastYear ? ' (last in ' + r.lastYear + ')' : '') + '.' :
               'Not in any past paper so far.'),
             h('p', { class: 'small muted' }, 'Your ratings: ' + parts.join(', ') + '.'),
+            pastPaperLine(r.topic, true),
             todo.length ? h('p', { class: 'small revise-first-todo' }, 'Start with: ', todo.map(function (x, i) {
               var label = x.rating === 'red' ? 'not confident' : x.rating === 'amber' ? 'getting there' : 'check your practice';
               return [i ? ', ' : '', h('a', { href: '#' + specId(x.code), class: 'todo-' + x.rating, title: x.text, onclick: function (ev) { ev.preventDefault(); goToSpec(x.code); } },

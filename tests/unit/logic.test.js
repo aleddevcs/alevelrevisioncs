@@ -391,3 +391,43 @@ test('reviseFirst ranks topics by exam weight times what the student still needs
   assert.equal(r1.doubt, 1);
   assert.equal(r1.todo[0].code, '1.1.1');
 });
+
+test('past paper marks from the exam bank are read, validated and scored per topic', () => {
+  const KEY = 'wjec-exambank.marks.v1';
+  const marks = {
+    '1:2016-Q1': { score: 3, outOf: 7, topics: [9], year: 2016, ts: 1, attempts: 1 },
+    '1:2017-Q4': { score: 6, outOf: 8, topics: [9, 10], year: 2017, ts: 2, attempts: 2 },
+    '3:2019-Q2': { score: 5, outOf: 5, topics: [9], year: 2019, ts: 3 },
+    '1:2018-Q2': { score: 9, outOf: 4, topics: [9] },   // more than the marks available
+    'nonsense': { score: 1, outOf: 2, topics: [9] }
+  };
+  const { RS } = loadSite({ storage: { [KEY]: JSON.stringify({ version: 1, marks }) } });
+  assert.deepEqual(Object.keys(RS.store.examBankMarks()).sort(), ['1:2016-Q1', '1:2017-Q4', '3:2019-Q2']);
+  assert.deepEqual(plain(RS.progress.pastPaperScore(1, 9)), { questions: 2, score: 9, outOf: 15, percent: 60 });
+  assert.equal(RS.progress.pastPaperScore(1, 10).questions, 1);
+  assert.equal(RS.progress.pastPaperScore(1, 2), null);
+  assert.equal(RS.progress.pastPaperScore(3, 9).percent, 100);
+  assert.equal(RS.progress.scoreBand(60), 'Secure');
+
+  // Two or more marked questions blend into the revise-first need: (0.5 rating need + 0.4 marks dropped) / 2.
+  const rows = RS.progress.reviseFirst(RS.store.state, 1);
+  const nine = rows.find((r) => r.topic === 9);
+  assert.equal(nine.need, (0.5 + 0.4) / 2);
+  assert.equal(rows.find((r) => r.topic === 10).need, 0.5, 'one marked question is not enough to change the order');
+
+  // Corrupt exam bank data is ignored.
+  assert.deepEqual(plain(loadSite({ storage: { [KEY]: '{oops' } }).RS.store.examBankMarks()), {});
+});
+
+test('export includes exam bank marks and import merges them, keeping the newer mark', () => {
+  const KEY = 'wjec-exambank.marks.v1';
+  const a = loadSite({ storage: { [KEY]: JSON.stringify({ version: 1, marks: {
+    '1:2016-Q1': { score: 3, outOf: 7, topics: [9], ts: 10 }, '4:2019-Q5': { score: 2, outOf: 6, topics: [5], ts: 10 } } }) } });
+  const exported = a.RS.store.exportData();
+  const b = loadSite({ storage: { [KEY]: JSON.stringify({ version: 1, marks: {
+    '1:2016-Q1': { score: 7, outOf: 7, topics: [9], ts: 20 } } }) } });
+  assert.equal(b.RS.store.importData(exported).ok, true);
+  const merged = b.RS.store.examBankMarks();
+  assert.equal(merged['1:2016-Q1'].score, 7, 'the newer mark on this device is kept');
+  assert.equal(merged['4:2019-Q5'].score, 2);
+});

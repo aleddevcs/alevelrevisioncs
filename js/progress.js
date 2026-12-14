@@ -188,6 +188,23 @@
     return rating === 'green' && !!stats && stats.tried >= 2 && stats.mastered * 2 < stats.tried;
   }
 
+  /** Marks on past paper questions the student recorded in the exam bank for one spec topic, or null if none. */
+  function pastPaperScore(unit, topicNumber, marks) {
+    var all = marks || RS.store.examBankMarks();
+    var r = { questions: 0, score: 0, outOf: 0 };
+    Object.keys(all).forEach(function (k) {
+      var e = all[k];
+      if (k.split(':')[0] !== String(unit) || e.topics.indexOf(Number(topicNumber)) === -1) return;
+      r.questions++; r.score += e.score; r.outOf += e.outOf;
+    });
+    if (!r.questions) return null;
+    r.percent = percent(r.score, r.outOf);
+    return r;
+  }
+
+  /** Plain-words band for a past paper percentage (the same bands as the exam bank). */
+  function scoreBand(p) { return p >= 70 ? 'Strong' : p >= 50 ? 'Secure' : p >= 30 ? 'Developing' : 'Needs work'; }
+
   /** How much each rating adds to a topic's need: not confident counts in full, confident not at all. */
   var NEED = { red: 1, amber: 0.5, doubt: 0.5, unrated: 0.5, green: 0 };
 
@@ -196,12 +213,15 @@
    * (average marks a paper in past papers, from RS.examWeights) times the share of its specification
    * points the student still needs: "Not confident" counts in full, "Getting there" and "Not rated"
    * count half, "Confident" counts nothing, and "Confident" with low practice results counts half.
+   * When the student has recorded marks on at least two past paper questions on the topic in the
+   * exam bank, the need is the average of that and the share of past paper marks they dropped.
    * Topics with no specification points (assessed elsewhere) are left out.
    */
   function reviseFirst(state, unit) {
     var u = RS.course.unit(unit);
     var weights = (RS.examWeights && RS.examWeights.units[unit]) || { papers: [], topics: {} };
     var nPapers = weights.papers.length;
+    var marks = RS.store.examBankMarks();
     var rows = [];
     if (!u) return rows;
     u.topics.forEach(function (t) {
@@ -224,7 +244,10 @@
         if (rating === 'red' || rating === 'amber' || rating === 'doubt') r.todo.push({ code: e.code, rating: rating, text: e.text });
       });
       r.todo.sort(function (a, b) { return NEED[b.rating] - NEED[a.rating]; });
-      r.need = need / t.spec.length;
+      r.ratingNeed = need / t.spec.length;
+      r.pastPapers = pastPaperScore(unit, t.number, marks);
+      r.need = r.pastPapers && r.pastPapers.questions >= 2 ?
+        (r.ratingNeed + (1 - r.pastPapers.score / r.pastPapers.outOf)) / 2 : r.ratingNeed;
       r.priority = Math.round(r.avgMarks * r.need * 10) / 10;
       rows.push(r);
     });
@@ -232,6 +255,8 @@
   }
 
   RS.progress = {
+    pastPaperScore: pastPaperScore,
+    scoreBand: scoreBand,
     needsCheck: needsCheck,
     reviseFirst: reviseFirst,
     specStats: specStats,

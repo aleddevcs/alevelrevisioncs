@@ -18,6 +18,7 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Configurable quiz (topics, skill type, length) with final score, per-topic breakdown and a review of incorrect and unanswered questions | `#/quiz` |
 | Revision dashboard, one unit at a time: mastery and accuracy by topic and by skill, suggestions, quiz history, export/import/reset | `#/dashboard?unit=N` |
 | Revision checklist: every WJEC specification point for Units 1, 3 and 4, rated “Not confident”, “Getting there” or “Confident”, shown next to the student's practice results for that point, with filters, a warning when a “Confident” rating doesn't match the practice, and a printable version | `#/checklist?unit=N` |
+| **Past paper scores**: marks students record under past paper questions in the exam bank appear on each checklist topic as a score with a meter, and feed into “Revise these first” | Checklist topics, Revise these first |
 | **Revise these first**: the unit's topics in priority order, from how many marks each topic has been worth in past papers combined with the student's checklist ratings; the top three also appear on the dashboard | Top of the checklist, dashboard |
 | Search across notes, flashcards and questions | Header search box |
 | **Practise past paper questions** buttons that open that topic's real WJEC past paper questions and mark schemes in the [exam bank](https://aleddevcs.github.io/exambank/) (Units 1, 3 and 4) | Topic header, Exam-style tab, course topic pages |
@@ -245,8 +246,16 @@ node scripts/exam-weights.js ../exambank
 
 A topic's priority is its average marks per paper multiplied by the share of its specification points the
 student still needs: “Not confident” counts in full, “Getting there” and “Not rated” count half, and
-“Confident” counts nothing (or half, if the student's practice results on that point are low). Marks for a
-question tagged with two topics count for both, as in the exam bank's topic analysis.
+“Confident” counts nothing (or half, if the student's practice results on that point are low). When the student has
+recorded marks on at least two past paper questions on a topic in the exam bank, the need is the average of that
+and the share of past paper marks they dropped. Marks for a question tagged with two topics count for both, as
+in the exam bank's topic analysis.
+
+The exam bank saves those marks in `localStorage` under `wjec-exambank.marks.v1`. Both sites are served from
+`aleddevcs.github.io`, so they share browser storage and the revision site can read them directly. (Opened from
+`file://` or a different local server, the two sites don't share storage, so no past paper scores appear.)
+**Export progress** includes these marks, and **Import progress** merges them back, keeping the newer mark for
+each question.
 
 ## Progress and privacy
 
