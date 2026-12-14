@@ -340,3 +340,54 @@ test('specStats counts practice items tagged with one specification point', () =
   assert.equal(s.mastered, fc ? 2 : 1);
   assert.equal(RS.progress.specStats(RS.store.state, 4, 1, '1.1.1'), null, 'no revision content for Unit 4 yet');
 });
+
+test('exam weights use the same topic numbers and titles as the course units', () => {
+  const { RS } = loadSite();
+  for (const unit of [1, 3, 4]) {
+    const w = RS.examWeights.units[unit];
+    assert.ok(w.papers.length >= 7, `Unit ${unit} has past papers`);
+    for (const [n, t] of Object.entries(w.topics)) {
+      const course = RS.course.topic(unit, Number(n));
+      assert.ok(course, `Unit ${unit} topic ${n} exists in the course`);
+      assert.equal(course.title.toLowerCase(), t.title.toLowerCase(), `Unit ${unit} topic ${n} title`);
+      assert.equal(Object.values(t.byYear).reduce((a, b) => a + b, 0), t.marks);
+    }
+  }
+});
+
+test('reviseFirst ranks topics by exam weight times what the student still needs', () => {
+  const { RS } = loadSite();
+  const state = RS.store.state;
+  const w = RS.examWeights.units[1];
+  let rows = RS.progress.reviseFirst(state, 1);
+  assert.equal(rows.length, 16, 'topic 15 (assessed in Unit 2) is left out');
+  assert.ok(!rows.some((r) => r.topic === 15));
+  // Nothing rated: every topic counts half, so the order is exam weight alone.
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].avgMarks >= rows[i].avgMarks);
+  const nine = rows.find((r) => r.topic === 9);
+  assert.equal(nine.avgMarks, Math.round((w.topics[9].marks / w.papers.length) * 10) / 10);
+  assert.equal(nine.priority, Math.round(nine.avgMarks * 0.5 * 10) / 10);
+
+  // Rating every point of the top topic Confident takes it out of the list's top.
+  const top = rows[0];
+  RS.course.topic(1, top.topic).spec.forEach((e) => RS.store.setChecklist('1:' + e.code, 'green'));
+  rows = RS.progress.reviseFirst(state, 1);
+  assert.equal(rows.find((r) => r.topic === top.topic).priority, 0);
+  assert.notEqual(rows[0].topic, top.topic);
+
+  // Not confident on a lighter topic outranks the same topic left unrated.
+  const t2 = RS.course.topic(1, 2);
+  t2.spec.forEach((e) => RS.store.setChecklist('1:' + e.code, 'red'));
+  const r2 = RS.progress.reviseFirst(state, 1).find((r) => r.topic === 2);
+  assert.equal(r2.need, 1);
+  assert.equal(r2.red, t2.spec.length);
+  assert.deepEqual(plain(r2.todo.map((x) => x.code)), plain(t2.spec.map((e) => e.code)));
+
+  // Confident with poor practice counts as a doubt, not as known.
+  const topic = RS.content.forCourseTopic(1, 1);
+  topic.questions.filter((q) => q.spec === '1.1.1').slice(0, 2).forEach((q) => RS.store.recordQuestion(q.id, false));
+  RS.store.setChecklist('1:1.1.1', 'green');
+  const r1 = RS.progress.reviseFirst(state, 1).find((r) => r.topic === 1);
+  assert.equal(r1.doubt, 1);
+  assert.equal(r1.todo[0].code, '1.1.1');
+});

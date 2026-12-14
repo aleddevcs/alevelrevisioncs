@@ -633,3 +633,24 @@ a.course-row:hover { border-color: var(--primary); color: var(--text); }
   .checklist-item { break-inside: avoid; }
   .checklist-topic { break-inside: auto; }
 }
+
+/* ---------- Revise these first ---------- */
+.revise-first h2 { margin-top: 0; }
+.revise-first-list { list-style: none; counter-reset: rf; margin: 12px 0; padding: 0; }
+.revise-first-item { counter-increment: rf; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--border); }
+.revise-first-item::before { content: counter(rf); display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+.revise-first-main h3 { margin: 2px 0 4px; font-size: 1.05rem; }
+.revise-first-main p { margin: 2px 0; }
+.revise-first-weight { font-weight: 600; }
+.revise-first-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.revise-first-todo a { font-family: var(--mono); font-weight: 700; }
+.revise-first-todo a.todo-red { color: var(--danger); }
+.revise-first-todo a.todo-amber, .revise-first-todo a.todo-doubt { color: var(--warn); }
+.checklist-item:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .revise-first-item { grid-template-columns: auto minmax(0, 1fr); }
+  .revise-first-links { grid-column: 2; justify-content: flex-start; }
+}
+.revise-first > .btn { margin-bottom: 8px; }
+.dash-first { margin: 8px 0 14px; padding-left: 22px; }
+.dash-first li { margin: 4px 0; }

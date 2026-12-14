@@ -143,6 +143,7 @@
   }
 
   RS.utils = {
+    EXAM_BANK_URL: EXAM_BANK_URL,
     examBankUrl: examBankUrl,
     escapeHtml: escapeHtml,
     stripTags: stripTags,

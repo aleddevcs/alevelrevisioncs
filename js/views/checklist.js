@@ -43,10 +43,7 @@
     return c ? c.rating : 'unrated';
   }
 
-  /** Rated confident, but at least two practice items tried and under half of them mastered. */
-  function needsCheck(rating, stats) {
-    return rating === 'green' && !!stats && stats.tried >= 2 && stats.mastered * 2 < stats.tried;
-  }
+  var needsCheck = RS.progress.needsCheck;
 
   function render(app, params) {
     var state = RS.store.state;
@@ -68,6 +65,11 @@
     // Summary of ratings for the unit (numbers shown, not just a coloured bar).
     var summary = h('div', { class: 'card checklist-summary', role: 'status', 'aria-live': 'polite' });
     app.appendChild(summary);
+
+    // Revise these first: topics ranked by exam weight and the student's ratings.
+    var showAllFirst = false;
+    var firstSection = h('section', { class: 'card revise-first', id: 'revise-first', 'aria-labelledby': 'revise-first-heading' });
+    app.appendChild(firstSection);
 
     // Controls: filter and print.
     var select = h('select', { id: 'checklist-filter' }, FILTERS.map(function (f) {
@@ -111,7 +113,7 @@
     function specRow(t, e, revision) {
       var key = unit + ':' + e.code;
       var name = 'rate-' + unit + '-' + e.code.replace(/\./g, '-');
-      var li = h('li', { class: 'checklist-item', dataset: { code: e.code } });
+      var li = h('li', { class: 'checklist-item', id: specId(e.code), tabindex: '-1', dataset: { code: e.code } });
       var stats = RS.progress.specStats(state, unit, t.number, e.code);
 
       var fieldset = h('fieldset', { class: 'rating no-print-controls' },
@@ -187,9 +189,73 @@
       if (location.hash !== url && root.history && root.history.replaceState) root.history.replaceState(null, '', url);
     }
 
+    function specId(code) { return 'spec-' + unit + '-' + code.replace(/\./g, '-'); }
+
+    /** Scroll to a specification point in the list below, showing it if the filter hides it. */
+    function goToSpec(code) {
+      var el = document.getElementById(specId(code));
+      if (!el) return;
+      if (el.hidden || el.closest('[hidden]')) { filter = 'all'; select.value = 'all'; applyFilter(); }
+      el.scrollIntoView({ block: 'center' });
+      el.focus({ preventScroll: true });
+    }
+
+    function renderFirst() {
+      var rows = RS.progress.reviseFirst(RS.store.state, unit);
+      var rated = rows.some(function (r) { return r.red + r.amber + r.green + r.doubt > 0; });
+      var papers = rows.length ? rows[0].totalPapers : 0;
+      var top = rows.filter(function (r) { return r.priority > 0; });
+      var shown = showAllFirst ? rows : top.slice(0, 5);
+      firstSection.innerHTML = '';
+      firstSection.appendChild(h('h2', { id: 'revise-first-heading' }, 'Revise these first'));
+      firstSection.appendChild(h('p', { class: 'small' }, rated ?
+        'Topics in order of how much they have been worth in the ' + papers + ' past papers, weighted by your ratings below. A topic moves down as you rate its points Confident.' :
+        'You haven’t rated anything in Unit ' + unit + ' yet, so this is in order of how much each topic has been worth in the ' + papers + ' past papers. Rate the points below to make it your own.'));
+      if (!shown.length) {
+        firstSection.appendChild(h('p', { class: 'revise-first-done' }, 'You have rated every examined topic in this unit Confident. Keep practising to check, and look at the full list below.'));
+      }
+      var ol = h('ol', { class: 'revise-first-list' });
+      shown.forEach(function (r) {
+        var t = RS.course.topic(unit, r.topic);
+        var revision = RS.course.revisionFor(t);
+        var parts = [];
+        if (r.red) parts.push(r.red + ' not confident');
+        if (r.amber) parts.push(r.amber + ' getting there');
+        if (r.doubt) parts.push(r.doubt + ' confident but practice is low');
+        if (r.green) parts.push(r.green + ' confident');
+        if (r.unrated) parts.push(r.unrated + ' not rated');
+        var todo = r.todo.slice(0, 6);
+        ol.appendChild(h('li', { class: 'revise-first-item', dataset: { topic: String(r.topic) } },
+          h('div', { class: 'revise-first-main' },
+            h('h3', null, 'Topic ' + r.topic + ': ' + r.title),
+            h('p', { class: 'small revise-first-weight' }, r.papers ?
+              'On ' + r.papers + ' of ' + r.totalPapers + ' papers, ' + r.avgMarks + ' marks a paper on average' + (r.lastYear ? ' (last in ' + r.lastYear + ')' : '') + '.' :
+              'Not in any past paper so far.'),
+            h('p', { class: 'small muted' }, 'Your ratings: ' + parts.join(', ') + '.'),
+            todo.length ? h('p', { class: 'small revise-first-todo' }, 'Start with: ', todo.map(function (x, i) {
+              var label = x.rating === 'red' ? 'not confident' : x.rating === 'amber' ? 'getting there' : 'check your practice';
+              return [i ? ', ' : '', h('a', { href: '#' + specId(x.code), class: 'todo-' + x.rating, title: x.text, onclick: function (ev) { ev.preventDefault(); goToSpec(x.code); } },
+                x.code, h('span', { class: 'visually-hidden' }, ' (' + label + ')'))];
+            }), r.todo.length > todo.length ? ' and ' + (r.todo.length - todo.length) + ' more' : '') : null),
+          h('div', { class: 'revise-first-links no-print' },
+            revision ? h('a', { class: 'btn btn-small', href: '#/topic/' + revision.id }, 'Revise') : null,
+            RS.ui.examBankLink(unit, r.topic, 'btn btn-small'))));
+      });
+      firstSection.appendChild(ol);
+      if (rows.length > top.slice(0, 5).length) {
+        firstSection.appendChild(h('button', { type: 'button', class: 'btn btn-small no-print', 'aria-expanded': String(showAllFirst),
+          onclick: function () { showAllFirst = !showAllFirst; renderFirst(); } },
+        showAllFirst ? 'Show the top ' + Math.min(5, top.length) + ' only' : 'Show all ' + rows.length + ' topics in order'));
+      }
+      firstSection.appendChild(h('p', { class: 'muted small' },
+        'Past papers are a guide, not a prediction: any part of the specification can be examined. Marks for a question tagged with two topics count for both. Figures come from the ',
+        h('a', { href: RS.utils.EXAM_BANK_URL + '?unit=' + unit + '&view=analysis', target: '_blank', rel: 'noopener' }, 'exam bank’s topic analysis', h('span', { class: 'visually-hidden' }, ' (opens in a new tab)')), '.'));
+    }
+
     var ready = false;
     function refreshCounts() {
       if (!ready) return;
+      renderFirst();
       var all = { red: 0, amber: 0, green: 0, unrated: 0, total: 0 };
       sections.forEach(function (s) {
         var c = { red: 0, amber: 0, green: 0, unrated: 0 };

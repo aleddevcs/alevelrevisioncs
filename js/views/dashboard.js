@@ -80,6 +80,22 @@
         }))));
     }
 
+    // Revise these first: exam weight combined with the student's checklist ratings.
+    var first = RS.progress.reviseFirst(state, unit).filter(function (r) { return r.priority > 0; }).slice(0, 3);
+    if (first.length) {
+      var rated = RS.progress.checklistSummary(state, unit);
+      app.appendChild(h('section', { class: 'card', id: 'dash-revise-first' },
+        h('h2', null, 'Revise these first'),
+        h('p', { class: 'muted small' }, rated.total - rated.unrated ?
+          'Based on how much each topic has been worth in past papers and your ratings in the revision checklist.' :
+          'Based on how much each topic has been worth in past papers. Rate yourself in the revision checklist to make this your own.'),
+        h('ol', { class: 'dash-first' }, first.map(function (r) {
+          return h('li', null, h('strong', null, 'Topic ' + r.topic + ': ' + r.title), ' – ',
+            h('span', { class: 'muted' }, r.papers + ' of ' + r.totalPapers + ' papers, ' + r.avgMarks + ' marks a paper on average'));
+        })),
+        h('a', { class: 'btn btn-small', href: '#/checklist?unit=' + unit + '#revise-first' }, 'Open the revision checklist')));
+    }
+
     // Per-topic table
     var table = h('table', { class: 'data-table dash-table' },
       h('caption', null, 'Unit ' + unit + ' performance by topic'),

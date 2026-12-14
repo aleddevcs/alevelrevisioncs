@@ -183,7 +183,57 @@
     return out;
   }
 
+  /** Rated confident, but at least two practice items tried and under half of them mastered. */
+  function needsCheck(rating, stats) {
+    return rating === 'green' && !!stats && stats.tried >= 2 && stats.mastered * 2 < stats.tried;
+  }
+
+  /** How much each rating adds to a topic's need: not confident counts in full, confident not at all. */
+  var NEED = { red: 1, amber: 0.5, doubt: 0.5, unrated: 0.5, green: 0 };
+
+  /**
+   * Topics of a course unit in the order to revise them. Each topic's priority is its exam weight
+   * (average marks a paper in past papers, from RS.examWeights) times the share of its specification
+   * points the student still needs: "Not confident" counts in full, "Getting there" and "Not rated"
+   * count half, "Confident" counts nothing, and "Confident" with low practice results counts half.
+   * Topics with no specification points (assessed elsewhere) are left out.
+   */
+  function reviseFirst(state, unit) {
+    var u = RS.course.unit(unit);
+    var weights = (RS.examWeights && RS.examWeights.units[unit]) || { papers: [], topics: {} };
+    var nPapers = weights.papers.length;
+    var rows = [];
+    if (!u) return rows;
+    u.topics.forEach(function (t) {
+      if (!t.spec.length) return;
+      var w = weights.topics[t.number] || { marks: 0, questions: 0, byYear: {} };
+      var r = {
+        unit: Number(unit), topic: t.number, title: t.title,
+        papers: Object.keys(w.byYear).length, totalPapers: nPapers, questions: w.questions,
+        avgMarks: nPapers ? Math.round((w.marks / nPapers) * 10) / 10 : 0,
+        lastYear: Object.keys(w.byYear).map(Number).reduce(function (a, b) { return Math.max(a, b); }, 0),
+        points: t.spec.length, red: 0, amber: 0, doubt: 0, green: 0, unrated: 0, todo: []
+      };
+      var need = 0;
+      t.spec.forEach(function (e) {
+        var c = state.checklist[unit + ':' + e.code];
+        var rating = c ? c.rating : 'unrated';
+        if (rating === 'green' && needsCheck(rating, specStats(state, unit, t.number, e.code))) rating = 'doubt';
+        r[rating]++;
+        need += NEED[rating];
+        if (rating === 'red' || rating === 'amber' || rating === 'doubt') r.todo.push({ code: e.code, rating: rating, text: e.text });
+      });
+      r.todo.sort(function (a, b) { return NEED[b.rating] - NEED[a.rating]; });
+      r.need = need / t.spec.length;
+      r.priority = Math.round(r.avgMarks * r.need * 10) / 10;
+      rows.push(r);
+    });
+    return rows.sort(function (a, b) { return (b.priority - a.priority) || (b.avgMarks - a.avgMarks) || (a.topic - b.topic); });
+  }
+
   RS.progress = {
+    needsCheck: needsCheck,
+    reviseFirst: reviseFirst,
     specStats: specStats,
     checklistSummary: checklistSummary,
     topicStats: topicStats,

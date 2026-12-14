@@ -498,3 +498,34 @@ test('revision checklist: rate, filter, persist and compare with practice', asyn
   assert.match(await page.getAttribute('#checklist-topic-8 a[href*="exambank"]', 'href'), /unit=4&topic=8/);
   assert.deepEqual(page.errors, []);
 });
+
+test('revise these first: ranked by exam weight, reacts to ratings, and shows on the dashboard', async () => {
+  const page = await openPage();
+  await go(page, '#/checklist?unit=1');
+  await page.waitForSelector('.revise-first-item');
+  assert.match(await page.textContent('.revise-first'), /haven’t rated anything/);
+  assert.equal(await page.locator('.revise-first-item').count(), 5);
+  const first = await page.getAttribute('.revise-first-item >> nth=0', 'data-topic');
+
+  // Rate every point of the top topic Confident: it leaves the top five.
+  const codes = await page.evaluate((t) => window.RS.course.topic(1, Number(t)).spec.map((e) => e.code), first);
+  for (const c of codes) await page.click(`label[for="rate-1-${c.replace(/\./g, '-')}-green"]`);
+  assert.equal(await page.locator(`.revise-first-item[data-topic="${first}"]`).count(), 0);
+
+  // A Not confident point is listed under its topic and links to it.
+  await page.click('label[for="rate-1-2-1-3-red"]');
+  const item = page.locator('.revise-first-item[data-topic="2"]');
+  assert.match(await item.textContent(), /1 not confident[\s\S]*Start with: 2\.1\.3/);
+  await item.locator('.revise-first-todo a').click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'spec-1-2-1-3');
+
+  // Show every topic.
+  await page.click('.revise-first button:has-text("Show all")');
+  assert.equal(await page.locator('.revise-first-item').count(), 16);
+
+  // The dashboard shows the top three for the unit.
+  await go(page, '#/dashboard?unit=1');
+  assert.equal(await page.locator('#dash-revise-first li').count(), 3);
+  assert.doesNotMatch(await page.textContent('#dash-revise-first'), new RegExp('Topic ' + first + ':'));
+  assert.deepEqual(page.errors, []);
+});

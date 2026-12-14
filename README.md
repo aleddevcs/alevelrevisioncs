@@ -18,6 +18,7 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Configurable quiz (topics, skill type, length) with final score, per-topic breakdown and a review of incorrect and unanswered questions | `#/quiz` |
 | Revision dashboard, one unit at a time: mastery and accuracy by topic and by skill, suggestions, quiz history, export/import/reset | `#/dashboard?unit=N` |
 | Revision checklist: every WJEC specification point for Units 1, 3 and 4, rated “Not confident”, “Getting there” or “Confident”, shown next to the student's practice results for that point, with filters, a warning when a “Confident” rating doesn't match the practice, and a printable version | `#/checklist?unit=N` |
+| **Revise these first**: the unit's topics in priority order, from how many marks each topic has been worth in past papers combined with the student's checklist ratings; the top three also appear on the dashboard | Top of the checklist, dashboard |
 | Search across notes, flashcards and questions | Header search box |
 | **Practise past paper questions** buttons that open that topic's real WJEC past paper questions and mark schemes in the [exam bank](https://aleddevcs.github.io/exambank/) (Units 1, 3 and 4) | Topic header, Exam-style tab, course topic pages |
 | Light and dark themes, responsive layout, keyboard and screen-reader support | Everywhere |
@@ -231,6 +232,21 @@ IDs stable once the site is in use.
 The empty `.nojekyll` file tells GitHub Pages to serve the files exactly as they are. No secrets or
 configuration are needed. If you would like the tests to run automatically on every push, a GitHub Actions
 workflow that runs `npm ci && npm run check` can be added later.
+
+## Exam weights for “Revise these first”
+
+`data/exam-weights.js` holds the marks each specification topic has been worth on each past paper. It is
+generated from the [exam bank](https://github.com/aleddevcs/exambank)'s question data, so run this again after
+new papers are added there (with the exam bank checked out next to this repository):
+
+```bash
+node scripts/exam-weights.js ../exambank
+```
+
+A topic's priority is its average marks per paper multiplied by the share of its specification points the
+student still needs: “Not confident” counts in full, “Getting there” and “Not rated” count half, and
+“Confident” counts nothing (or half, if the student's practice results on that point are low). Marks for a
+question tagged with two topics count for both, as in the exam bank's topic analysis.
 
 ## Progress and privacy
 
