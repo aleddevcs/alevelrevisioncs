@@ -314,6 +314,9 @@ legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
 .topic-header-text h1 { margin-bottom: 4px; }
 .topic-header-text .lead { margin: 0; }
 .topic-header-progress { display: flex; align-items: center; gap: 12px; }
+.topic-header-actions { display: flex; flex-direction: column; gap: 8px; }
+.course-header > .btn { margin-top: 12px; }
+.exam-bank-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
 .spec-refs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 16px; margin-bottom: 12px; }
 .spec-refs summary { cursor: pointer; font-weight: 600; }
 .spec-refs ul { margin: 8px 0; }

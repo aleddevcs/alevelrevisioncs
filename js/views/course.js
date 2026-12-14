@@ -126,7 +126,8 @@
     app.appendChild(h('header', { class: 'course-header' },
       h('p', { class: 'unit-kicker' }, 'Unit ' + u.number + ' · Topic ' + t.number),
       h('h1', null, t.title),
-      h('p', { class: 'lead' }, t.summary)));
+      h('p', { class: 'lead' }, t.summary),
+      RS.ui.examBankLink(u.number, t.number)));
 
     if (t.lessons.length) {
       app.appendChild(h('h2', { class: 'section-title' }, 'Lessons'));

@@ -18,6 +18,7 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Configurable quiz (topics, skill type, length) with final score, per-topic breakdown and a review of incorrect and unanswered questions | `#/quiz` |
 | Revision dashboard, one unit at a time: mastery and accuracy by topic and by skill, suggestions, quiz history, export/import/reset | `#/dashboard?unit=N` |
 | Search across notes, flashcards and questions | Header search box |
+| **Practise past paper questions** buttons that open that topic's real WJEC past paper questions and mark schemes in the [exam bank](https://aleddevcs.github.io/exambank/) (Units 1, 3 and 4) | Topic header, Exam-style tab, course topic pages |
 | Light and dark themes, responsive layout, keyboard and screen-reader support | Everywhere |
 
 **Revision content is written only from the lessons** (slides, starters, interactive activities and exit

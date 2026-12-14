@@ -17,6 +17,18 @@ test('normaliseAnswer ignores case, spacing, curly quotes, minus signs and a tra
   assert.equal(n(null), '');
 });
 
+test('examBankUrl links units 1, 3 and 4 topics to the exam bank and skips topics without past papers', () => {
+  const { RS } = loadSite();
+  const url = RS.utils.examBankUrl;
+  assert.equal(url(1, 9), 'https://aleddevcs.github.io/exambank/?unit=1&topic=9');
+  assert.equal(url('3', '2'), 'https://aleddevcs.github.io/exambank/?unit=3&topic=2');
+  assert.equal(url(4, 8), 'https://aleddevcs.github.io/exambank/?unit=4&topic=8');
+  assert.equal(url(1, 15), null, 'Unit 1 topic 15 is examined in Unit 2');
+  assert.equal(url(2, 1), null);
+  assert.equal(url(5, 1), null);
+  assert.equal(url(4, 9), null);
+});
+
 test('shuffle returns a permutation and does not modify its input', () => {
   const { RS } = loadSite();
   const input = [1, 2, 3, 4, 5, 6, 7, 8];

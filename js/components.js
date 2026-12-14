@@ -156,7 +156,16 @@
     return h('div', { class: 'card empty-state' }, h('p', null, text), link || null);
   }
 
+  /** Button linking to this topic's past paper questions in the exam bank, or null if there are none. */
+  function examBankLink(unit, topic, className) {
+    var href = RS.utils.examBankUrl(unit, topic);
+    if (!href) return null;
+    return RS.utils.h('a', { class: className || 'btn', href: href, target: '_blank', rel: 'noopener' },
+      'Practise past paper questions', RS.utils.h('span', { class: 'visually-hidden' }, ' (opens the exam bank in a new tab)'));
+  }
+
   RS.ui = {
+    examBankLink: examBankLink,
     skillBadge: skillBadge,
     practiceBadge: practiceBadge,
     progressBar: progressBar,

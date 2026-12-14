@@ -59,7 +59,9 @@
         h('p', { class: 'lead' }, full.summary)),
       h('div', { class: 'topic-header-progress' },
         ui.progressRing(stats.mastery, full.title + ' mastery'),
-        h('a', { class: 'btn btn-primary', href: quizHref }, quizLabel))));
+        h('div', { class: 'topic-header-actions' },
+          h('a', { class: 'btn btn-primary', href: quizHref }, quizLabel),
+          ui.examBankLink(full.unit, full.topic)))));
 
     if (full.specRefs.length) {
       app.appendChild(h('details', { class: 'spec-refs' },
@@ -299,7 +301,10 @@
   function renderExam(panel, topic) {
     panel.appendChild(h('div', { class: 'card info-card' },
       h('p', null, h('strong', null, 'How to use: '), 'write your answer in full, as you would in an exam. Then reveal the indicative points and tick each one your answer clearly makes. Your self-assessed mark is saved to the dashboard.'),
-      h('p', { class: 'muted small' }, 'These are practice questions written for this site. The indicative points are a guide to a good answer, not an official mark scheme.')));
+      h('p', { class: 'muted small' }, 'These are practice questions written for this site. The indicative points are a guide to a good answer, not an official mark scheme.'),
+      RS.utils.examBankUrl(topic.unit, topic.topic)
+        ? h('p', { class: 'exam-bank-note' }, 'For real WJEC past paper questions on this topic, with the official mark schemes, use the exam bank. ', ui.examBankLink(topic.unit, topic.topic, 'btn btn-small'))
+        : null));
     if (!topic.exam.length) { panel.appendChild(ui.emptyState('No exam-style questions for this topic yet.')); return; }
     var drafts = loadDrafts();
     topic.exam.forEach(function (e, i) { panel.appendChild(examCard(e, i + 1, drafts[e.id] || '')); });

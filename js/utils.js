@@ -123,7 +123,27 @@
     return n + ' ' + (n === 1 ? word : (pluralWord || word + 's'));
   }
 
+  /*
+   * Past paper questions live in the separate exam bank site, which reads the unit and the
+   * specification topic number from its address, e.g. ?unit=1&topic=9.
+   * EXAM_BANK_TOPICS lists the topics that have past paper questions in each unit.
+   */
+  var EXAM_BANK_URL = 'https://aleddevcs.github.io/exambank/';
+  var EXAM_BANK_TOPICS = {
+    1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17],
+    3: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    4: [1, 2, 3, 4, 5, 6, 7, 8]
+  };
+
+  /** Link to the exam bank's past paper questions for a unit and topic, or null if it has none. */
+  function examBankUrl(unit, topic) {
+    var topics = EXAM_BANK_TOPICS[Number(unit)];
+    if (!topics || topics.indexOf(Number(topic)) === -1) return null;
+    return EXAM_BANK_URL + '?unit=' + Number(unit) + '&topic=' + Number(topic);
+  }
+
   RS.utils = {
+    examBankUrl: examBankUrl,
     escapeHtml: escapeHtml,
     stripTags: stripTags,
     shuffle: shuffle,

@@ -81,6 +81,24 @@ test('every page and topic tab renders without JavaScript errors', async () => {
   await page.context().close();
 });
 
+test('topic pages link to past paper questions in the exam bank', async () => {
+  const page = await openPage();
+  const expected = 'https://aleddevcs.github.io/exambank/?unit=1&topic=1';
+  await go(page, '#/topic/u1-t1');
+  const header = page.locator('.topic-header a:has-text("Practise past paper questions")');
+  assert.equal(await header.getAttribute('href'), expected);
+  assert.equal(await header.getAttribute('target'), '_blank');
+  await go(page, '#/topic/u1-t1/exam');
+  assert.equal(await page.getAttribute('.exam-bank-note a', 'href'), expected);
+  await go(page, '#/unit/3/topic/2');
+  assert.equal(await page.getAttribute('.course-header a:has-text("Practise past paper questions")', 'href'),
+    'https://aleddevcs.github.io/exambank/?unit=3&topic=2');
+  await go(page, '#/unit/2/topic/1');
+  assert.equal(await page.locator('a:has-text("Practise past paper questions")').count(), 0);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
 test('navigation links, breadcrumbs and the not-found page work', async () => {
   const page = await openPage();
   await go(page, '#/');
