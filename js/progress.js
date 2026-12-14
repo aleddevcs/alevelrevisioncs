@@ -217,11 +217,11 @@
    * exam bank, the need is the average of that and the share of past paper marks they dropped.
    * Topics with no specification points (assessed elsewhere) are left out.
    */
-  function reviseFirst(state, unit) {
+  function reviseFirst(state, unit, examBankMarks) {
     var u = RS.course.unit(unit);
     var weights = (RS.examWeights && RS.examWeights.units[unit]) || { papers: [], topics: {} };
     var nPapers = weights.papers.length;
-    var marks = RS.store.examBankMarks();
+    var marks = examBankMarks || RS.store.examBankMarks();
     var rows = [];
     if (!u) return rows;
     u.topics.forEach(function (t) {

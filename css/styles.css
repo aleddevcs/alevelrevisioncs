@@ -661,3 +661,39 @@ a.course-row:hover { border-color: var(--primary); color: var(--text); }
 .pp-secure { background: var(--primary); }
 .pp-developing { background: var(--warn); }
 .pp-needs-work { background: var(--danger); }
+
+/* ---------- Class view (teachers) and sending progress ---------- */
+.send-fields { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 8px 0; }
+.send-fields label { display: block; font-weight: 600; margin-bottom: 4px; }
+.send-fields .text-input { min-width: 240px; }
+.class-privacy p { margin: 0; }
+.class-howto summary { font-weight: 700; cursor: pointer; }
+.class-howto li { margin: 6px 0; }
+.class-drop { border: 2px dashed var(--border); text-align: center; display: grid; justify-items: center; gap: 10px; }
+.class-drop.is-over { border-color: var(--primary); background: var(--primary-soft); }
+.class-drop p { margin: 0; }
+.class-status { width: 100%; text-align: left; }
+.class-problems summary { color: var(--danger); cursor: pointer; font-weight: 600; }
+.class-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+.class-controls label { font-weight: 600; }
+.class-controls .btn { margin-left: auto; }
+.score-chip { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 700; font-size: 0.875rem; margin-right: 4px; }
+.score-strong { background: var(--success-soft); color: var(--success); }
+.score-secure { background: var(--primary-soft); color: var(--primary); }
+.score-developing { background: var(--warn-soft); color: var(--warn); }
+.score-needs-work { background: var(--danger-soft); color: var(--danger); }
+.heat-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.class-heat { font-size: 0.9rem; }
+.class-heat th, .class-heat td { white-space: nowrap; }
+.class-heat td.heat, .class-heat td.heat-empty { text-align: center; font-weight: 700; min-width: 52px; }
+.class-heat td.heat-empty { color: var(--text-muted); font-weight: 400; }
+.class-heat .is-thin { opacity: 0.75; }
+.class-heat .thin-mark { margin-left: 1px; }
+.class-heat .heat-topic { text-align: center; }
+.class-heat tr.is-picked th { background: var(--primary-soft); }
+.class-heat .class-total th, .class-heat .class-total td { border-top: 2px solid var(--text-muted); }
+.class-heat .low-cover { color: var(--warn); font-weight: 700; }
+.link-like { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--primary); text-decoration: underline; cursor: pointer; text-align: left; }
+.class-first-table td, .class-first-table th { vertical-align: middle; }
+.class-student-list li { margin: 8px 0; }
+.class-gap-list li { margin: 6px 0; }

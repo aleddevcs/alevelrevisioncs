@@ -548,3 +548,59 @@ test('past paper marks from the exam bank appear on the checklist and change the
   assert.ok(order.indexOf('2') !== -1 && (order.indexOf('9') === -1 || order.indexOf('2') < order.indexOf('9')), order.join(','));
   assert.deepEqual(page.errors, []);
 });
+
+test('class view: students send a file, the teacher loads a Teams zip and sees the class', async () => {
+  const fs = require('fs');
+  const os = require('os');
+  const { classFiles } = require('../helpers/class-fixtures');
+  const { makeZip } = require('../helpers/make-zip');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'class-'));
+  const files = classFiles();
+  const zip = path.join(dir, 'Student Work.zip');
+  fs.writeFileSync(zip, makeZip(files.slice(0, 5).map((f) => ({ name: 'Revision progress/' + f.name.replace('.json', '') + '/' + f.name, text: f.text }))));
+  const loose = path.join(dir, files[5].name);
+  fs.writeFileSync(loose, files[5].text);
+  const bad = path.join(dir, 'notes.json');
+  fs.writeFileSync(bad, '{"hello": 1}');
+
+  // Student side: a name is required, then the file downloads.
+  const page = await openPage();
+  await go(page, '#/dashboard');
+  await page.click('text=Download file for my teacher');
+  assert.match(await page.textContent('#send-teacher .mark-result'), /Type your name/);
+  await page.fill('#send-name', 'Jo Bloggs');
+  await page.fill('#send-group', '13A');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('text=Download file for my teacher')]);
+  assert.equal(download.suggestedFilename(), 'cs-progress-Jo-Bloggs-13A.json');
+  const sent = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+  assert.equal(sent.app, 'alevel-cs-revision-class');
+  assert.equal(sent.student.name, 'Jo Bloggs');
+  assert.equal(sent.progress.quizHistory, undefined, 'quiz history is not sent');
+
+  // Teacher side.
+  await go(page, '#/class');
+  await page.setInputFiles('#class-files', [zip, loose, bad]);
+  await page.waitForSelector('.class-heat');
+  assert.match(await page.textContent('.class-status'), /6 students loaded/);
+  assert.match(await page.textContent('.class-problems'), /notes\.json is not a progress file/);
+  assert.equal(await page.locator('.class-heat tbody tr').count(), 7); // 6 students + whole class
+  assert.equal(await page.locator('.class-first-table tbody tr').count(), 5);
+  assert.ok(await page.locator('.class-gap-list li').count() >= 1);
+
+  await page.click('.class-heat button:has-text("Bea Sample")');
+  await page.waitForSelector('#class-student');
+  assert.match(await page.textContent('#class-student'), /Bea Sample \(13A\)[\s\S]*Revise these first/);
+
+  await page.selectOption('#class-metric', 'rating');
+  assert.match(await page.textContent('.class-heat-card'), /Self-rating|rated Confident/);
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.click('text=Download as CSV')]);
+  assert.equal(fs.readFileSync(await csv.path(), 'utf8').trim().split('\r\n').length, 7);
+
+  // Other units work too, and nothing is kept after a reload.
+  await page.click('.unit-tabs a:has-text("Unit 4")');
+  await page.waitForSelector('#unit-heading:has-text("Unit 4")');
+  await page.reload();
+  await page.waitForSelector('.class-drop');
+  assert.equal(await page.locator('.class-heat').count(), 0);
+  assert.deepEqual(page.errors, []);
+});

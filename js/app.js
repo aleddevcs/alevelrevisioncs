@@ -8,6 +8,7 @@
  *   #/quiz[?topic=id]          quiz setup
  *   #/quiz/run, #/quiz/results quiz runner and results
  *   #/dashboard, #/about       dashboard and about pages
+ *   #/class[?unit=N]           class view for teachers (loads students' progress files)
  *   #/checklist[?unit=N&show=red|amber|green|unrated|check]  revision checklist of specification points
  *   #/search?q=...             search results
  *   #/question/:id             a single practice question
@@ -56,6 +57,7 @@
         if (p[1] === 'results') return { view: 'quizResults', nav: 'quiz', title: 'Quiz results' };
         return { view: 'quizSetup', nav: 'quiz', title: 'Quiz' };
       case 'dashboard': return { view: 'dashboard', nav: 'dashboard', title: 'Dashboard' };
+      case 'class': return { view: 'class', nav: null, title: 'Class view' };
       case 'checklist': return { view: 'checklist', nav: 'checklist', title: 'Revision checklist' };
       case 'about': return { view: 'about', nav: 'about', title: 'About' };
       case 'search': return { view: 'search', nav: null, title: 'Search' };

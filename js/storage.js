@@ -24,7 +24,8 @@
       activeQuiz: null,
       lastVisited: {}, // topicId -> ts
       units: [],       // units the student is studying (unit numbers); empty = not chosen yet
-      checklist: {}    // 'unit:spec code' (e.g. '1:1.2.1') -> { rating: 'red'|'amber'|'green', ts }
+      checklist: {},   // 'unit:spec code' (e.g. '1:1.2.1') -> { rating: 'red'|'amber'|'green', ts }
+      student: { name: '', group: '' } // remembered for "Send my progress to my teacher"
     };
   }
 
@@ -71,6 +72,10 @@
   var state = load();
 
   function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  /** A short single line of plain text (names typed by students), or ''. */
+  function cleanText(v, max) {
+    return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  }
   function isNum(v) { return typeof v === 'number' && isFinite(v) && v >= 0; }
 
   /** Keep only well-formed fields so corrupt or hand-edited data cannot break the site. */
@@ -128,6 +133,9 @@
     }
     if (Array.isArray(raw.units)) {
       clean.units = raw.units.filter(function (n, i, a) { return Number.isInteger(n) && n >= 1 && n <= 5 && a.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+    }
+    if (isObject(raw.student)) {
+      clean.student = { name: cleanText(raw.student.name, 60), group: cleanText(raw.student.group, 30) };
     }
     if (isObject(raw.checklist)) {
       Object.keys(raw.checklist).forEach(function (key) {
@@ -225,6 +233,15 @@
     },
 
     EXAM_BANK_KEY: EXAM_BANK_KEY,
+    /** Validators, also used to check files students send to their teacher. */
+    sanitise: sanitise,
+    cleanExamBank: cleanExamBank,
+    cleanText: cleanText,
+
+    setStudent: function (name, group) {
+      state.student = { name: cleanText(name, 60), group: cleanText(group, 30) };
+      save();
+    },
     /** Past paper marks recorded in the exam bank (read fresh each time, as the exam bank may have changed them). */
     examBankMarks: function () { return readExamBank(); },
 

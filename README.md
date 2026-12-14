@@ -19,6 +19,7 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Revision dashboard, one unit at a time: mastery and accuracy by topic and by skill, suggestions, quiz history, export/import/reset | `#/dashboard?unit=N` |
 | Revision checklist: every WJEC specification point for Units 1, 3 and 4, rated “Not confident”, “Getting there” or “Confident”, shown next to the student's practice results for that point, with filters, a warning when a “Confident” rating doesn't match the practice, and a printable version | `#/checklist?unit=N` |
 | **Past paper scores**: marks students record under past paper questions in the exam bank appear on each checklist topic as a score with a meter, and feed into “Revise these first” | Checklist topics, Revise these first |
+| **Class view for teachers**: students download a progress file (“Send my progress to my teacher” on the dashboard) and hand it in to a Microsoft Teams assignment; the teacher drops the files (or the Student Work zip from SharePoint) onto the class page to see topics to teach first, a student-by-topic table of past paper scores or self-ratings, students who are confident but dropping marks, each student's details, and a CSV for Excel. Files are read in the browser only | `#/class` (linked from About) |
 | **Revise these first**: the unit's topics in priority order, from how many marks each topic has been worth in past papers combined with the student's checklist ratings; the top three also appear on the dashboard | Top of the checklist, dashboard |
 | Search across notes, flashcards and questions | Header search box |
 | **Practise past paper questions** buttons that open that topic's real WJEC past paper questions and mark schemes in the [exam bank](https://aleddevcs.github.io/exambank/) (Units 1, 3 and 4) | Topic header, Exam-style tab, course topic pages |
@@ -257,6 +258,24 @@ The exam bank saves those marks in `localStorage` under `wjec-exambank.marks.v1`
 **Export progress** includes these marks, and **Import progress** merges them back, keeping the newer mark for
 each question.
 
+## Class view (teachers)
+
+1. In the class team in Microsoft Teams, create an assignment. Ask students to open the **Dashboard**, use
+   **Send my progress to my teacher** (they type their name and class) and attach the downloaded file.
+2. Download the handed-in files. In the team's **Files**, **Open in SharePoint**, find the assignment's folder
+   under **Student Work** and choose **Download** to get one zip file, or download files one at a time.
+3. Open `#/class` and drop in the zip or the `.json` files.
+
+The page shows, for each unit: topics to teach first (exam weight × the class's average need, the class version
+of “Revise these first”), every student's past paper score or self-rating per topic, students who rate a topic
+mostly Confident but score under half on two or more of its past paper questions, a student's details when you
+click their name, and **Download as CSV**.
+
+The files contain students' names, checklist ratings, past paper marks and practice results (not quiz history
+or written answers). They are read in the teacher's browser only: nothing is uploaded or stored, and the class
+data is gone when the page is reloaded. If a student sends more than one file, the newest is used. Marks are
+self-reported, so the table shows how many questions each score rests on.
+
 ## Progress and privacy
 
 - Progress is worked out **separately for each unit**, because not every student sits every unit. The home page
@@ -289,7 +308,9 @@ js/quiz-engine.js           Quiz building and marking (no DOM code)
 js/progress.js              Mastery, accuracy and suggestions (no DOM code)
 js/search.js                Search index (no DOM code)
 js/components.js            Shared UI: question cards, progress bars, badges
-js/views/*.js               Pages: home, revision topic, course (units/topics/lessons), quiz, dashboard, checklist, search, about
+js/views/*.js               Pages: home, revision topic, course (units/topics/lessons), quiz, dashboard, checklist, class view, search, about
+js/class-data.js            Student progress files for the teacher, and class summaries
+js/zip.js                   Reads .json files from a zip (the Student Work download)
 js/app.js                   Hash router, theme toggle, mobile menu
 data/revision/*.js          Revision content: one file per course topic, written from its lessons
 data/course/unit*.js        Course catalogue: one file per specification unit

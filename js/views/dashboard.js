@@ -154,6 +154,32 @@
 
     app.appendChild(h('p', { class: 'muted small' }, 'How mastery is calculated: an item counts as mastered when your latest answer to a question was correct, you marked a flashcard as known, you self-assessed an exam-style answer at half marks or more, or you completed a trace table with every cell correct.'));
 
+    // Send progress to the teacher (handed in as a file through a Microsoft Teams assignment).
+    var who = state.student || { name: '', group: '' };
+    var nameIn = h('input', { type: 'text', id: 'send-name', class: 'text-input', autocomplete: 'name', maxlength: '60', value: who.name });
+    var groupIn = h('input', { type: 'text', id: 'send-group', class: 'text-input', maxlength: '30', value: who.group, placeholder: 'e.g. 13A' });
+    var sendMsg = h('p', { class: 'mark-result', role: 'status' });
+    function sendProgress() {
+      var name = RS.store.cleanText(nameIn.value, 60);
+      if (!name) { sendMsg.textContent = 'Type your name first, so your teacher knows whose file it is.'; nameIn.focus(); return; }
+      RS.store.setStudent(name, groupIn.value);
+      var data = RS.classData.buildExport(RS.store.state, RS.store.examBankMarks());
+      var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      var a = h('a', { href: URL.createObjectURL(blob), download: RS.classData.fileName(RS.store.state.student) });
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+      sendMsg.textContent = 'Downloaded ' + a.download + '. Now attach it to your teacher’s assignment in Microsoft Teams and hand in.';
+    }
+    app.appendChild(h('section', { class: 'card', id: 'send-teacher' },
+      h('h2', null, 'Send my progress to my teacher'),
+      h('p', null, 'This downloads a file with your checklist ratings, your past paper marks from the exam bank and your practice results on this site, for all units. It does not include your quiz history or written answers. Attach it to your teacher’s assignment in Microsoft Teams.'),
+      h('div', { class: 'send-fields' },
+        h('div', null, h('label', { for: 'send-name' }, 'Your name'), nameIn),
+        h('div', null, h('label', { for: 'send-group' }, 'Class (optional)'), groupIn)),
+      h('div', { class: 'question-actions' }, h('button', { type: 'button', class: 'btn btn-primary', onclick: sendProgress }, 'Download file for my teacher')),
+      sendMsg));
+
     // Data management
     var msg = h('p', { class: 'mark-result', role: 'status' });
     var fileInput = h('input', { type: 'file', accept: 'application/json,.json', id: 'import-file', class: 'visually-hidden', tabindex: '-1', 'aria-hidden': 'true' });

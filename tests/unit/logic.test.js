@@ -431,3 +431,49 @@ test('export includes exam bank marks and import merges them, keeping the newer 
   assert.equal(merged['1:2016-Q1'].score, 7, 'the newer mark on this device is kept');
   assert.equal(merged['4:2019-Q5'].score, 2);
 });
+
+test('class view: student files are built, validated, merged and summarised', () => {
+  const { classFiles } = require('../helpers/class-fixtures');
+  const { RS } = loadSite();
+  const files = classFiles();
+  const parsed = files.map((f) => RS.classData.parse(f.text, f.name));
+  assert.ok(parsed.every((p) => p.ok));
+  assert.equal(parsed[0].student.name, 'Alex Test');
+  assert.equal(RS.classData.fileName({ name: 'Jo  O’Brien', group: '13/A' }), 'cs-progress-Jo-O-Brien-13-A.json');
+
+  // Bad files are rejected with a helpful message.
+  assert.match(RS.classData.parse('nope', 'a.json').message, /not valid JSON/);
+  assert.match(RS.classData.parse(RS.store.exportData(), 'b.json').message, /Send my progress to my teacher/);
+  assert.match(RS.classData.parse(JSON.stringify({ app: 'alevel-cs-revision-class', student: { name: '  ' } }), 'c.json').message, /no student name/);
+  // Hostile content is cleaned, not trusted.
+  const evil = RS.classData.parse(JSON.stringify({ app: 'alevel-cs-revision-class', student: { name: '<img src=x>\n'.repeat(20), group: 1 },
+    progress: { checklist: { '1:1.1.1': { rating: 'green' }, 'x': { rating: 'red' } } }, examBank: { marks: { '1:2016-Q1': { score: 99, outOf: 2 } } } }), 'd.json');
+  assert.ok(evil.ok);
+  assert.ok(evil.student.name.length <= 60 && !/\n/.test(evil.student.name));
+  assert.equal(evil.student.group, '');
+  assert.deepEqual(Object.keys(evil.student.state.checklist), ['1:1.1.1']);
+  assert.deepEqual(plain(evil.student.marks), {});
+
+  // The newest file per student wins.
+  const older = Object.assign({}, parsed[0].student, { exported: 1, file: 'old.json' });
+  const merged = RS.classData.merge([older].concat(parsed.map((p) => p.student)));
+  assert.equal(merged.length, 6);
+  assert.notEqual(merged.find((s) => s.name === 'Alex Test').file, 'old.json');
+
+  const sum = RS.classData.unitSummary(merged, 1);
+  assert.equal(sum.topics.length, 16);
+  assert.equal(sum.students.length, 6);
+  const t9 = sum.topics.find((t) => t.topic === 9);
+  const pooled = merged.reduce((acc, s) => { const p = RS.progress.pastPaperScore(1, 9, s.marks); return p ? [acc[0] + p.score, acc[1] + p.outOf] : acc; }, [0, 0]);
+  assert.equal(t9.percent, RS.utils.percent(pooled[0], pooled[1]));
+  for (let i = 1; i < sum.ranked.length; i++) assert.ok(sum.ranked[i - 1].priority >= sum.ranked[i].priority);
+  // Gaps: mostly Confident but under half on 2+ questions.
+  sum.gaps.forEach((g) => { assert.ok(g.percent < 50 && g.questions >= 2 && g.confident >= g.points / 2); });
+  assert.ok(sum.gaps.some((g) => g.name === 'Bea Sample'), 'the over-confident test student is flagged');
+
+  const csv = RS.classData.toCsv(sum).split('\r\n');
+  assert.equal(csv.length, 8); // header, 6 students, trailing blank
+  assert.match(csv[0], /^Student,Class,Past paper questions marked,Checklist points rated,Topic 1 Hardware/);
+  assert.match(csv[1], /^Alex Test,13A,\d+,\d+ of 108,/);
+  assert.match(RS.classData.toCsv({ topics: [], students: [{ student: { name: '=HYPERLINK("x")', group: '' }, marked: 0, rated: 0, points: 0, byTopic: {} }] }), /'=HYPERLINK/);
+});
