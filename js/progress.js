@@ -136,7 +136,56 @@
     return weak.concat(unstarted, lowMastery).slice(0, limit || 3);
   }
 
+  /** Whether one revision item counts as mastered (the same rules as topicStats). */
+  function isMastered(kind, item, state) {
+    var r;
+    if (kind === 'questions') { r = state.questions[item.id]; return r ? { tried: true, ok: r.last === 'correct' } : { tried: false, ok: false }; }
+    if (kind === 'flashcards') { r = state.flashcards[item.id]; return { tried: !!r, ok: r === 'known' }; }
+    if (kind === 'exam') { r = state.exam[item.id]; return r ? { tried: true, ok: r.score * 2 >= r.marks } : { tried: false, ok: false }; }
+    r = state.traces[item.id];
+    return r ? { tried: true, ok: r.correct === r.total } : { tried: false, ok: false };
+  }
+
+  /**
+   * Practice on one specification entry: how many revision items are tagged with it, how many
+   * the student has tried and how many are mastered. Null when the course topic has no
+   * revision content.
+   */
+  function specStats(state, unit, topicNumber, code) {
+    var topic = RS.content.forCourseTopic(unit, topicNumber);
+    if (!topic) return null;
+    var s = { total: 0, tried: 0, mastered: 0 };
+    ['questions', 'flashcards', 'exam', 'traces'].forEach(function (kind) {
+      topic[kind].forEach(function (item) {
+        if (item.spec !== code) return;
+        var m = isMastered(kind, item, state);
+        s.total++;
+        if (m.tried) s.tried++;
+        if (m.ok) s.mastered++;
+      });
+    });
+    s.mastery = s.total ? percent(s.mastered, s.total) : null;
+    return s;
+  }
+
+  /** Checklist ratings for a course unit: counts of red, amber, green and unrated entries. */
+  function checklistSummary(state, unit) {
+    var u = RS.course.unit(unit);
+    var out = { red: 0, amber: 0, green: 0, unrated: 0, total: 0 };
+    if (!u) return out;
+    u.topics.forEach(function (t) {
+      t.spec.forEach(function (e) {
+        var c = state.checklist[unit + ':' + e.code];
+        out.total++;
+        out[c ? c.rating : 'unrated']++;
+      });
+    });
+    return out;
+  }
+
   RS.progress = {
+    specStats: specStats,
+    checklistSummary: checklistSummary,
     topicStats: topicStats,
     topicsIn: topicsIn,
     revisionUnits: revisionUnits,

@@ -8,6 +8,7 @@
  *   #/quiz[?topic=id]          quiz setup
  *   #/quiz/run, #/quiz/results quiz runner and results
  *   #/dashboard, #/about       dashboard and about pages
+ *   #/checklist[?unit=N&show=red|amber|green|unrated|check]  revision checklist of specification points
  *   #/search?q=...             search results
  *   #/question/:id             a single practice question
  * A second "#" in the hash is treated as an in-page anchor, e.g. #/topic/x/notes#note-2
@@ -55,6 +56,7 @@
         if (p[1] === 'results') return { view: 'quizResults', nav: 'quiz', title: 'Quiz results' };
         return { view: 'quizSetup', nav: 'quiz', title: 'Quiz' };
       case 'dashboard': return { view: 'dashboard', nav: 'dashboard', title: 'Dashboard' };
+      case 'checklist': return { view: 'checklist', nav: 'checklist', title: 'Revision checklist' };
       case 'about': return { view: 'about', nav: 'about', title: 'About' };
       case 'search': return { view: 'search', nav: null, title: 'Search' };
       case 'question': return { view: 'question', nav: 'units', params: { id: p[1] }, title: 'Practice question' };

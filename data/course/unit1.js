@@ -477,14 +477,114 @@ RS.course.registerUnit({
         }
       ]
     },
-    { number: 9, title: 'Algorithms and programs', summary: 'Defining algorithms; variables, constants and identifiers; scope; parameters; DIV and MOD; bubble and insertion sort; linear and binary search; programming constructs; modular programming; compression; testing.' },
-    { number: 10, title: 'Principles of programming', summary: 'Programming paradigms; the object-oriented approach; high-level and low-level languages.' },
-    { number: 11, title: 'Systems analysis', summary: 'Feasibility; investigation and analysis; design; changeover; alpha, beta and acceptance testing; maintenance; backup and recovery; documentation.' },
-    { number: 12, title: 'Software engineering', summary: 'The role of integrated development environment (IDE) tools in developing and debugging programs.' },
-    { number: 13, title: 'Program construction', summary: 'The stages of compilation: lexical analysis, symbol table construction, syntax analysis, semantic analysis, code generation and optimisation.' },
-    { number: 14, title: 'The need for different types of software systems and their attributes', summary: 'Open source, bespoke and off-the-shelf software; computers in weather forecasting, CAD, robotics and graphics; expert systems.' },
+    {
+      number: 9,
+      title: 'Algorithms and programs',
+      summary: 'Defining algorithms; variables, constants and identifiers; scope; parameters; DIV and MOD; bubble and insertion sort; linear and binary search; programming constructs; modular programming; compression; testing.',
+      spec: [
+        { code: '9.1.1', lessons: [], text: 'Explain the term algorithm and describe common methods of defining algorithms, including pseudo-code, flowcharts and structured English.' },
+        { code: '9.2.1', lessons: [], text: 'Identify and explain the use of constants and variables in algorithms and programs.' },
+        { code: '9.3.1', lessons: [], text: 'Describe why the use of self-documenting identifiers, annotation and program layout are important in programs.' },
+        { code: '9.3.2', lessons: [], text: 'Give examples of self-documenting identifiers, annotation and appropriate program layout.' },
+        { code: '9.4.1', lessons: [], text: 'Describe the scope and lifetime of variables in algorithms and programs.' },
+        { code: '9.5.1', lessons: [], text: 'Explain the purpose and effect of procedure calling, parameter passing and return, call by reference and call by value.' },
+        { code: '9.6.1', lessons: [], text: 'Identify, explain and use mathematical operations in algorithms, including DIV and MOD.' },
+        { code: '9.7.1', lessons: [], text: 'Describe the characteristics of sorting algorithms: bubble sort and insertion sort.' },
+        { code: '9.8.1', lessons: [], text: 'Explain and apply a linear search algorithm.' },
+        { code: '9.8.2', lessons: [], text: 'Explain and apply the binary search algorithm.' },
+        { code: '9.8.3', lessons: [], text: 'Describe appropriate circumstances for the use of each searching technique.' },
+        { code: '9.8.4', lessons: [], text: 'Follow search and sort algorithms and programs and make alterations to such algorithms.' },
+        { code: '9.8.5', lessons: [], text: 'Write search algorithms and programs.' },
+        { code: '9.9.1', lessons: [], text: 'Analyse a problem using appropriate design approaches.' },
+        { code: '9.10.1', lessons: [], text: 'Identify, explain and use sequence, selection and repetition in algorithms and programs.' },
+        { code: '9.10.2', lessons: [], text: 'Identify, explain and use counts and rogue values in algorithms and programs.' },
+        { code: '9.10.3', lessons: [], text: 'Follow algorithms and programs involving sequence, selection and repetition and make alterations to such algorithms.' },
+        { code: '9.10.4', lessons: [], text: 'Write algorithms and programs involving sequence, selection and repetition to solve non-standard problems.' },
+        { code: '9.11.1', lessons: [], text: 'Identify and explain the nature, use and possible benefits of standard functions, standard modules and user defined subprograms.' },
+        { code: '9.12.1', lessons: [], text: 'Identify, use and explain the logical operators AND, OR, NOT and XOR in algorithms and programs.' },
+        { code: '9.13.1', lessons: [], text: 'Explain data compression and how data compression algorithms are used.' },
+        { code: '9.14.1', lessons: [], text: 'Select appropriate test data to dry-run a program or algorithm in order to identify possible errors.' },
+        { code: '9.14.2', lessons: [], text: 'Explain the purpose of a given algorithm by showing the effects of test data.' }
+      ]
+    },
+    {
+      number: 10,
+      title: 'Principles of programming',
+      summary: 'Programming paradigms; the object-oriented approach; high-level and low-level languages.',
+      spec: [
+        { code: '10.1.1', lessons: [], text: 'Describe the distinguishing features of different types of programming paradigms, including procedural, event-driven, visual and mark-up languages.' },
+        { code: '10.1.2', lessons: [], text: 'Describe the role of an object-oriented approach to programming and the relationship between object, class and method.' },
+        { code: '10.2.1', lessons: [], text: 'Describe the differences between high-level and low-level languages.' },
+        { code: '10.2.2', lessons: [], text: 'Identify and describe situations that require the use of a high-level or a low-level language.' },
+        { code: '10.3.1', lessons: [], text: 'Identify and justify which type of language would be best suited to develop a solution to a given problem.' }
+      ]
+    },
+    {
+      number: 11,
+      title: 'Systems analysis',
+      summary: 'Feasibility; investigation and analysis; design; changeover; alpha, beta and acceptance testing; maintenance; backup and recovery; documentation.',
+      spec: [
+        { code: '11.1.1', lessons: [], text: 'Describe the purpose of a feasibility study and describe the processes that an analyst would carry out during a feasibility study.' },
+        { code: '11.1.2', lessons: [], text: 'Explain that proposed solutions must be cost effective, developed to an agreed time scale and within an agreed budget.' },
+        { code: '11.2.1', lessons: [], text: 'Describe the different methods of investigation including direct observation, questionnaires, study of existing documentation and interview.' },
+        { code: '11.2.2', lessons: [], text: 'Analyse of a problem using appropriate techniques of abstraction and decomposition.' },
+        { code: '11.3.1', lessons: [], text: 'Represent and interpret systems in an appropriate diagrammatic form showing the flow of data and the information processing requirements.' },
+        { code: '11.3.2', lessons: [], text: 'Describe the selection of suitable software and hardware to address the requirements of a problem.' },
+        { code: '11.4.1', lessons: [], text: 'Describe the various methods of changeover: direct, pilot, phased and parallel, identify the most suitable in a given situation and their relative merits.' },
+        { code: '11.5.1', lessons: [], text: 'Describe the use of alpha, beta and acceptance testing.' },
+        { code: '11.6.1', lessons: [], text: 'Describe the nature and use made of perfective, adaptive and corrective maintenance.' },
+        { code: '11.7.1', lessons: [], text: 'Describe different procedures for backing up and recovering data.' },
+        { code: '11.8.1', lessons: [], text: 'Describe the contents and use made of user documentation and maintenance documentation, including annotated listings, variable lists, algorithms and data dictionaries.' }
+      ]
+    },
+    {
+      number: 12,
+      title: 'Software engineering',
+      summary: 'The role of integrated development environment (IDE) tools in developing and debugging programs.',
+      spec: [
+        { code: '12.1.1', lessons: [], text: 'Explain the role of Integrated Development Environment (IDE) tools in developing and debugging programs.' }
+      ]
+    },
+    {
+      number: 13,
+      title: 'Program construction',
+      summary: 'The stages of compilation: lexical analysis, symbol table construction, syntax analysis, semantic analysis, code generation and optimisation.',
+      spec: [
+        { code: '13.1.1', lessons: [], text: 'Describe the principal stages involved in the compilation process: lexical analysis, symbol table construction, syntax analysis, semantic analysis, code generation and optimisation.' }
+      ]
+    },
+    {
+      number: 14,
+      title: 'The need for different types of software systems and their attributes',
+      summary: 'Open source, bespoke and off-the-shelf software; computers in weather forecasting, CAD, robotics and graphics; expert systems.',
+      spec: [
+        { code: '14.1.1', lessons: [], text: 'Explain the use of a range of types of software, including open source software, bespoke and off-the-shelf.' },
+        { code: '14.2.1', lessons: [], text: 'Describe the role of the computer in weather forecasting, computer aided design, robotics and the use of computer generated graphics and animation.' },
+        { code: '14.3.1', lessons: [], text: 'Explain the purpose, use and significance of expert systems.' }
+      ]
+    },
     { number: 15, title: 'Practical programming', summary: 'Designing data structures and routines, developing programs from a design and evaluating them. Assessed in Unit 2.' },
-    { number: 16, title: 'Data security and integrity processes', summary: 'Dangers of managing personal data; security and integrity processes; disaster and contingency planning; malicious and accidental damage.' },
-    { number: 17, title: 'Economic, moral, legal, ethical and cultural issues relating to computer science', summary: 'Social and economic change; effects on employment; legislation on security, privacy, data protection and freedom of information.' }
+    {
+      number: 16,
+      title: 'Data security and integrity processes',
+      summary: 'Dangers of managing personal data; security and integrity processes; disaster and contingency planning; malicious and accidental damage.',
+      spec: [
+        { code: '16.1.1', lessons: [], text: 'Describe the dangers that can arise from the use of computers to manage files of personal data.' },
+        { code: '16.1.2', lessons: [], text: 'Describe contemporary processes that protect the security and integrity of data including standard clerical procedures, levels of permitted access, passwords for access and write-protect mechanisms.' },
+        { code: '16.2.1', lessons: [], text: 'Describe the various potential threats to computer systems.' },
+        { code: '16.2.2', lessons: [], text: 'Describe contingency planning to recover from disasters.' },
+        { code: '16.3.1', lessons: [], text: 'Describe malicious and accidental damage to data and identify situations where either could occur.' }
+      ]
+    },
+    {
+      number: 17,
+      title: 'Economic, moral, legal, ethical and cultural issues relating to computer science',
+      summary: 'Social and economic change; effects on employment; legislation on security, privacy, data protection and freedom of information.',
+      spec: [
+        { code: '17.1.1', lessons: [], text: 'Describe social and economic changes occurring as a result of developments in computing and computer use, and their moral, ethical, legal, cultural and other consequences.' },
+        { code: '17.2.1', lessons: [], text: 'Describe the possible effects of computers on the nature of employment in the computing industry and wider society.' },
+        { code: '17.3.1', lessons: [], text: 'Explain how relevant legislation impacts on security, privacy, data protection and freedom of information.' }
+      ]
+    }
   ]
 });

@@ -10,6 +10,8 @@
   var KEY = 'alrcs.progress.v1';
   var VERSION = 1;
   var HISTORY_LIMIT = 50;
+  var RATINGS = ['red', 'amber', 'green'];
+  var CHECK_KEY = /^[1-5]:\d+(\.\d+)*$/;
 
   function defaults() {
     return {
@@ -21,7 +23,8 @@
       quizHistory: [], // newest first: { ts, topics, total, correct, incorrect, unanswered }
       activeQuiz: null,
       lastVisited: {}, // topicId -> ts
-      units: []        // units the student is studying (unit numbers); empty = not chosen yet
+      units: [],       // units the student is studying (unit numbers); empty = not chosen yet
+      checklist: {}    // 'unit:spec code' (e.g. '1:1.2.1') -> { rating: 'red'|'amber'|'green', ts }
     };
   }
 
@@ -99,6 +102,14 @@
     if (Array.isArray(raw.units)) {
       clean.units = raw.units.filter(function (n, i, a) { return Number.isInteger(n) && n >= 1 && n <= 5 && a.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
     }
+    if (isObject(raw.checklist)) {
+      Object.keys(raw.checklist).forEach(function (key) {
+        var c = raw.checklist[key];
+        if (CHECK_KEY.test(key) && isObject(c) && RATINGS.indexOf(c.rating) !== -1) {
+          clean.checklist[key] = { rating: c.rating, ts: isNum(c.ts) ? c.ts : 0 };
+        }
+      });
+    }
     return clean;
   }
 
@@ -175,6 +186,14 @@
     /** Units the student has said they are studying (an empty list means "not chosen"). */
     setUnits: function (units) {
       state.units = sanitise({ units: units }).units;
+      save();
+    },
+
+    /** Rate a specification point in the revision checklist; a rating of null clears it. */
+    setChecklist: function (key, rating) {
+      if (!CHECK_KEY.test(key)) return;
+      if (RATINGS.indexOf(rating) !== -1) state.checklist[key] = { rating: rating, ts: now() };
+      else delete state.checklist[key];
       save();
     },
 

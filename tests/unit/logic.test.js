@@ -285,3 +285,58 @@ test('buildPool can limit a quiz to one lesson', () => {
   assert.ok(ids.length >= 6);
   assert.ok(ids.every((id) => RS.content.question(id).lesson === 3));
 });
+
+test('checklist ratings are saved, validated and cleared', () => {
+  const site = loadSite();
+  const { RS } = site;
+  RS.store.setChecklist('1:1.2.1', 'green');
+  RS.store.setChecklist('4:3.1.2', 'red');
+  RS.store.setChecklist('1:1.2.2', 'amber');
+  RS.store.setChecklist('1:1.2.2', null); // cleared
+  RS.store.setChecklist('1:1.3.1', 'purple'); // not a rating
+  RS.store.setChecklist('not a key', 'green');
+  const saved = site.context.localStorage.getItem(RS.store.KEY);
+  const reloaded = loadSite({ storage: { [RS.store.KEY]: saved } }).RS.store.state;
+  assert.deepEqual(Object.keys(reloaded.checklist).sort(), ['1:1.2.1', '4:3.1.2']);
+  assert.equal(reloaded.checklist['1:1.2.1'].rating, 'green');
+
+  const dirty = { checklist: { '1:1.1.1': { rating: 'amber', ts: 5 }, '9:1.1.1': { rating: 'red' }, '1:x': { rating: 'red' }, '3:1.1.1': 'green', '3:1.1.2': { rating: 'blue' } } };
+  const clean = loadSite({ storage: { [RS.store.KEY]: JSON.stringify(dirty) } }).RS.store.state.checklist;
+  assert.deepEqual(plain(clean), { '1:1.1.1': { rating: 'amber', ts: 5 } });
+
+  // Ratings travel with export and import.
+  const b = loadSite();
+  assert.equal(b.RS.store.importData(RS.store.exportData()).ok, true);
+  assert.equal(b.RS.store.state.checklist['4:3.1.2'].rating, 'red');
+});
+
+test('checklist summary counts every specification point in a unit', () => {
+  const { RS } = loadSite();
+  const total = (u) => RS.course.unit(u).topics.reduce((n, t) => n + t.spec.length, 0);
+  RS.store.setChecklist('4:1.1.1', 'green');
+  RS.store.setChecklist('4:1.1.2', 'red');
+  const s = RS.progress.checklistSummary(RS.store.state, 4);
+  assert.equal(s.total, total(4));
+  assert.equal(s.total, 63);
+  assert.deepEqual([s.green, s.amber, s.red, s.unrated], [1, 0, 1, total(4) - 2]);
+  assert.equal(RS.progress.checklistSummary(RS.store.state, 1).total, total(1));
+});
+
+test('specStats counts practice items tagged with one specification point', () => {
+  const { RS } = loadSite();
+  const topic = RS.content.forCourseTopic(1, 1);
+  const code = topic.questions[0].spec;
+  const tagged = ['questions', 'flashcards', 'exam', 'traces'].reduce((n, k) => n + topic[k].filter((i) => i.spec === code).length, 0);
+  let s = RS.progress.specStats(RS.store.state, 1, 1, code);
+  assert.deepEqual(plain(s), { total: tagged, tried: 0, mastered: 0, mastery: 0 });
+
+  const qs = topic.questions.filter((q) => q.spec === code);
+  RS.store.recordQuestion(qs[0].id, true);
+  RS.store.recordQuestion(qs[1].id, false);
+  const fc = topic.flashcards.find((f) => f.spec === code);
+  if (fc) RS.store.setFlashcard(fc.id, 'known');
+  s = RS.progress.specStats(RS.store.state, 1, 1, code);
+  assert.equal(s.tried, fc ? 3 : 2);
+  assert.equal(s.mastered, fc ? 2 : 1);
+  assert.equal(RS.progress.specStats(RS.store.state, 4, 1, '1.1.1'), null, 'no revision content for Unit 4 yet');
+});

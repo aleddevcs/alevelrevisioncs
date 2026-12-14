@@ -17,6 +17,7 @@ paid services**, so it can be hosted free on GitHub Pages or opened straight fro
 | Trace-table exercises (algorithms, registers, SQL results, truth tables) | Topic → **Tracing** |
 | Configurable quiz (topics, skill type, length) with final score, per-topic breakdown and a review of incorrect and unanswered questions | `#/quiz` |
 | Revision dashboard, one unit at a time: mastery and accuracy by topic and by skill, suggestions, quiz history, export/import/reset | `#/dashboard?unit=N` |
+| Revision checklist: every WJEC specification point for Units 1, 3 and 4, rated “Not confident”, “Getting there” or “Confident”, shown next to the student's practice results for that point, with filters, a warning when a “Confident” rating doesn't match the practice, and a printable version | `#/checklist?unit=N` |
 | Search across notes, flashcards and questions | Header search box |
 | **Practise past paper questions** buttons that open that topic's real WJEC past paper questions and mark schemes in the [exam bank](https://aleddevcs.github.io/exambank/) (Units 1, 3 and 4) | Topic header, Exam-style tab, course topic pages |
 | Light and dark themes, responsive layout, keyboard and screen-reader support | Everywhere |
@@ -238,8 +239,8 @@ workflow that runs `npm ci && npm run check` can be added later.
   dashboard, students untick the units they are not sitting: those units are then left out of the home page
   summary and the dashboard, and their topics start unticked in quizzes. Until a student chooses, every unit
   with revision content is shown.
-- Progress (answers, flashcard status, self-assessed marks, quiz history, an unfinished quiz and exam answer
-  drafts) is saved in the browser’s `localStorage` on that device only.
+- Progress (answers, flashcard status, self-assessed marks, quiz history, revision checklist ratings, an
+  unfinished quiz and exam answer drafts) is saved in the browser’s `localStorage` on that device only.
 - It **does not synchronise between devices or browsers**, and clearing browsing data deletes it. Students can
   use **Export progress** and **Import progress** on the dashboard to move it between devices.
 - Nothing is sent to a server. There are no accounts, cookies or analytics. The site itself makes no external
@@ -263,7 +264,7 @@ js/quiz-engine.js           Quiz building and marking (no DOM code)
 js/progress.js              Mastery, accuracy and suggestions (no DOM code)
 js/search.js                Search index (no DOM code)
 js/components.js            Shared UI: question cards, progress bars, badges
-js/views/*.js               Pages: home, revision topic, course (units/topics/lessons), quiz, dashboard, search, about
+js/views/*.js               Pages: home, revision topic, course (units/topics/lessons), quiz, dashboard, checklist, search, about
 js/app.js                   Hash router, theme toggle, mobile menu
 data/revision/*.js          Revision content: one file per course topic, written from its lessons
 data/course/unit*.js        Course catalogue: one file per specification unit

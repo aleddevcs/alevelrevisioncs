@@ -455,3 +455,46 @@ test('the site works when opened directly from disk (file://)', async () => {
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
+
+test('revision checklist: rate, filter, persist and compare with practice', async () => {
+  const page = await openPage();
+  await go(page, '#/checklist?unit=1');
+  assert.equal(await page.getAttribute('[data-nav="checklist"]', 'aria-current'), 'page');
+  assert.equal(await page.locator('.checklist-item').count(), 108);
+
+  // Get a practice question for 1.1.1 wrong twice, then rate 1.1.1 Confident.
+  await page.evaluate(() => {
+    const t = window.RS.content.forCourseTopic(1, 1);
+    t.questions.filter((q) => q.spec === '1.1.1').slice(0, 2).forEach((q) => window.RS.store.recordQuestion(q.id, false));
+  });
+  await page.reload();
+  await page.waitForSelector('.checklist-item');
+  await page.click('label[for="rate-1-1-1-1-green"]');
+  await page.click('label[for="rate-1-2-1-1-red"]');
+  assert.match(await page.textContent('.checklist-summary'), /1\s*confident[\s\S]*1\s*not confident[\s\S]*106\s*not rated/);
+  assert.match(await page.textContent('[data-code="1.1.1"] .checklist-warning'), /mastered 0 of the 2/);
+
+  // The filter shows only matching points and is kept in the URL.
+  await page.selectOption('#checklist-filter', 'red');
+  assert.equal(await page.locator('.checklist-item:visible').count(), 1);
+  assert.match(page.url(), /show=red/);
+  await page.selectOption('#checklist-filter', 'check');
+  assert.equal(await page.locator('.checklist-item:visible').count(), 1);
+
+  // Ratings survive a reload, and clearing works.
+  await page.reload();
+  await page.waitForSelector('.checklist-item');
+  assert.equal(await page.isChecked('#rate-1-1-1-1-green'), true);
+  assert.equal(await page.inputValue('#checklist-filter'), 'check', 'the filter is restored from the URL');
+  await page.selectOption('#checklist-filter', 'all');
+  await page.click('[data-code="2.1.1"] .rating-clear');
+  assert.equal(await page.evaluate(() => window.RS.store.state.checklist['1:2.1.1']), undefined);
+
+  // Unit 4 has every specification point, with links to the exam bank.
+  await page.click('.unit-tabs a:has-text("Unit 4")');
+  await page.waitForSelector('#unit-heading:has-text("Unit 4")');
+  assert.equal(await page.locator('.checklist-item').count(), 63);
+  assert.equal(await page.locator('.checklist-topic').count(), 8);
+  assert.match(await page.getAttribute('#checklist-topic-8 a[href*="exambank"]', 'href'), /unit=4&topic=8/);
+  assert.deepEqual(page.errors, []);
+});
